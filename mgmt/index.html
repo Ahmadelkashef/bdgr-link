@@ -646,6 +646,18 @@
 
   <!-- ═══ الأدمنز (كنترول، سوبر أدمن بس) ═══ -->
   <section id="t-admins" class="hidden">
+    <div class="card form" style="margin-bottom:14px">
+      <b>🔑 طريقة الدخول في التطبيق</b>
+      <p class="hint" style="margin:6px 0 10px">OTP = رقم الموبايل · حسابات = جوجل / فيسبوك / X / تيك توك. بيتغيّر من غير بيلد (الويب يفضل OTP).</p>
+      <select id="lmMethod" class="in"><option value="otp">📱 رقم الموبايل (OTP)</option><option value="social">🔐 حسابات (Google / Facebook / X / TikTok)</option></select>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0">
+        <label><input type="checkbox" class="lmP" value="google"> Google</label>
+        <label><input type="checkbox" class="lmP" value="facebook"> Facebook</label>
+        <label><input type="checkbox" class="lmP" value="x"> X</label>
+        <label><input type="checkbox" class="lmP" value="tiktok"> TikTok</label>
+      </div>
+      <button class="btn primary" onclick="lmSave()">حفظ</button>
+    </div>
     <p class="hint">السوبر أدمن يقدر يعمل كل حاجة ويضيف أدمنز. الأدمن بياخد الأقسام اللي تختارها له بس.</p>
     <div id="adminsList"></div>
     <div class="card form" style="border-top:1px solid var(--line)">
@@ -1213,7 +1225,7 @@ function go(t) {
   if (t === 'ads') loadAds();
   if (t === 'adslots') loadAdSlots();
   if (t === 'push') loadPush();
-  if (t === 'admins') { setRole('ADMIN'); renderPerms(['dashboard']); $('aEmail').value = ''; setMsg($('adminMsg'), ''); openAdmins(); }
+  if (t === 'admins') { lmLoad(); setRole('ADMIN'); renderPerms(['dashboard']); $('aEmail').value = ''; setMsg($('adminMsg'), ''); openAdmins(); }
 }
 document.querySelectorAll('#chartSeg button').forEach(b => b.onclick = () => {
   mainChart = b.dataset.c; document.querySelectorAll('#chartSeg button').forEach(x => x.classList.toggle('on', x === b)); drawMain(); });
@@ -1661,6 +1673,22 @@ async function blStateSave() {
   const { error } = await sb.rpc('mgmt_league_state_set', { p_state: $('blState').value });
   if (error) return alert(errText(error));
   alert('اتحفظت ✓ (التطبيق بياخدها في خلال 5 دقايق)');
+}
+
+/* ─── 🔑 طريقة الدخول (app_settings.login_method / login_providers) ─── */
+async function lmLoad() {
+  const { data } = await sb.rpc('get_login_config');
+  if (!data) return;
+  $('lmMethod').value = data.login_method || 'otp';
+  const on = String(data.login_providers || '').split(',');
+  document.querySelectorAll('.lmP').forEach(c => c.checked = on.includes(c.value));
+}
+async function lmSave() {
+  const providers = [...document.querySelectorAll('.lmP')].filter(c => c.checked).map(c => c.value);
+  if ($('lmMethod').value === 'social' && !providers.length) return alert('اختار حساب واحد على الأقل');
+  const { error } = await sb.rpc('mgmt_login_method_set', { p: { method: $('lmMethod').value, providers } });
+  if (error) return alert(errText(error));
+  alert('اتحفظت ✓ (بتظهر لليوزر الجديد اللي يفتح التطبيق)');
 }
 
 /* ─── 🏆 كاس بادجر: خروج المغلوب بالمجموعات على الدرافت ─── */
