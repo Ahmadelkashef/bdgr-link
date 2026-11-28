@@ -570,6 +570,14 @@
     <div class="bc-card bc-form">
       <h3>👁️ أماكن الظهور في التطبيق</h3>
       <div id="blUi"></div>
+      <label style="margin-top:8px;display:block">شاشة الإعلان الكبيرة تظهر لليوزر اللي ملوش فريق:</label>
+      <select id="blPopupDays" class="aw-sel" style="width:100%">
+        <option value="1">كل يوم لحد ما يعمل أو يدخل فريق</option>
+        <option value="2">كل يومين</option>
+        <option value="3">كل 3 أيام</option>
+        <option value="7">كل أسبوع</option>
+        <option value="0">مرة واحدة في الشهر</option>
+      </select>
       <div class="aw-head" style="margin-top:10px"><button class="bc-btn" onclick="blUiSave()">حفظ</button></div>
       <p class="hint" style="margin:6px 0 0">بتشتغل بس والدوري "إعلان" أو "شغّال". التطبيق بياخدها في خلال 5 دقايق.</p>
     </div>
@@ -1629,7 +1637,11 @@ async function loadBLeague() {
   BL.month = data.month;
   $('blState').value = data.state || 'off';
   blUiDraw(data.ui);
-  $('blStart').textContent = (data.start ? `بيبدأ من: ${blMonthName(data.start)}` : '') + (data.new_team_month ? ` · الفريق الجديد بيتحسب من: ${blMonthName(data.new_team_month)}` : '');
+  const pd = String(data.popup_days ?? 1);
+  if (![...$('blPopupDays').options].some(o => o.value === pd)) $('blPopupDays').insertAdjacentHTML('beforeend', `<option value="${pd}">كل ${pd} يوم</option>`);
+  $('blPopupDays').value = pd;
+  $('blStart').textContent = (data.start ? `بيبدأ من: ${blMonthName(data.start)}` : '') + (data.new_team_month ? ` · الفريق الجديد في ${BL.arena === 'WORLD' ? 'العالم' : 'مصر'} بيلعب في: ${blMonthName(data.new_team_month)}` : '')
+    + (data.arena_started ? ' (ديدلاين أول جولة في الشهر عدّى)' : ' (لحد ديدلاين أول جولة في الشهر)');
   $('blMonth').innerHTML = [...data.months].sort().reverse().map(m => `<option value="${m}" ${m === data.month ? 'selected' : ''}>${blMonthName(m)}</option>`).join('');
   $('blMonth').onchange = () => { BL.month = $('blMonth').value; loadBLeague(); };
   const sizes = [1, 2, 3, 4, 5].map(n => `${n}: ${data.by_size[n] || 0}`).join(' · ');
@@ -1648,7 +1660,7 @@ async function blPrizeSave() {
   if (error) return alert(errText(error));
   alert('اتحفظت ✓');
 }
-const BL_UI = [['popup', 'شاشة الإعلان الكبيرة (مرة لكل شهر، لليوزر اللي ملوش فريق)'], ['complete', 'نافذة "كمّل فريقك" للكابتن (مرة في اليوم لحد 5)'],
+const BL_UI = [['popup', 'شاشة الإعلان الكبيرة (لليوزر اللي لا عمل ولا دخل فريق)'], ['complete', 'نافذة "كمّل فريقك" للكابتن (مرة في اليوم لحد 5)'],
   ['story', 'دايرة التميمة في هايلايتس الفيد'], ['pinned', 'الكارت المتثبّت في الفيد'], ['home', 'كارت الهوم (للي بيلعب فانتازي)'],
   ['lobby', 'كارت صفحة الجولة'], ['next', 'رسالة "جهّز فريقك للشهر الجاي" في أنا في الفانتازي'], ['title', 'لقب دوري بادجر في البروفايل']];
 function blUiDraw(ui) {
@@ -1658,6 +1670,8 @@ async function blUiSave() {
   const p = {}; BL_UI.forEach(([k]) => p[k] = $('blUi_' + k).checked);
   const { error } = await sb.rpc('mgmt_league_ui_set', { p });
   if (error) return alert(errText(error));
+  const r2 = await sb.rpc('mgmt_league_popup_days_set', { p_days: +$('blPopupDays').value });
+  if (r2.error) return alert(errText(r2.error));
   alert('اتحفظت ✓');
 }
 async function blWipe() {
