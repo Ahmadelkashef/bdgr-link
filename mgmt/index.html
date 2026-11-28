@@ -809,7 +809,7 @@
     </div>
     <p class="aw-sum" id="awSum"></p>
     <div id="awList"></div>
-    <p class="hint">بيظهر هنا بس اللي كسبوا جايزة. اللي مالوش صورة: "رفع صورة". اللي عنده: "تعديل" بس.</p>
+    <p class="hint">بيظهر هنا بس اللي كسبوا جايزة. اللي مالوش صورة: "رفع صورة". اللي عنده: "تعديل" بس. صورة الأسبوع (الجولة) بتظهر في ستوري 🎁 الفايزين بالجوايز في الفيد؛ من غير صورة بتظهر صورة بروفايله + الجايزة، أو التميمة.</p>
     <input type="file" id="awFile" accept="image/jpeg,image/png,image/webp" class="hidden">
   </section>
 </main>
@@ -1391,12 +1391,14 @@ function pickAwardPhoto(target) { awTarget = target; $('awFile').value = ''; $('
 $('awFile').onchange = async () => {
   const f = $('awFile').files[0]; if (!f || !awTarget) return;
   if (f.size > 6 * 1024 * 1024) return alert('الصورة أكبر من 6 ميجا.');
-  const ext = (f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+  // egress (owner 28 Nov): the photo is shrunk here before upload (1080 px JPEG ≈ 100–200 KB); it shows in the feed stories
+  let blob; try { blob = await shrinkImage(f, 1080, 0.82); } catch (_) { return alert('الصورة دي مش مقروءة.'); }
+  const ext = 'jpg';
   const safeUser = (awTarget.username || 'user').replace(/[^A-Za-z0-9_.-]/g, '');
   const keyPart = awTarget.period === 'week' ? 'R' + String(awTarget.key).padStart(2, '0') : awTarget.key;
   const path = `${awSeason || 'season'}/${awType}/${awTarget.period}/${keyPart}/${awTarget.rank}-${safeUser}-${Date.now()}.${ext}`;
   $('awSum').textContent = 'بنرفع الصورة…';
-  const up = await sb.storage.from('fantasy-highlights').upload(path, f, { contentType: f.type, upsert: false, cacheControl: '3600' });
+  const up = await sb.storage.from('fantasy-highlights').upload(path, blob, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' });
   if (up.error) { $('awSum').textContent = 'فشل الرفع: ' + up.error.message; return; }
   const { error } = await sb.rpc('mgmt_save_highlight', { p_type: awType, p_period: awTarget.period, p_key: String(awTarget.key), p_user_id: awTarget.user_id, p_photo_path: path });
   if (error) { $('awSum').textContent = 'اترفعت بس ما اتربطتش: ' + errText(error); return; }
