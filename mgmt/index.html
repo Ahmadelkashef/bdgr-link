@@ -370,6 +370,33 @@
   .tl-side button{border:1px dashed var(--gold);color:var(--gold);background:transparent;border-radius:8px;font-size:11px;font-weight:800;padding:3px 6px;cursor:pointer;flex:none}
   .tl-mid{flex:none;text-align:center;font-size:12px;color:var(--muted);font-weight:800;min-width:64px}
   .tl-mid b{display:block;color:var(--text);font-size:15px}
+  /* ⚔️ نصوص التحديات */
+  .cht-kinds{display:flex;gap:6px;flex-wrap:wrap}
+  .cht-kinds button{flex:1;min-width:90px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-weight:800;font-size:12px;cursor:pointer}
+  .cht-kinds button.on{background:#FF1A1A;border-color:#FF1A1A;color:#fff}
+  .cht-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}
+  .cht-card{width:300px;height:375px;border-radius:22px;padding:16px 16px 14px;box-sizing:border-box;display:flex;flex-direction:column;color:#fff;font-family:inherit;position:relative}
+  .cht-top{display:flex;align-items:center}.cht-top img{height:20px}
+  .cht-pill{margin-inline-start:auto;background:rgba(255,255,255,.1);border-radius:20px;padding:4px 9px;font-size:10.5px;font-weight:800}
+  .cht-gw{font-size:10.5px;color:rgba(255,255,255,.4);margin-top:6px}
+  .cht-vs{display:flex;direction:ltr;align-items:flex-start;margin:auto 0}
+  .cht-side{flex:1;text-align:center;min-width:0}
+  .cht-crown{height:18px;font-size:16px;line-height:18px}
+  .cht-av{width:84px;height:84px;border-radius:50%;padding:3px;box-sizing:border-box;margin:0 auto}
+  .cht-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#8A4A20;display:block}
+  .cht-name{font-size:13px;font-weight:800;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cht-pts{font-size:26px;font-weight:900;line-height:1.15}.cht-ptsl{font-size:10px;color:rgba(255,255,255,.38)}
+  .cht-mid{padding-top:52px;color:rgba(255,255,255,.3);font-weight:900;font-size:16px;letter-spacing:1px}
+  .cht-title{text-align:center;font-weight:900;font-size:22px;line-height:1.2}
+  .cht-line{text-align:center;font-size:13px;color:rgba(255,255,255,.7);margin-top:6px;line-height:1.3}
+  .cht-foot{text-align:center;font-size:9.5px;color:rgba(255,255,255,.3);font-weight:800;letter-spacing:2.5px;margin-top:auto;padding-top:10px}
+  .cht-btn{width:300px;height:44px;border-radius:14px;border:0;font-weight:900;font-size:14px}
+  .cht-share{width:300px;box-sizing:border-box;background:#0f1013;border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:13px;white-space:pre-wrap;line-height:1.5}
+  .cht-ph{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .cht-ph code{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:3px 7px;cursor:pointer;font-size:12px}
+  .cht-f label{display:block;margin-top:8px;font-size:12px;color:var(--muted);font-weight:700}
+  .cht-f input,.cht-f textarea{width:100%;box-sizing:border-box;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:14px}
+  .cht-f textarea{min-height:64px;resize:vertical}
   /* 🥇 دوري بادجر */
   .bl-logo{width:34px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;clip-path:polygon(50% 0,100% 14%,100% 58%,50% 100%,0 58%,0 14%)}
   .bl-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px}
@@ -549,6 +576,34 @@
     <button class="btn hidden" id="phMore" style="width:100%;margin-top:10px" onclick="loadPPhotoList(true)">اعرض أكتر</button>
     <p class="hint">كل خانة: الصق لينك يبدأ بـ https ودوس "حفظ"، أو دوس "📁 رفع" ترفع ملف على الستورج. الصور بتتصغّر قبل الرفع. 🗑️ بتفضّي الخانة. لو اللعيب ملوش صورة، الأبلكيشن بيعرض التيشيرت.</p>
     <input type="file" id="phFile" class="hidden">
+  </section>
+
+  <!-- ═══ ⚔️ نصوص التحديات (perm fantasy) ═══ -->
+  <section id="t-chtexts" class="hidden">
+    <p class="hint">الكارت ده هو اللي بيظهر لليوزر بعد ما التحدي يخلص، وهو نفسه اللي بيتبعت لما يدوس "شيّر" (صورة + نص الشير + اللينك). العنوان والسطر بيظهروا كمان في الإشعار وفي سجل التحديات. أي تعديل بيوصل على طول من غير بيلد.</p>
+    <div class="cht-kinds" id="chtKinds"></div>
+    <div class="aw-head" style="gap:8px;margin-top:10px">
+      <div class="seg" id="chtLang"><button data-l="ar" class="on">عربي</button><button data-l="en">English</button></div>
+    </div>
+    <div class="cht-wrap">
+      <div class="cht-card" id="chtCard"></div>
+      <button class="cht-btn" id="chtBtn1"></button>
+      <button class="cht-btn" id="chtBtn2" style="background:#2a2c31;color:#fff"></button>
+      <div style="width:300px;font-size:12px;color:var(--muted);font-weight:700">نص الشير اللي بيتبعت مع الصورة:</div>
+      <div class="cht-share" id="chtSharePrev"></div>
+    </div>
+    <div class="bc-card bc-form cht-f">
+      <h3>✏️ <span id="chtKindName"></span></h3>
+      <div class="hint" style="margin-top:6px">دوس على كلمة عشان تتحط في آخر الخانة اللي إنت فيها:</div>
+      <div class="cht-ph" id="chtPh"></div>
+      <label>العنوان (عربي) · على الكارت + عنوان الإشعار</label><input id="cht_title_ar" maxlength="60">
+      <label>Title (English)</label><input id="cht_title_en" maxlength="60" dir="ltr">
+      <label>السطر الصغير (عربي) · تحت العنوان + نص الإشعار</label><input id="cht_line_ar" maxlength="140">
+      <label>Line (English)</label><input id="cht_line_en" maxlength="140" dir="ltr">
+      <label>نص الشير (عربي) · اللينك بيتحط في الآخر لوحده</label><textarea id="cht_share_ar" maxlength="300"></textarea>
+      <label>Share text (English)</label><textarea id="cht_share_en" maxlength="300" dir="ltr"></textarea>
+      <div class="aw-head" style="margin-top:10px"><button class="bc-btn" onclick="chtSave()">حفظ</button></div>
+    </div>
   </section>
 
   <!-- ═══ 🥇 دوري بادجر (perm fantasy) ═══ -->
@@ -1171,14 +1226,14 @@ const NAV = {
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fnum', 'الأرقام']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
   ctl: [
-    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['results', 'النتايج'], ['rounds', 'الجولات'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
+    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['results', 'النتايج'], ['rounds', 'الجولات'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'نصوص التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
     { k: 'ads', ar: '📣 الإعلانات', ok: () => has('ads'), subs: [['ads', 'الحملات'], ['adslots', 'الأماكن']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','pphotos','tlogos','awards','push','support','reports','ads','adslots','official','admins'];
+const SECTIONS = ['teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1224,6 +1279,7 @@ function go(t) {
   if (t === 'ppicks') loadPPicks();
   if (t === 'bcup') loadBCup();
   if (t === 'bleague') loadBLeague();
+  if (t === 'chtexts') loadChTexts();
   if (t === 'pphotos') loadPPhotos();
   if (t === 'tlogos') loadTLogos();
   if (t === 'official') loadOfficial();
@@ -1622,6 +1678,74 @@ async function pkMode(on) {
   PK.ev.pick_on = on;
   if (on && data?.real_squads_hit) alert(`تنبيه: ${data.real_squads_hit} تشكيلة حقيقية فيها لعيب مش متعلّم عليه. التشكيلات دي هتفضل زي ما هي.`);
   await loadPPickList();
+}
+
+/* ─── ⚔️ نصوص التحديات: الكارت اللي بيظهر بعد التحدي + الشير (fantasy_challenge_texts) ─── */
+const CHT = { kind: 'win', lang: 'ar', texts: {}, me: {}, him: {}, focus: 'cht_title_ar' };
+const CHT_KINDS = [['win', '🏆 كسب (أول مرة)'], ['taunt_win', '😎 كسب مرتين'], ['loss', '😤 خسارة'], ['taunt_loss', '😅 خسارة مرتين'], ['draw', '🤝 تعادل']];
+const CHT_PH = [['{me}', 'اسمي'], ['{him}', 'اسم التاني'], ['{winner}', 'الكسبان'], ['{loser}', 'الخسران'], ['{my_pts}', 'نقطي'], ['{his_pts}', 'نقطه'], ['{arena}', 'مصر/العالم'], ['{gw}', 'اسم الجولة']];
+const CHT_F = ['title_ar', 'title_en', 'line_ar', 'line_en', 'share_ar', 'share_en'];
+async function loadChTexts() {
+  const { data, error } = await sb.rpc('mgmt_challenge_texts_get');
+  if (error) return alert(errText(error));
+  CHT.texts = data.texts || {}; CHT.me = data.sample_me || {}; CHT.him = data.sample_him || {};
+  $('chtKinds').innerHTML = CHT_KINDS.map(([k, a]) => `<button data-k="${k}">${a}</button>`).join('');
+  $('chtKinds').querySelectorAll('button').forEach(b => b.onclick = () => { CHT.kind = b.dataset.k; chtFill(); });
+  $('chtLang').querySelectorAll('button').forEach(b => b.onclick = () => { CHT.lang = b.dataset.l; $('chtLang').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); chtDraw(); });
+  $('chtPh').innerHTML = CHT_PH.map(([k, a]) => `<code data-k="${k}" title="${a}">${k} <small style="color:var(--muted)">${a}</small></code>`).join('');
+  $('chtPh').querySelectorAll('code').forEach(c => c.onmousedown = e => { e.preventDefault(); const el = $(CHT.focus); el.value += c.dataset.k; el.dispatchEvent(new Event('input')); el.focus(); });
+  CHT_F.forEach(f => { const el = $('cht_' + f); el.oninput = () => { CHT.texts[CHT.kind][f] = el.value; chtDraw(); }; el.onfocus = () => { CHT.focus = 'cht_' + f; if (f.endsWith('_en') !== (CHT.lang === 'en')) $('chtLang').querySelector(`[data-l="${f.endsWith('_en') ? 'en' : 'ar'}"]`).click(); }; });
+  chtFill();
+}
+function chtFill() {
+  $('chtKinds').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === CHT.kind));
+  $('chtKindName').textContent = CHT_KINDS.find(x => x[0] === CHT.kind)[1];
+  const t = CHT.texts[CHT.kind] || {};
+  CHT_F.forEach(f => $('cht_' + f).value = t[f] || '');
+  chtDraw();
+}
+function chtVars(ar) {
+  const k = CHT.kind, win = k === 'win' || k === 'taunt_win', draw = k === 'draw';
+  const me = CHT.me.name || 'Mekki', him = CHT.him.name || 'Ahmed';
+  const [mp, hp] = draw ? [10, 10] : win ? [12, 8] : [8, 12];
+  return { me, him, winner: win ? me : him, loser: win ? him : me, my_pts: mp, his_pts: hp,
+    arena: ar ? 'مصر 🇪🇬' : 'Egypt 🇪🇬', gw: ar ? 'الجولة 3' : 'Gameweek 3' };
+}
+const chtSub = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split('{' + k + '}').join(x), s || '');
+function chtDraw() {
+  const ar = CHT.lang === 'ar', k = CHT.kind, t = CHT.texts[k] || {}, v = chtVars(ar);
+  const win = k === 'win' || k === 'taunt_win', draw = k === 'draw', lost = !win && !draw, taunt = k.startsWith('taunt');
+  const glow = draw ? '138,143,153' : win ? '255,210,122' : '255,26,26';
+  const card = $('chtCard');
+  card.style.background = `radial-gradient(circle at 50% 32%, rgba(${glow},${taunt ? .34 : .22}) 0%, #15161A 55%, #0B0B0D 100%)`;
+  card.style.border = `${taunt ? 2 : 1.2}px solid rgba(${glow},${taunt ? .9 : .45})`;
+  card.dir = ar ? 'rtl' : 'ltr';
+  const side = (u, pts, w) => {
+    const ring = w && !draw ? 'linear-gradient(135deg,#FFE7A8,#FFD27A,#B8862B);box-shadow:0 0 18px rgba(255,210,122,.45)' : 'linear-gradient(135deg,#55585F,#3A3D42,#2A2C31)';
+    const src = u.avatar ? esc(u.avatar) : 'ch_mascot.webp';
+    return `<div class="cht-side"><div class="cht-crown">${w && !draw ? '👑' : ''}</div>
+      <div class="cht-av" style="background:${ring};opacity:${w || draw ? 1 : .55}"><img src="${src}" onerror="this.src='ch_mascot.webp'"></div>
+      <div class="cht-name">${esc(u.name || '—')}</div>
+      <div class="cht-pts" style="color:${w && !draw ? '#FFD27A' : 'rgba(255,255,255,.7)'}">${u.pts}</div><div class="cht-ptsl">${ar ? 'نقطة' : 'pts'}</div></div>`;
+  };
+  card.innerHTML = `<div class="cht-top"><img src="ch_logo.png"><span class="cht-pill">⚔️ ${ar ? 'تحدي' : 'CHALLENGE'} · 🇪🇬</span></div>
+    <div class="cht-gw">${esc(v.gw)}</div>
+    <div class="cht-vs">${side({ ...CHT.me, name: v.me, pts: v.my_pts }, null, win)}<div class="cht-mid">VS</div>${side({ ...CHT.him, name: v.him, pts: v.his_pts }, null, lost)}</div>
+    <div class="cht-title" style="color:${win ? '#FFD27A' : '#fff'}">${esc(chtSub(t['title_' + CHT.lang], v))}</div>
+    <div class="cht-line">${esc(chtSub(t['line_' + CHT.lang], v))}</div>
+    <div class="cht-foot">BDGR FANTASY</div>`;
+  const b1 = $('chtBtn1'), b2 = $('chtBtn2');
+  if (lost) { b1.textContent = ar ? 'خد حقك ⚔️' : 'Revenge ⚔️'; b1.style.cssText = 'background:#FF1A1A;color:#fff'; b2.textContent = ar ? 'شيّر' : 'Share'; b2.style.display = ''; }
+  else { b1.textContent = ar ? 'شيّرها 😎' : 'Share 😎'; b1.style.cssText = 'background:#FFD27A;color:#000'; b2.style.display = 'none'; }
+  $('chtSharePrev').dir = ar ? 'rtl' : 'ltr';
+  $('chtSharePrev').textContent = chtSub(t['share_' + CHT.lang], v) + '\nhttps://ahmadelkashef.github.io/bdgr-link/';
+}
+async function chtSave() {
+  const t = CHT.texts[CHT.kind];
+  if (CHT_F.some(f => !(t[f] || '').trim())) return alert('كل الخانات لازم تتملى (عربي وإنجليزي).');
+  const { data, error } = await sb.rpc('mgmt_challenge_texts_save', { p: { kind: CHT.kind, ...t } });
+  if (error) return alert(errText(error));
+  CHT.texts = data; alert('اتحفظت ✓ ووصلت لليوزرز');
 }
 
 /* ─── 🥇 دوري بادجر: فرق صحاب (1–5) بنقط الدرافت على الشهر ─── */
