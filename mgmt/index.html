@@ -581,8 +581,8 @@
   <!-- ═══ ⚔️ نصوص التحديات (perm fantasy) ═══ -->
   <section id="t-provreq" class="hidden">
     <p class="hint">طلبات الأكاديميات ومقدّمي الخدمة من الأبلكيشن (نسخة التست "BDGR Test"). كلّمه الأول، وبعدين وافق → الصفحة تتعمل بعلامة ✓ وهو بيبقى صاحبها. السويتش: <bdi dir="ltr">app_settings.providers_apply</bdi> = show | hide.</p>
-    <div class="seg" id="prSeg"></div>
-    <div id="prList" style="margin-top:10px"></div>
+    <div class="seg" id="provReqSeg"></div>
+    <div id="provReqList" style="margin-top:10px"></div>
   </section>
   <section id="t-provlist" class="hidden">
     <div class="aw-head" style="gap:8px">
@@ -1723,14 +1723,14 @@ async function provSigned(keys) {
   const out = {}; (r.data || []).forEach(x => { if (x.signedUrl) out[x.path] = x.signedUrl; }); return out;
 }
 async function loadProvReq() {
-  $('prList').innerHTML = '<p class="hint">…</p>';
+  $('provReqList').innerHTML = '<p class="hint">…</p>';
   const { data, error } = await sb.rpc('mgmt_provider_requests', { p: { status: prFilter } });
-  if (error) { $('prList').innerHTML = `<div class="msg err">${errText(error)}</div>`; return; }
+  if (error) { $('provReqList').innerHTML = `<div class="msg err">${errText(error)}</div>`; return; }
   const c = data.counts || {};
-  $('prSeg').innerHTML = Object.entries(PR_ST).map(([k, v]) => `<button class="${k === prFilter ? 'on' : ''}" onclick="prFilter='${k}';loadProvReq()">${v} ${c[k] ? fmt(c[k]) : ''}</button>`).join('');
+  $('provReqSeg').innerHTML = Object.entries(PR_ST).map(([k, v]) => `<button class="${k === prFilter ? 'on' : ''}" onclick="prFilter='${k}';loadProvReq()">${v} ${c[k] ? fmt(c[k]) : ''}</button>`).join('');
   prData = data.items || [];
   const urls = await provSigned(prData.flatMap(r => r.photos || []));
-  $('prList').innerHTML = prData.map(r => {
+  $('provReqList').innerHTML = prData.map(r => {
     const u = r.user || {}, id = esc(r.id), open = r.status === 'new' || r.status === 'contacting';
     const ph = (r.photos || []).map(k => urls[k] ? `<img src="${esc(urls[k])}" style="width:96px;height:72px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="window.open('${esc(urls[k])}','_blank','noopener')">` : '').join('');
     const wa = String(r.phone || '').replace(/\D/g, ''), waN = wa.startsWith('0') ? '2' + wa : wa;
