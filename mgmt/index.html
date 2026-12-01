@@ -580,10 +580,11 @@
 
   <!-- ═══ ⚔️ نصوص التحديات (perm fantasy) ═══ -->
   <section id="t-chtexts" class="hidden">
-    <p class="hint">الكارت ده هو اللي بيظهر لليوزر بعد ما التحدي يخلص، وهو نفسه اللي بيتبعت لما يدوس "شيّر" (صورة + نص الشير + اللينك). العنوان والسطر بيظهروا كمان في الإشعار وفي سجل التحديات. أي تعديل بيوصل على طول من غير بيلد.</p>
+    <p class="hint">الكارت ده هو اللي بيظهر لليوزر بعد ما التحدي يخلص، وهو نفسه اللي بيتبعت لما يدوس "شيّر" (صورة + نص الشير + اللينك). العنوان والسطر بيظهروا كمان في الإشعار وفي سجل التحديات. أي تعديل بيوصل على طول من غير بيلد. فيه نسخة لما اللي قدامه ولد ونسخة لما تكون بنت (غلبته / غلبتها).</p>
     <div class="cht-kinds" id="chtKinds"></div>
     <div class="aw-head" style="gap:8px;margin-top:10px">
       <div class="seg" id="chtLang"><button data-l="ar" class="on">عربي</button><button data-l="en">English</button></div>
+      <div class="seg" id="chtG"><button data-g="m" class="on">التاني ولد 👦</button><button data-g="f">التاني بنت 👧</button></div>
     </div>
     <div class="cht-wrap">
       <div class="cht-card" id="chtCard"></div>
@@ -1681,39 +1682,42 @@ async function pkMode(on) {
 }
 
 /* ─── ⚔️ نصوص التحديات: الكارت اللي بيظهر بعد التحدي + الشير (fantasy_challenge_texts) ─── */
-const CHT = { kind: 'win', lang: 'ar', texts: {}, me: {}, him: {}, focus: 'cht_title_ar' };
+const CHT = { kind: 'win', lang: 'ar', g: 'm', texts: {}, me: {}, him: {}, her: {}, focus: 'cht_title_ar' };
+const chtKey = () => CHT.kind + (CHT.g === 'f' ? '_f' : '');
 const CHT_KINDS = [['win', '🏆 كسب (أول مرة)'], ['taunt_win', '😎 كسب مرتين'], ['loss', '😤 خسارة'], ['taunt_loss', '😅 خسارة مرتين'], ['draw', '🤝 تعادل']];
 const CHT_PH = [['{me}', 'اسمي'], ['{him}', 'اسم التاني'], ['{winner}', 'الكسبان'], ['{loser}', 'الخسران'], ['{my_pts}', 'نقطي'], ['{his_pts}', 'نقطه'], ['{arena}', 'مصر/العالم'], ['{gw}', 'اسم الجولة']];
 const CHT_F = ['title_ar', 'title_en', 'line_ar', 'line_en', 'share_ar', 'share_en'];
 async function loadChTexts() {
   const { data, error } = await sb.rpc('mgmt_challenge_texts_get');
   if (error) return alert(errText(error));
-  CHT.texts = data.texts || {}; CHT.me = data.sample_me || {}; CHT.him = data.sample_him || {};
+  CHT.texts = data.texts || {}; CHT.me = data.sample_me || {}; CHT.him = data.sample_him || {}; CHT.her = data.sample_her || {};
+  $('chtG').querySelectorAll('button').forEach(b => b.onclick = () => { CHT.g = b.dataset.g; $('chtG').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); chtFill(); });
   $('chtKinds').innerHTML = CHT_KINDS.map(([k, a]) => `<button data-k="${k}">${a}</button>`).join('');
   $('chtKinds').querySelectorAll('button').forEach(b => b.onclick = () => { CHT.kind = b.dataset.k; chtFill(); });
   $('chtLang').querySelectorAll('button').forEach(b => b.onclick = () => { CHT.lang = b.dataset.l; $('chtLang').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); chtDraw(); });
   $('chtPh').innerHTML = CHT_PH.map(([k, a]) => `<code data-k="${k}" title="${a}">${k} <small style="color:var(--muted)">${a}</small></code>`).join('');
   $('chtPh').querySelectorAll('code').forEach(c => c.onmousedown = e => { e.preventDefault(); const el = $(CHT.focus); el.value += c.dataset.k; el.dispatchEvent(new Event('input')); el.focus(); });
-  CHT_F.forEach(f => { const el = $('cht_' + f); el.oninput = () => { CHT.texts[CHT.kind][f] = el.value; chtDraw(); }; el.onfocus = () => { CHT.focus = 'cht_' + f; if (f.endsWith('_en') !== (CHT.lang === 'en')) $('chtLang').querySelector(`[data-l="${f.endsWith('_en') ? 'en' : 'ar'}"]`).click(); }; });
+  CHT_F.forEach(f => { const el = $('cht_' + f); el.oninput = () => { CHT.texts[chtKey()][f] = el.value; chtDraw(); }; el.onfocus = () => { CHT.focus = 'cht_' + f; if (f.endsWith('_en') !== (CHT.lang === 'en')) $('chtLang').querySelector(`[data-l="${f.endsWith('_en') ? 'en' : 'ar'}"]`).click(); }; });
   chtFill();
 }
 function chtFill() {
   $('chtKinds').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === CHT.kind));
-  $('chtKindName').textContent = CHT_KINDS.find(x => x[0] === CHT.kind)[1];
-  const t = CHT.texts[CHT.kind] || {};
+  $('chtKindName').textContent = CHT_KINDS.find(x => x[0] === CHT.kind)[1] + (CHT.g === 'f' ? ' · التاني بنت 👧' : ' · التاني ولد 👦');
+  const t = CHT.texts[chtKey()] || {};
   CHT_F.forEach(f => $('cht_' + f).value = t[f] || '');
   chtDraw();
 }
 function chtVars(ar) {
   const k = CHT.kind, win = k === 'win' || k === 'taunt_win', draw = k === 'draw';
-  const me = CHT.me.name || 'Mekki', him = CHT.him.name || 'Ahmed';
+  const other = CHT.g === 'f' ? CHT.her : CHT.him;
+  const me = CHT.me.name || 'Mekki', him = other.name || 'Ahmed';
   const [mp, hp] = draw ? [10, 10] : win ? [12, 8] : [8, 12];
   return { me, him, winner: win ? me : him, loser: win ? him : me, my_pts: mp, his_pts: hp,
     arena: ar ? 'مصر 🇪🇬' : 'Egypt 🇪🇬', gw: ar ? 'الجولة 3' : 'Gameweek 3' };
 }
 const chtSub = (s, v) => Object.entries(v).reduce((a, [k, x]) => a.split('{' + k + '}').join(x), s || '');
 function chtDraw() {
-  const ar = CHT.lang === 'ar', k = CHT.kind, t = CHT.texts[k] || {}, v = chtVars(ar);
+  const ar = CHT.lang === 'ar', k = CHT.kind, t = CHT.texts[chtKey()] || {}, v = chtVars(ar);
   const win = k === 'win' || k === 'taunt_win', draw = k === 'draw', lost = !win && !draw, taunt = k.startsWith('taunt');
   const glow = draw ? '138,143,153' : win ? '255,210,122' : '255,26,26';
   const card = $('chtCard');
@@ -1730,7 +1734,7 @@ function chtDraw() {
   };
   card.innerHTML = `<div class="cht-top"><img src="ch_logo.png"><span class="cht-pill">⚔️ ${ar ? 'تحدي' : 'CHALLENGE'} · 🇪🇬</span></div>
     <div class="cht-gw">${esc(v.gw)}</div>
-    <div class="cht-vs">${side({ ...CHT.me, name: v.me, pts: v.my_pts }, null, win)}<div class="cht-mid">VS</div>${side({ ...CHT.him, name: v.him, pts: v.his_pts }, null, lost)}</div>
+    <div class="cht-vs">${side({ ...CHT.me, name: v.me, pts: v.my_pts }, null, win)}<div class="cht-mid">VS</div>${side({ ...(CHT.g === 'f' ? CHT.her : CHT.him), name: v.him, pts: v.his_pts }, null, lost)}</div>
     <div class="cht-title" style="color:${win ? '#FFD27A' : '#fff'}">${esc(chtSub(t['title_' + CHT.lang], v))}</div>
     <div class="cht-line">${esc(chtSub(t['line_' + CHT.lang], v))}</div>
     <div class="cht-foot">BDGR FANTASY</div>`;
@@ -1741,9 +1745,9 @@ function chtDraw() {
   $('chtSharePrev').textContent = chtSub(t['share_' + CHT.lang], v) + '\nhttps://ahmadelkashef.github.io/bdgr-link/';
 }
 async function chtSave() {
-  const t = CHT.texts[CHT.kind];
+  const t = CHT.texts[chtKey()];
   if (CHT_F.some(f => !(t[f] || '').trim())) return alert('كل الخانات لازم تتملى (عربي وإنجليزي).');
-  const { data, error } = await sb.rpc('mgmt_challenge_texts_save', { p: { kind: CHT.kind, ...t } });
+  const { data, error } = await sb.rpc('mgmt_challenge_texts_save', { p: { kind: chtKey(), ...t } });
   if (error) return alert(errText(error));
   CHT.texts = data; alert('اتحفظت ✓ ووصلت لليوزرز');
 }
