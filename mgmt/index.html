@@ -579,6 +579,21 @@
   </section>
 
   <!-- ═══ ⚔️ نصوص التحديات (perm fantasy) ═══ -->
+  <section id="t-provreq" class="hidden">
+    <p class="hint">طلبات الأكاديميات ومقدّمي الخدمة من الأبلكيشن (نسخة التست "BDGR Test"). كلّمه الأول، وبعدين وافق → الصفحة تتعمل بعلامة ✓ وهو بيبقى صاحبها. السويتش: <bdi dir="ltr">app_settings.providers_apply</bdi> = show | hide.</p>
+    <div class="seg" id="prSeg"></div>
+    <div id="prList" style="margin-top:10px"></div>
+  </section>
+  <section id="t-provlist" class="hidden">
+    <div class="aw-head" style="gap:8px">
+      <input id="plQ" placeholder="دوّر بالاسم أو الحي" style="flex:1;min-width:160px">
+      <select id="plType"><option value="">كل الأنواع</option></select>
+      <button class="btn" onclick="plEdit(null)">➕ صفحة جديدة</button>
+    </div>
+    <p class="hint">إحنا بندخّل الأكاديميات بنفسنا في الأول (القاهرة والجيزة، كورة). أي صفحة تقدر تخفيها من غير ما تتمسح.</p>
+    <div id="plList"></div>
+    <div id="plForm" class="card hidden" style="margin-top:10px"></div>
+  </section>
   <section id="t-chtexts" class="hidden">
     <p class="hint">الكارت ده هو اللي بيظهر لليوزر بعد ما التحدي يخلص، وهو نفسه اللي بيتبعت لما يدوس "شيّر" (صورة + نص الشير + اللينك). العنوان والسطر بيظهروا كمان في الإشعار وفي سجل التحديات. أي تعديل بيوصل على طول من غير بيلد. فيه نسخة لما اللي قدامه ولد ونسخة لما تكون بنت (غلبته / غلبتها).</p>
     <div class="cht-kinds" id="chtKinds"></div>
@@ -1232,9 +1247,10 @@ const NAV = {
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
     { k: 'ads', ar: '📣 الإعلانات', ok: () => has('ads'), subs: [['ads', 'الحملات'], ['adslots', 'الأماكن']] },
+    { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','official','admins'];
+const SECTIONS = ['teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1284,6 +1300,8 @@ function go(t) {
   if (t === 'pphotos') loadPPhotos();
   if (t === 'tlogos') loadTLogos();
   if (t === 'official') loadOfficial();
+  if (t === 'provreq') loadProvReq();
+  if (t === 'provlist') loadProvList();
   if (t === 'support') loadSupport();
   if (t === 'reports') loadReports();
   if (t === 'teams') loadTeams();
@@ -1687,6 +1705,153 @@ const chtKey = () => CHT.kind + (CHT.g === 'f' ? '_f' : '');
 const CHT_KINDS = [['win', '🏆 كسب (أول مرة)'], ['taunt_win', '😎 كسب مرتين'], ['loss', '😤 خسارة'], ['taunt_loss', '😅 خسارة مرتين'], ['draw', '🤝 تعادل']];
 const CHT_PH = [['{me}', 'اسمي'], ['{him}', 'اسم التاني'], ['{winner}', 'الكسبان'], ['{loser}', 'الخسران'], ['{my_pts}', 'نقطي'], ['{his_pts}', 'نقطه'], ['{arena}', 'مصر/العالم'], ['{gw}', 'اسم الجولة']];
 const CHT_F = ['title_ar', 'title_en', 'line_ar', 'line_en', 'share_ar', 'share_en'];
+/* ─── مقدّمي الخدمة (provider-test) ─── */
+let prFilter = 'new', prData = [], plTypes = [], plCur = null;
+const PR_ST = { new: '🆕 جديدة', contacting: '📞 بنكلمهم', approved: '✓ اتوافق', rejected: '✕ اترفض', cancelled: 'اتلغت' };
+const PR_GOV = { Cairo: 'القاهرة', Giza: 'الجيزة', Other: 'محافظة تانية' };
+async function provSigned(keys) {
+  const list = [...new Set(keys.filter(Boolean))]; if (!list.length) return {};
+  const r = await sb.storage.from('providers').createSignedUrls(list, 900);
+  const out = {}; (r.data || []).forEach(x => { if (x.signedUrl) out[x.path] = x.signedUrl; }); return out;
+}
+async function loadProvReq() {
+  $('prList').innerHTML = '<p class="hint">…</p>';
+  const { data, error } = await sb.rpc('mgmt_provider_requests', { p: { status: prFilter } });
+  if (error) { $('prList').innerHTML = `<div class="msg err">${errText(error)}</div>`; return; }
+  const c = data.counts || {};
+  $('prSeg').innerHTML = Object.entries(PR_ST).map(([k, v]) => `<button class="${k === prFilter ? 'on' : ''}" onclick="prFilter='${k}';loadProvReq()">${v} ${c[k] ? fmt(c[k]) : ''}</button>`).join('');
+  prData = data.items || [];
+  const urls = await provSigned(prData.flatMap(r => r.photos || []));
+  $('prList').innerHTML = prData.map(r => {
+    const u = r.user || {}, id = esc(r.id), open = r.status === 'new' || r.status === 'contacting';
+    const ph = (r.photos || []).map(k => urls[k] ? `<img src="${esc(urls[k])}" style="width:96px;height:72px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="window.open('${esc(urls[k])}','_blank','noopener')">` : '').join('');
+    const wa = String(r.phone || '').replace(/\D/g, ''), waN = wa.startsWith('0') ? '2' + wa : wa;
+    return `<div class="card" style="margin-top:8px">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:16px">${esc(r.type?.icon || '')} ${esc(r.name)}</b><span class="tag">${PR_ST[r.status] || esc(r.status)}</span></div>
+      <div class="hint" style="margin:4px 0 8px">مقدّم من: ${esc(u.name || '—')} <bdi dir="ltr">@${esc(u.username || '')}</bdi> · #${esc(u.user_id)} · حساب من ${fmt(u.account_days)} يوم · لعب فانتازي ${fmt(u.fantasy_rounds)} جولة · ${fmtDT(r.created_at)}</div>
+      <div style="display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13px">
+        <span class="hint" style="margin:0">النوع</span><span>${esc(r.type?.name_ar || '')} · كرة القدم</span>
+        <span class="hint" style="margin:0">المنطقة</span><span>${esc(PR_GOV[r.governorate] || r.governorate || '—')}${r.city ? ' · ' + esc(r.city) : ''}</span>
+        <span class="hint" style="margin:0">الرقم</span><bdi dir="ltr" style="text-align:right">${esc(r.phone)}</bdi>
+        <span class="hint" style="margin:0">لينكات</span><span style="word-break:break-all">${esc(r.links || '—')}</span>
+        <span class="hint" style="margin:0">نبذة</span><span>${esc(r.about || '—')}</span>
+        ${r.reject_reason ? `<span class="hint" style="margin:0">سبب الرفض</span><span>${esc(r.reject_reason)}</span>` : ''}
+      </div>
+      ${ph ? `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${ph}</div>` : ''}
+      ${open ? `<textarea id="prNote_${id}" placeholder="ملاحظات المكالمة…" style="width:100%;margin-top:10px;min-height:54px">${esc(r.admin_note || '')}</textarea>
+      <div class="acts" style="margin-top:8px">
+        ${waN ? `<a class="btn" href="https://wa.me/${esc(waN)}" target="_blank" rel="noopener">📞 واتساب</a>` : ''}
+        <button class="btn" onclick="prSet('${id}','contacting')">بنكلمه</button>
+        <button class="btn" onclick="prSet('${id}',null)">💾 احفظ الملاحظات</button>
+        <button class="btn" style="background:#1e8f4e;color:#fff" onclick="prApprove('${id}')">✓ وافق وفعّل الصفحة</button>
+        <button class="btn" style="color:var(--red)" onclick="prSet('${id}','rejected')">✕ ارفض</button>
+      </div>` : (r.admin_note ? `<div class="hint" style="margin-top:8px">📝 ${esc(r.admin_note)}</div>` : '')}
+      ${r.provider_id ? `<div class="acts" style="margin-top:8px"><button class="btn" onclick="go('provlist');plEdit('${esc(r.provider_id)}')">افتح الصفحة ›</button></div>` : ''}
+    </div>`;
+  }).join('') || '<p class="hint">مفيش طلبات هنا.</p>';
+}
+async function prSet(id, status) {
+  const p = { id, note: ($('prNote_' + id) || {}).value || '' };
+  if (status) p.status = status;
+  if (status === 'rejected') { const why = prompt('سبب الرفض (هيظهر لليوزر، ممكن تسيبه فاضي):', ''); if (why === null) return; p.reason = why; }
+  const { error } = await sb.rpc('mgmt_provider_request_set', { p });
+  if (error) return alert(errText(error));
+  loadProvReq();
+}
+async function prApprove(id) {
+  if (!confirm('توافق وتعمل الصفحة؟ صاحب الطلب هيبقى صاحبها.')) return;
+  const { data, error } = await sb.rpc('mgmt_provider_approve', { p: { id, note: ($('prNote_' + id) || {}).value || '' } });
+  if (error) return alert(errText(error));
+  go('provlist'); plEdit(data.provider_id);
+}
+async function loadProvList() {
+  if (!plTypes.length) {
+    plTypes = [['academy','🏟️ أكاديمية'],['private_coach','🧑‍🏫 مدرب برايفت'],['fitness_coach','💪 معد بدني'],['analyst','📊 محلل أداء'],['physio','🩺 علاج طبيعي'],['scout','🔭 كشاف'],['shop','🛍️ متجر'],['other','➕ تانية']];
+    $('plType').innerHTML = '<option value="">كل الأنواع</option>' + plTypes.map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    $('plType').onchange = loadProvList; let tm; $('plQ').oninput = () => { clearTimeout(tm); tm = setTimeout(loadProvList, 350); };
+  }
+  const { data, error } = await sb.rpc('mgmt_providers_list', { p: { q: $('plQ').value, type: $('plType').value } });
+  if (error) { $('plList').innerHTML = `<div class="msg err">${errText(error)}</div>`; return; }
+  $('plList').innerHTML = (data || []).map(x => `<div class="card" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="plEdit('${esc(x.id)}')">
+      <div><b>${esc(x.type?.icon || '')} ${esc(x.name)}</b> ${x.status === 'hidden' ? '<span class="tag off">مخفية</span>' : ''}
+      <div class="hint" style="margin:2px 0 0">${esc(x.type?.name_ar || '')} · ${esc(PR_GOV[x.governorate] || x.governorate || '')}${x.city ? ' · ' + esc(x.city) : ''} · ${fmt(x.followers)} متابع · ${fmt(x.contacts_30d)} تواصل في 30 يوم · ${(x.managers || []).map(m => '@' + esc(m.username || m.user_id)).join(' ') || 'من غير مدير'}</div></div><span>›</span></div>`).join('') || '<p class="hint">لسه مفيش صفحات.</p>';
+}
+async function plEdit(id) {
+  let p = { type: 'academy', branches: [], counts: {} };
+  if (id) { const { data, error } = await sb.rpc('mgmt_provider_get', { p_id: id }); if (error) return alert(errText(error)); p = data; }
+  plCur = p;
+  const v = k => esc(p[k] ?? '');
+  const urls = await provSigned([p.logo_key, p.cover_key]);
+  const f = $('plForm'); f.classList.remove('hidden');
+  f.innerHTML = `<h3>${id ? '✏️ ' + esc(p.name) : '➕ صفحة جديدة'}</h3>
+    <div class="bc-form">
+    <label>النوع</label><select id="pl_type">${plTypes.map(([k, t]) => `<option value="${k}" ${p.type?.key === k || p.type === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <label>الاسم (عربي)</label><input id="pl_name" maxlength="60" value="${v('name')}">
+    <label>الاسم (English، اختياري)</label><input id="pl_name_en" maxlength="60" value="${v('name_en')}">
+    <label>تليفون</label><input id="pl_phone" dir="ltr" value="${v('phone')}">
+    <label>واتساب</label><input id="pl_whatsapp" dir="ltr" value="${v('whatsapp')}">
+    <label>المحافظة</label><select id="pl_gov">${Object.entries(PR_GOV).map(([k, t]) => `<option value="${k}" ${p.governorate === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <label>الحي</label><input id="pl_city" value="${v('city')}">
+    <label>فاتحة من سنة</label><input id="pl_since" type="number" value="${v('since_year')}">
+    <label>الأعمار من / لحد</label><div style="display:flex;gap:6px"><input id="pl_af" type="number" value="${v('age_from')}"><input id="pl_at" type="number" value="${v('age_to')}"></div>
+    <label>نبذة</label><textarea id="pl_about" maxlength="1000" style="min-height:80px">${v('about')}</textarea>
+    <label>لينكات</label><input id="pl_links" dir="ltr" value="${v('links')}">
+    <label>الحالة</label><select id="pl_status"><option value="active" ${p.status !== 'hidden' ? 'selected' : ''}>ظاهرة</option><option value="hidden" ${p.status === 'hidden' ? 'selected' : ''}>مخفية</option></select>
+    ${id ? `<label>اللوجو / الغلاف</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      ${urls[p.logo_key] ? `<img src="${esc(urls[p.logo_key])}" style="width:56px;height:56px;border-radius:14px;object-fit:cover">` : ''}
+      <label class="btn">📁 لوجو<input type="file" accept="image/*" hidden onchange="plUpload(this,'logo')"></label>
+      ${urls[p.cover_key] ? `<img src="${esc(urls[p.cover_key])}" style="width:110px;height:56px;border-radius:10px;object-fit:cover">` : ''}
+      <label class="btn">📁 غلاف (صورة الملعب)<input type="file" accept="image/*" hidden onchange="plUpload(this,'cover')"></label></div>
+    <label>المديرين</label><div class="hint" style="margin:0 0 4px">${(p.managers || []).map(m => `<span class="tag">@${esc(m.username || m.user_id)} · ${m.role === 'owner' ? 'صاحبها' : 'مدير'} <a href="#" onclick="event.preventDefault();if(confirm('تشيله؟'))plSave({remove_manager: ${Number(m.user_id)}})">✕</a></span>`).join(' ') || 'من غير مدير'}</div>
+    <div style="display:flex;gap:6px"><input id="pl_mgr" placeholder="ضيف مدير باليوزرنيم" dir="ltr"><button class="btn" onclick="plSave({add_manager: $('pl_mgr').value})">ضيف</button></div>` : '<p class="hint">احفظ الأول وبعدين ضيف اللوجو والفروع.</p>'}
+    </div>
+    <div class="acts" style="margin-top:10px"><button class="btn" style="background:var(--red);color:#fff" onclick="plSave({})">💾 احفظ</button><button class="btn" onclick="$('plForm').classList.add('hidden')">قفل</button></div>
+    ${id ? `<h3 style="margin-top:16px">📍 الفروع</h3>
+      ${(p.branches || []).map(b => `<div class="card" style="margin-top:6px"><b>${esc(b.name)}</b><div class="hint" style="margin:2px 0 0">${esc([PR_GOV[b.governorate] || b.governorate, b.city, b.address, b.schedule].filter(Boolean).join(' · '))}</div>
+        <div class="acts" style="margin-top:6px"><button class="btn" onclick='plBranch(${JSON.stringify(b).replace(/'/g, "&#39;")})'>تعديل</button><button class="btn" style="color:var(--red)" onclick="plBranchHide('${esc(b.id)}')">إخفاء</button></div></div>`).join('') || '<p class="hint">لسه مفيش فروع.</p>'}
+      <div class="acts" style="margin-top:8px"><button class="btn" onclick="plBranch(null)">➕ فرع</button></div>` : ''}`;
+  f.scrollIntoView({ behavior: 'smooth' });
+}
+async function plSave(extra) {
+  const p = Object.assign({ id: plCur?.id || null, type: $('pl_type').value, name: $('pl_name').value, name_en: $('pl_name_en').value,
+    phone: $('pl_phone').value, whatsapp: $('pl_whatsapp').value, governorate: $('pl_gov').value, city: $('pl_city').value,
+    since_year: $('pl_since').value, age_from: $('pl_af').value, age_to: $('pl_at').value, about: $('pl_about').value,
+    links: $('pl_links').value, status: $('pl_status').value }, extra || {});
+  if ((p.name || '').trim().length < 2) return alert('اكتب الاسم');
+  const { data, error } = await sb.rpc('mgmt_provider_save', { p });
+  if (error) return alert(errText(error).includes('user_not_found') ? 'اليوزرنيم ده مش موجود' : errText(error));
+  await plEdit(data.id); loadProvList();
+}
+async function plUpload(inp, kind) {
+  const file = inp.files[0]; if (!file || !plCur?.id) return;
+  try {
+    const blob = await shrinkImage(file, kind === 'logo' ? 400 : 1280, 0.82);
+    const key = `p/${plCur.id}/${kind}_${Date.now()}.jpg`;
+    const up = await sb.storage.from('providers').upload(key, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) throw up.error;
+    const old = plCur[kind + '_key'];
+    await plSave({ [kind + '_key']: key });
+    if (old && old.startsWith('p/' + plCur.id + '/')) await sb.storage.from('providers').remove([old]);
+  } catch (e) { alert(errText(e)); }
+}
+async function plBranch(b) {
+  b = b || {};
+  const name = prompt('اسم الفرع:', b.name || ''); if (!name) return;
+  const gov = prompt('المحافظة (Cairo / Giza / Other):', b.governorate || 'Giza'); if (gov === null) return;
+  const city = prompt('الحي:', b.city || ''); if (city === null) return;
+  const address = prompt('العنوان أو اسم الملعب:', b.address || ''); if (address === null) return;
+  const schedule = prompt('المواعيد (مثلاً سبت/اتنين/أربع 4–7 م):', b.schedule || ''); if (schedule === null) return;
+  const map_url = prompt('لينك جوجل ماب (اختياري):', b.map_url || ''); if (map_url === null) return;
+  const { error } = await sb.rpc('mgmt_provider_branch_save', { p: { id: b.id || null, provider_id: plCur.id, name, governorate: gov, city, address, schedule, map_url } });
+  if (error) return alert(errText(error));
+  plEdit(plCur.id);
+}
+async function plBranchHide(id) {
+  if (!confirm('تخفي الفرع ده؟')) return;
+  const { error } = await sb.rpc('mgmt_provider_branch_save', { p: { id, active: false } });
+  if (error) return alert(errText(error));
+  plEdit(plCur.id);
+}
 async function loadChTexts() {
   const { data, error } = await sb.rpc('mgmt_challenge_texts_get');
   if (error) return alert(errText(error));
