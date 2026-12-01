@@ -594,6 +594,13 @@
     <div id="plList"></div>
     <div id="plForm" class="card hidden" style="margin-top:10px"></div>
   </section>
+  <section id="t-provup" class="hidden">
+    <p class="hint">طلبات تكبير الباقة والإعلانات من صفحات مقدّمي الخدمة. مفيش دفع في الأبلكيشن: كلّمه واتفق، ولما يدفع دوس "اتعمل" (لو باقة، الباقة بتتغيّر على طول). تحت: أسعار الباقات والإعلانات (بتتغيّر من غير بيلد).</p>
+    <div class="seg" id="puSeg"></div>
+    <div id="puList" style="margin-top:10px"></div>
+    <h3 style="margin-top:18px">💰 الأسعار</h3>
+    <div id="puPrices"></div>
+  </section>
   <section id="t-chtexts" class="hidden">
     <p class="hint">الكارت ده هو اللي بيظهر لليوزر بعد ما التحدي يخلص، وهو نفسه اللي بيتبعت لما يدوس "شيّر" (صورة + نص الشير + اللينك). العنوان والسطر بيظهروا كمان في الإشعار وفي سجل التحديات. أي تعديل بيوصل على طول من غير بيلد. فيه نسخة لما اللي قدامه ولد ونسخة لما تكون بنت (غلبته / غلبتها).</p>
     <div class="cht-kinds" id="chtKinds"></div>
@@ -1247,10 +1254,10 @@ const NAV = {
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
     { k: 'ads', ar: '📣 الإعلانات', ok: () => has('ads'), subs: [['ads', 'الحملات'], ['adslots', 'الأماكن']] },
-    { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات']] },
+    { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','official','admins'];
+const SECTIONS = ['teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1302,6 +1309,7 @@ function go(t) {
   if (t === 'official') loadOfficial();
   if (t === 'provreq') loadProvReq();
   if (t === 'provlist') loadProvList();
+  if (t === 'provup') loadProvUp();
   if (t === 'support') loadSupport();
   if (t === 'reports') loadReports();
   if (t === 'teams') loadTeams();
@@ -1796,6 +1804,7 @@ async function plEdit(id) {
     <label>الأعمار من / لحد</label><div style="display:flex;gap:6px"><input id="pl_af" type="number" value="${v('age_from')}"><input id="pl_at" type="number" value="${v('age_to')}"></div>
     <label>نبذة</label><textarea id="pl_about" maxlength="1000" style="min-height:80px">${v('about')}</textarea>
     <label>لينكات</label><input id="pl_links" dir="ltr" value="${v('links')}">
+    <label>الباقة</label><select id="pl_plan">${['free','pro','elite'].map(k => `<option value="${k}" ${(p.plan || 'free') === k ? 'selected' : ''}>${{free:'مجاني',pro:'برو',elite:'إليت'}[k]}</option>`).join('')}</select>
     <label>الحالة</label><select id="pl_status"><option value="active" ${p.status !== 'hidden' ? 'selected' : ''}>ظاهرة</option><option value="hidden" ${p.status === 'hidden' ? 'selected' : ''}>مخفية</option></select>
     ${id ? `<label>اللوجو / الغلاف</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       ${urls[p.logo_key] ? `<img src="${esc(urls[p.logo_key])}" style="width:56px;height:56px;border-radius:14px;object-fit:cover">` : ''}
@@ -1816,7 +1825,7 @@ async function plSave(extra) {
   const p = Object.assign({ id: plCur?.id || null, type: $('pl_type').value, name: $('pl_name').value, name_en: $('pl_name_en').value,
     phone: $('pl_phone').value, whatsapp: $('pl_whatsapp').value, governorate: $('pl_gov').value, city: $('pl_city').value,
     since_year: $('pl_since').value, age_from: $('pl_af').value, age_to: $('pl_at').value, about: $('pl_about').value,
-    links: $('pl_links').value, status: $('pl_status').value }, extra || {});
+    links: $('pl_links').value, status: $('pl_status').value, plan: $('pl_plan').value }, extra || {});
   if ((p.name || '').trim().length < 2) return alert('اكتب الاسم');
   const { data, error } = await sb.rpc('mgmt_provider_save', { p });
   if (error) return alert(errText(error).includes('user_not_found') ? 'اليوزرنيم ده مش موجود' : errText(error));
@@ -1851,6 +1860,54 @@ async function plBranchHide(id) {
   const { error } = await sb.rpc('mgmt_provider_branch_save', { p: { id, active: false } });
   if (error) return alert(errText(error));
   plEdit(plCur.id);
+}
+let puFilter = 'new', puData = null;
+const PU_ST = { new: '🆕 جديدة', contacting: '📞 بنكلمهم', done: '✓ اتعمل', rejected: '✕ اترفض' };
+async function loadProvUp() {
+  $('puList').innerHTML = '<p class="hint">…</p>';
+  const { data, error } = await sb.rpc('mgmt_upgrade_requests', { p: { status: puFilter } });
+  if (error) { $('puList').innerHTML = `<div class="msg err">${errText(error)}</div>`; return; }
+  puData = data; const c = data.counts || {};
+  $('puSeg').innerHTML = Object.entries(PU_ST).map(([k, v]) => `<button class="${k === puFilter ? 'on' : ''}" onclick="puFilter='${k}';loadProvUp()">${v} ${c[k] ? fmt(c[k]) : ''}</button>`).join('');
+  const pn = k => (data.plans || []).find(x => x.key === k)?.name_ar || k, an = k => (data.ads || []).find(x => x.key === k)?.name_ar || k;
+  $('puList').innerHTML = (data.items || []).map(r => {
+    const pr = r.provider || {}, wa = String(pr.whatsapp || '').replace(/\D/g, ''), waN = wa.startsWith('0') ? '2' + wa : wa;
+    return `<div class="card" style="margin-top:8px">
+      <b>${r.kind === 'plan' ? '⭐ باقة ' + esc(pn(r.plan)) : '📣 ' + esc(an(r.ad_option)) + ' · ' + fmt(r.days) + ' يوم'}</b> · <b style="color:var(--gold,#E9C46A)">${fmt(r.price_egp)} ج</b>
+      <div class="hint" style="margin:4px 0 0">${esc(pr.type?.icon || '')} ${esc(pr.name || '')} · @${esc(r.user?.username || '')} · ${fmtDT(r.created_at)}</div>
+      ${r.areas ? `<div class="hint" style="margin:4px 0 0">📍 ${esc(r.areas)}</div>` : ''}${r.note ? `<div class="hint" style="margin:4px 0 0">📝 ${esc(r.note)}</div>` : ''}
+      ${r.admin_note ? `<div class="hint" style="margin:4px 0 0">🗒️ ${esc(r.admin_note)}</div>` : ''}
+      <div class="acts" style="margin-top:8px">
+        ${waN ? `<a class="btn" href="https://wa.me/${esc(waN)}" target="_blank" rel="noopener">📞 واتساب</a>` : ''}
+        <button class="btn" onclick="puSet('${esc(r.id)}','contacting')">بنكلمه</button>
+        <button class="btn" style="background:#1e8f4e;color:#fff" onclick="puSet('${esc(r.id)}','done')">✓ اتعمل</button>
+        <button class="btn" style="color:var(--red)" onclick="puSet('${esc(r.id)}','rejected')">✕ ارفض</button>
+      </div></div>`; }).join('') || '<p class="hint">مفيش طلبات هنا.</p>';
+  $('puPrices').innerHTML = `<div class="card"><b>الباقات</b>${(data.plans || []).map(x => `
+      <div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap"><span style="min-width:70px">${esc(x.name_ar)}</span>
+      <label class="hint" style="margin:0">ميجا</label><input id="pp_mb_${x.key}" type="number" value="${x.storage_mb}" style="width:90px">
+      <label class="hint" style="margin:0">جنيه/شهر</label><input id="pp_eg_${x.key}" type="number" value="${x.price_egp}" style="width:90px"></div>`).join('')}</div>
+    <div class="card" style="margin-top:8px"><b>الإعلانات</b>${(data.ads || []).map(x => `
+      <div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap"><span style="min-width:110px">${esc(x.name_ar)}</span>
+      <label class="hint" style="margin:0">ج/يوم</label><input id="pa_eg_${x.key}" type="number" value="${x.price_egp_day}" style="width:80px">
+      <label class="hint" style="margin:0">من</label><input id="pa_mn_${x.key}" type="number" value="${x.min_days}" style="width:60px">
+      <label class="hint" style="margin:0">لحد</label><input id="pa_mx_${x.key}" type="number" value="${x.max_days}" style="width:60px"> يوم</div>`).join('')}</div>
+    <div class="acts" style="margin-top:8px"><button class="btn" style="background:var(--red);color:#fff" onclick="puSavePrices()">💾 احفظ الأسعار</button></div>`;
+}
+async function puSet(id, status) {
+  const note = status === 'rejected' ? prompt('ملاحظة (اختياري):', '') : '';
+  if (note === null) return;
+  if (status === 'done' && !confirm('اتدفع واتعمل؟ لو باقة، الصفحة هتتحوّل للباقة دي على طول.')) return;
+  const { error } = await sb.rpc('mgmt_upgrade_request_set', { p: { id, status, note } });
+  if (error) return alert(errText(error));
+  loadProvUp();
+}
+async function puSavePrices() {
+  const plans = (puData.plans || []).map(x => ({ key: x.key, storage_mb: +$('pp_mb_' + x.key).value, price_egp: +$('pp_eg_' + x.key).value }));
+  const ads = (puData.ads || []).map(x => ({ key: x.key, price_egp_day: +$('pa_eg_' + x.key).value, min_days: +$('pa_mn_' + x.key).value, max_days: +$('pa_mx_' + x.key).value }));
+  const { error } = await sb.rpc('mgmt_provider_prices_save', { p: { plans, ads } });
+  if (error) return alert(errText(error));
+  alert('اتحفظ ✓'); loadProvUp();
 }
 async function loadChTexts() {
   const { data, error } = await sb.rpc('mgmt_challenge_texts_get');
