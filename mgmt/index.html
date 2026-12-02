@@ -68,6 +68,62 @@
   body.ctl .subs button.on{border-bottom-color:var(--gold)}
   .ctl-note{display:none;font-size:11.5px;color:var(--gold);font-weight:800;margin-top:8px}
   body.ctl .ctl-note{display:block}
+  /* 2 Dec 2026: side menu (☰ on phones, fixed column on wide screens) + home page */
+  .space,.prods{display:none!important}
+  .subs:empty{display:none}
+  .subs{border-bottom:0}
+  .menu-btn{width:38px;height:38px;flex:none;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-size:19px;line-height:1}
+  .pg-title{flex:1;min-width:0;font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pg-title small{color:var(--muted);font-weight:700;font-size:12px;margin-inline-start:6px}
+  body:not(.in) .drawer,body:not(.in) .drawer-shade{display:none!important}
+  .drawer-shade{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60}
+  .drawer{position:fixed;top:0;bottom:0;right:0;width:272px;max-width:86vw;background:#101116;border-left:1px solid var(--line);z-index:61;
+    overflow-y:auto;padding:14px 10px 30px;transform:translateX(105%);transition:transform .22s ease}
+  body.dr-open .drawer{transform:none}
+  .drawer .dh{display:flex;align-items:center;gap:8px;padding:2px 6px 10px}
+  .drawer .dh img{height:24px} .drawer .dh b{flex:1;font-size:13px;color:var(--muted)}
+  .drawer .g{color:var(--muted);font-size:11.5px;font-weight:800;margin:14px 8px 4px;letter-spacing:.5px}
+  .drawer .it{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--text);
+    padding:9px 10px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;text-align:start;font-family:inherit}
+  .drawer .it:hover{background:var(--card)}
+  .drawer .it.on{background:rgba(255,179,0,.12);color:var(--gold)}
+  .drawer .it .car{color:var(--muted);font-size:11px;transition:transform .15s}
+  .drawer .it.open .car{transform:rotate(180deg)}
+  .drawer .subl{margin:0 18px 4px 0;border-right:1px solid var(--line);padding-right:4px}
+  .drawer .sub{display:block;width:100%;border:0;background:transparent;color:#B9B9C4;text-align:start;padding:7px 10px;border-radius:9px;
+    font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+  .drawer .sub:hover{background:var(--card)} .drawer .sub.on{color:var(--gold);background:rgba(255,179,0,.08)}
+  .drawer .soon{opacity:.45;cursor:default}
+  @media (min-width:1000px){
+    body.wide .drawer{transform:none;top:0;width:260px}
+    body.wide .drawer-shade{display:none}
+    body.wide .menu-btn{display:none}
+    body.wide #app{margin-right:260px;margin-left:auto;max-width:none;padding-inline:28px}
+    body.wide #app > *{max-width:980px;margin-inline:auto}
+    body.wide #app .top{margin:0 -28px;padding-inline:28px}
+  }
+  .hm-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+  .hm-k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px}
+  .hm-k small{color:var(--muted);font-size:12px;font-weight:700} .hm-k b{display:block;font-size:26px;font-weight:900;margin-top:2px}
+  .hm-k i{font-style:normal;font-size:11.5px;color:var(--green);font-weight:800}
+  .hm-k.big{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between} .hm-k.big b{font-size:36px}
+  @media (min-width:700px){ .hm-kpis{grid-template-columns:repeat(4,1fr)} }
+  .hm-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  @media (min-width:700px){ .hm-grid{grid-template-columns:1fr 1fr} .hm-grid .wide2{grid-column:1/-1} }
+  .hm-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px}
+  .hm-card h4{margin:0 0 10px;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hm-card h4 .f{margin-inline-start:auto;display:flex;gap:6px}
+  .hm-card select{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:4px 8px;font-family:inherit;font-size:12px;font-weight:700}
+  .hm-donut{display:flex;align-items:center;gap:16px} .hm-donut .c{width:130px;height:130px;flex:none}
+  .hm-lg div{font-size:13px;margin:5px 0;font-weight:700} .hm-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:7px}
+  .hm-lg small{color:var(--muted);font-weight:600}
+  .hm-bar{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:7px 0}
+  .hm-bar span{width:96px;flex:none;color:#cfcfd8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hm-bar .tr{flex:1;height:10px;background:var(--card2);border-radius:6px;overflow:hidden}
+  .hm-bar .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#FFB300,#FF7A00)}
+  .hm-bar em{font-style:normal;color:var(--muted);font-size:11.5px;width:84px;text-align:left;flex:none;white-space:nowrap}
+  .hm-top{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .hm-top label{display:flex;align-items:center;gap:6px;cursor:pointer}
   /* النتايج */
   .rs-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
   .rs-head b{font-size:16px} .rs-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
@@ -465,6 +521,8 @@
 <main id="app" class="app hidden">
   <div class="top">
     <div class="bar">
+      <button class="menu-btn" onclick="toggleDrawer()" title="القايمة">☰</button>
+      <div class="pg-title" id="pgTitle">🏠 الرئيسية</div>
       <img src="logo.png" alt="BDGR" title="" id="logoImg">
       <div class="space" id="spaceSeg"><button data-s="num" class="on">📊 الأرقام</button><button data-s="ctl" id="ctlBtn" class="hidden">🎛️ أدمن كنترول</button></div>
       <button class="icon-btn" onclick="logout()" title="خروج">⎋</button>
@@ -473,6 +531,29 @@
     <div class="subs" id="subs"></div>
     <div class="ctl-note">🎛️ انت في الكنترول: أي حاجة هنا بتتغير عند اليوزرز على طول.</div>
   </div>
+
+  <!-- ═══ الرئيسية (2 Dec 2026) ═══ -->
+  <section id="t-home" class="hidden">
+    <div class="hm-top"><label><input type="checkbox" id="hmMocks" onchange="loadHome()"> ورّيني مع الوهميين</label>
+      <span id="hmNote" style="margin-inline-start:auto"></span></div>
+    <div class="hm-kpis">
+      <div class="hm-k big"><div><small>كل اليوزرز</small><b class="num" id="hmTotal">—</b></div><i id="hmNew"></i></div>
+      <div class="hm-k"><small>نشيط النهارده (DAU)</small><b class="num" id="hmDau">—</b></div>
+      <div class="hm-k"><small>نشيط آخر 7 أيام (WAU)</small><b class="num" id="hmWau">—</b></div>
+      <div class="hm-k"><small>نشيط آخر 30 يوم (MAU)</small><b class="num" id="hmMau">—</b></div>
+      <div class="hm-k"><small id="hmRoundL">لعبوا الجولة دي</small><b class="num" id="hmPlayed">—</b></div>
+    </div>
+    <div class="hm-grid">
+      <div class="hm-card"><h4>ولاد وبنات</h4><div class="hm-donut"><div class="c"><canvas id="hmGender"></canvas></div><div class="hm-lg" id="hmGenderLg"></div></div></div>
+      <div class="hm-card"><h4>السن</h4><div id="hmAge"></div></div>
+      <div class="hm-card wide2"><h4>المحافظات <span class="f">
+        <select id="hmG" onchange="loadHome()"><option value="all">ولاد وبنات</option><option value="male">ولاد</option><option value="female">بنات</option></select>
+        <select id="hmA" onchange="loadHome()"><option value="all">كل الأعمار</option><option>13-17</option><option>18-24</option><option>25-34</option><option>35+</option></select>
+      </span></h4><div id="hmGov"></div></div>
+      <div class="hm-card wide2"><h4>النشاط كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">(بيتسجل من 2 ديسمبر)</small></h4>
+        <div style="height:170px"><canvas id="hmDays"></canvas></div></div>
+    </div>
+  </section>
 
   <!-- ═══ نظرة عامة ═══ -->
   <section id="t-overview">
@@ -1198,7 +1279,7 @@ function lbl(d, k) {
   if (d === 'active') return ({ d1:'آخر 24 ساعة', d7:'آخر أسبوع', d30:'آخر 30 يوم', older:'من أكتر من شهر' })[k] || k;
   return k;
 }
-function show(id) { ['login','denied','app'].forEach(x => $(x).classList.toggle('hidden', x !== id)); }
+function show(id) { ['login','denied','app'].forEach(x => $(x).classList.toggle('hidden', x !== id)); document.body.classList.toggle('in', id === 'app'); }
 function setMsg(el, text, cls) { el.textContent = text || ''; el.className = 'msg' + (cls ? ' ' + cls : ''); }
 function errText(e) { const m = (e && (e.message || e.error_description)) || String(e);
   if (/not_allowed|only_super/i.test(m)) return 'مفيش صلاحية.'; return m; }
@@ -1238,7 +1319,7 @@ async function boot() {
   if (!navItems('num').length) space = 'ctl';
   if (space === 'ctl' && !canCtl()) space = 'num';
   setSpace(space, true);
-  if (me.permissions.includes('dashboard')) loadAll();
+  if (me.permissions.includes('dashboard')) { loadAll(); go('home'); }   // 2 Dec: open on the home numbers
 }
 sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' && !me) boot(); });
 
@@ -1257,7 +1338,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1285,7 +1366,75 @@ function renderNav() {
   const badge = k => k === 'summary' && riskCount ? `<i class="badge">${riskCount}</i>` : k === 'awards' && awMissing ? `<i class="badge">${awMissing}</i>` : '';
   const modeSeg = space === 'num' ? `<div class="seg" id="modeSeg" style="margin-inline-start:auto;align-self:center">
       ${[['real','حقيقي'],['mock','وهمي'],['all','الكل']].map(([m, a]) => `<button data-m="${m}" class="${m === mode ? 'on' : ''}" onclick="setMode('${m}')">${a}</button>`).join('')}</div>` : '';
-  $('subs').innerHTML = (p ? p.subs.map(([k, a]) => `<button class="${k === tab ? 'on' : ''}" onclick="go('${k}')">${a}${badge(k)}</button>`).join('') : '') + modeSeg;
+  // 2 Dec: pages live in the side menu now; the row keeps only the real / mock switch of the numbers pages
+  $('subs').innerHTML = tab === 'home' ? '' : modeSeg;
+  renderDrawer();
+  const sub = p?.subs.find(x => x[0] === tab);
+  $('pgTitle').innerHTML = tab === 'home' ? '🏠 الرئيسية' : (p ? p.ar : '') + (sub && p.subs.length > 1 ? `<small>${sub[1]}</small>` : '');
+}
+/* ─── side menu (2 Dec 2026) ─── */
+const drOpen = new Set([store.get('mgmt_dr_open', '')]);
+function toggleDrawer(on) {
+  const v = on ?? !document.body.classList.contains('dr-open');
+  document.body.classList.toggle('dr-open', v);
+  $('drawerShade').classList.toggle('hidden', !v);
+}
+function navTo(sp, k, t) {
+  space = sp; store.set('mgmt_space', sp);
+  document.body.classList.toggle('ctl', sp === 'ctl');
+  prod = k; store.set('mgmt_prod_' + sp, k);
+  toggleDrawer(false);
+  go(t);
+}
+function drToggle(id) { drOpen.has(id) ? drOpen.delete(id) : drOpen.add(id); store.set('mgmt_dr_open', id); renderDrawer(); }
+function renderDrawer() {
+  const el = $('drawer'); if (!el || !me) return;
+  const grp = (sp, title) => {
+    const items = navItems(sp); if (!items.length) return '';
+    return `<div class="g">${title}</div>` + items.map(p => {
+      if (p.soon) return `<div class="it soon">${p.ar}<small style="font-size:10px;color:var(--muted)">قريب</small></div>`;
+      const id = sp + ':' + p.k, here = space === sp && prod === p.k && tab !== 'home';
+      if (p.subs.length === 1) return `<button class="it ${here ? 'on' : ''}" onclick="navTo('${sp}','${p.k}','${p.subs[0][0]}')">${p.ar}</button>`;
+      const open = drOpen.has(id) || here;
+      return `<button class="it ${open ? 'open' : ''} ${here ? 'on' : ''}" onclick="drToggle('${id}')">${p.ar}<span class="car">▾</span></button>` +
+        (open ? `<div class="subl">${p.subs.map(([k, a]) => `<button class="sub ${here && tab === k ? 'on' : ''}" onclick="navTo('${sp}','${p.k}','${k}')">${a}</button>`).join('')}</div>` : '');
+    }).join('');
+  };
+  el.innerHTML = `<div class="dh"><img src="logo.png" alt=""><b><bdi dir="ltr">${esc(me.email || '')}</bdi></b></div>` +
+    (has('dashboard') ? `<button class="it ${tab === 'home' ? 'on' : ''}" onclick="goHome()">🏠 الرئيسية</button>` : '') +
+    grp('num', '📊 الأرقام') + grp('ctl', '⚙️ الكنترول') +
+    `<div class="g"></div><button class="it" onclick="logout()">⎋ خروج</button>`;
+}
+function goHome() { toggleDrawer(false); document.body.classList.remove('ctl'); go('home'); }
+function setWide() { document.body.classList.toggle('wide', window.innerWidth >= 1000); }
+window.addEventListener('resize', setWide); setWide();
+/* ─── الرئيسية ─── */
+async function loadHome() {
+  const p = { mocks: $('hmMocks').checked, gender: $('hmG').value, age: $('hmA').value };
+  const { data: r, error } = await sb.rpc('mgmt_home_overview', { p });
+  if (error || !r) { $('hmNote').textContent = error ? errText(error) : ''; return; }
+  $('hmNote').textContent = r.mocks ? 'شامل الوهميين' : 'يوزرز حقيقيين بس';
+  $('hmTotal').textContent = fmt(r.total);
+  $('hmNew').textContent = `+${fmt(r.new_today)} النهارده · +${fmt(r.new_7d)} في 7 أيام`;
+  $('hmDau').textContent = fmt(r.dau); $('hmWau').textContent = fmt(r.wau); $('hmMau').textContent = fmt(r.mau);
+  $('hmPlayed').textContent = fmt(r.played_round);
+  $('hmRoundL').textContent = r.round_no ? `لعبوا جولة ${r.round_no}` : 'لعبوا الجولة دي';
+  const g = r.gender || {}, gm = g.male || 0, gf = g.female || 0, gu = r.total - gm - gf, gt = Math.max(1, r.total);
+  const pc = n => Math.round(n * 100 / gt) + '%';
+  if (charts.hmGender) charts.hmGender.destroy();
+  charts.hmGender = new Chart($('hmGender'), { type: 'doughnut',
+    data: { labels: ['ولاد', 'بنات', 'مش معروف'], datasets: [{ data: [gm, gf, gu], backgroundColor: ['#5AA9FF', '#FF5A8A', '#3A3A44'], borderWidth: 0 }] },
+    options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } } });
+  $('hmGenderLg').innerHTML = [['ولاد', gm, '#5AA9FF'], ['بنات', gf, '#FF5A8A'], ['مش معروف', gu, '#3A3A44']]
+    .map(([a, n, c]) => `<div><i style="background:${c}"></i>${a} ${pc(n)} <small class="num">(${fmt(n)})</small></div>`).join('');
+  const bars = (rows, total) => { const mx = Math.max(1, ...rows.map(x => x[1]));
+    return rows.map(([a, n]) => `<div class="hm-bar"><span>${esc(a)}</span><div class="tr"><i style="width:${Math.round(n * 100 / mx)}%"></i></div><em class="num">${fmt(n)} · ${Math.round(n * 100 / Math.max(1, total))}%</em></div>`).join('') || '<p class="hint">مفيش بيانات.</p>'; };
+  const a = r.age || {};
+  $('hmAge').innerHTML = bars(['13-17', '18-24', '25-34', '35+', '—'].map(k => [k === '—' ? 'مش معروف' : k, a[k] || 0]), r.total);
+  const gv = (r.gov || []), gsum = gv.reduce((x, y) => x + y.n, 0);
+  $('hmGov').innerHTML = bars(gv.slice(0, 15).map(x => [x.gov === '—' ? 'مش محددة' : x.gov, x.n]), gsum);
+  const days = r.days || [];
+  draw('hmDays', 'hmDays', 'line', days.map(x => dl(x.d)), days.map(x => x.n), { points: 2 });
 }
 function setMode(m) { mode = m; store.set('mgmt_mode', m); renderNav(); loadAll(); if (tab === 'fnum') loadFn(); }
 document.querySelectorAll('#spaceSeg button').forEach(b => b.onclick = () => setSpace(b.dataset.s));
@@ -1294,6 +1443,7 @@ function go(t) {
   SECTIONS.forEach(x => $('t-' + x).classList.toggle('hidden', x !== t));
   renderNav();
   window.scrollTo({ top: 0 });
+  if (t === 'home') loadHome();
   if (t === 'details') loadDetails();
   if (t === 'awards') loadAwardPeriods();
   if (t === 'rounds') loadRounds();
@@ -3911,5 +4061,7 @@ $('saveAdminBtn').onclick = async () => {
 
 boot();
 </script>
+<div class="drawer-shade hidden" id="drawerShade" onclick="toggleDrawer(false)"></div>
+<aside class="drawer" id="drawer"></aside>
 </body>
 </html>
