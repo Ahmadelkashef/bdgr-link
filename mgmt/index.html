@@ -49,6 +49,12 @@
   .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px;flex:none}
   .seg button{border:0;background:transparent;color:var(--muted);padding:5px 9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer}
   .seg button.on{background:var(--green);color:#0B0B0F}
+  .feat-st{display:flex;gap:8px;margin-top:4px}
+  .feat-st button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid #2f3138;background:#17181c;color:#9a9ca3;font-weight:900;font-size:14px;cursor:pointer}
+  .feat-st button small{display:block;font-weight:700;font-size:10.5px;margin-top:3px;opacity:.85}
+  .feat-st button.on.s-off{background:#3a1212;border-color:#e53935;color:#fff}
+  .feat-st button.on.s-announce{background:#3a2a08;border-color:#ffb300;color:#fff}
+  .feat-st button.on.s-on{background:#0f3a1c;border-color:#43a047;color:#fff}
   /* العالمين: الأرقام / الكنترول */
   .space{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px;flex:1;max-width:320px;margin-inline:auto}
   .space button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 6px;border-radius:11px;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
@@ -977,7 +983,8 @@
   <section id="t-chtexts" class="hidden">
     <div class="bc-card bc-form">
       <h3>🔌 حالة التحديات في التطبيق</h3>
-      <select id="chState" class="aw-sel" style="width:100%">
+      <div class="feat-st" id="chSeg"></div>
+      <select id="chState" class="aw-sel hidden" style="width:100%">
         <option value="off">مقفولة (مفيش ⚔️ في أي حتة)</option>
         <option value="announce">إعلان (صفحة "قريب" بس، والزرار لسه مقفول)</option>
         <option value="on">شغّالة</option>
@@ -988,7 +995,7 @@
       <label style="margin-top:8px;display:block">بعد ما تشتغل: علامة "جديد" + الدايرة + الكارت المتثبّت يفضلوا كام يوم؟</label>
       <select id="chDays" class="aw-sel" style="width:100%"><option value="1">يوم</option><option value="2">يومين</option><option value="3">3 أيام</option><option value="7">أسبوع</option><option value="0">ولا يوم (من غير إعلان)</option></select>
       <div class="aw-head" style="margin-top:10px"><button class="bc-btn" onclick="chSave()">حفظ</button></div>
-      <p class="hint" style="margin:6px 0 0">التطبيق بياخد التغيير لما اليوزر يقفل التطبيق ويفتحه تاني. الشاشة الكبيرة بتظهر مرة واحدة في كل مرحلة ("قريب" وبعدين "شغّالة")، وللي عمل فريق قبل كده بس.</p>
+      <p class="hint" style="margin:6px 0 0">الحالة (الـ 3 زراير) بتتحفظ أول ما تدوس، والتطبيق بيتبعها لوحده أول ما اليوزر يرجع للتطبيق أو يغيّر تاب. زرار "حفظ" ده للأماكن والأيام بس. الشاشة الكبيرة بتظهر مرة واحدة في كل مرحلة ("قريب" وبعدين "شغّالة")، وللي عمل فريق قبل كده بس.</p>
     </div>
     <div class="bc-card bc-form">
       <h3>🔔 إشعار الإعلان (مرة واحدة في كل مرحلة)</h3>
@@ -1039,13 +1046,14 @@
     </div>
     <div class="bc-card bc-form">
       <h3>🔌 حالة الدوري في التطبيق</h3>
-      <select id="blState" class="aw-sel" style="width:100%">
+      <div class="feat-st" id="blSeg"></div>
+      <select id="blState" class="aw-sel hidden" style="width:100%">
         <option value="off">مقفول (مش ظاهر خالص)</option>
         <option value="announce">إعلان (يظهر الإعلان والناس تعمل فرقها قبل البداية)</option>
         <option value="on">شغّال</option>
       </select>
       <p class="hint" id="blStart" style="margin:6px 0 0"></p>
-      <div class="aw-head" style="margin-top:10px"><button class="bc-btn" onclick="blStateSave()">حفظ الحالة</button></div>
+      <p class="hint" style="margin:6px 0 0">الدوسة بتتحفظ على طول، والتطبيق بيتبعها لوحده (أول ما اليوزر يرجع للتطبيق أو يغيّر تاب).</p>
     </div>
     <div class="bc-card bc-form">
       <h3>👁️ أماكن الظهور في التطبيق</h3>
@@ -2662,12 +2670,28 @@ async function pkMode(on) {
   await loadPPickList();
 }
 
+/* ─── 🔌 مفتاح الميزة: نفس الـ 3 زراير للتحديات ودوري بادجر (off · announce · on) — الدوسة بتتحفظ على طول ─── */
+const FEAT_ST = [['off', '⛔ OFF', 'مستخبية خالص'], ['announce', '📣 إعلان', 'إعلان "قريب" بس'], ['on', '✅ ON', 'شغّالة']];
+function featSeg(box, cur, name, save) {
+  $(box).innerHTML = FEAT_ST.map(([v, l, h]) => `<button class="s-${v} ${v === cur ? 'on' : ''}" data-v="${v}">${l}<small>${h}</small></button>`).join('');
+  $(box).querySelectorAll('button').forEach(b => b.onclick = async () => {
+    const v = b.dataset.v; if (v === cur) return;
+    const lbl = FEAT_ST.find(x => x[0] === v)[1];
+    if (!confirm(`${name} → ${lbl}؟\nالتطبيق هيتغيّر لكل الناس.`)) return;
+    try { await save(v); } catch (e) { return alert(errText(e)); }
+    featSeg(box, v, name, save);
+  });
+}
 /* ─── ⚔️ التحديات: الحالة (off | announce | on) + أماكن الإعلان + إشعار الإعلان ─── */
 const CH_UI = [['popup', 'الشاشة الكبيرة لما يفتح الفانتازي (مرة في كل مرحلة)'], ['story', 'دايرة في هايلايتس الفيد'], ['pinned', 'كارت متثبّت في الفيد'], ['new_tag', 'علامة "جديد" جنب ⚔️']];
 const CH_PF = ['pre_title_ar', 'pre_body_ar', 'pre_title_en', 'pre_body_en', 'title_ar', 'body_ar', 'title_en', 'body_en'];
 const CH_ST = { off: 'مقفولة', announce: 'إعلان', on: 'شغّالة' };
 function chDraw(d) {
   $('chState').value = d.state;
+  featSeg('chSeg', d.state, 'التحديات', async v => {
+    const { data, error } = await sb.rpc('mgmt_challenges_set', { p: { state: v } });
+    if (error) throw error; chDraw(data);
+  });
   $('chDays').value = String(d.new_days ?? 2);
   $('chUi').innerHTML = CH_UI.map(([k, l]) => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="chUi_${k}" ${(d.ui?.[k] ?? 1) == 1 ? 'checked' : ''}> ${l}</label>`).join('');
   CH_PF.forEach(k => $('chp_' + k).value = d.push?.[k] || '');
@@ -2686,7 +2710,6 @@ async function chSave() {
   const ui = {}; CH_UI.forEach(([k]) => ui[k] = $('chUi_' + k).checked);
   const push = {}; CH_PF.forEach(k => push[k] = $('chp_' + k).value);
   const st = $('chState').value;
-  if (st === 'on' && !confirm('التحديات هتبقى شغّالة لكل الناس. متأكد؟')) return;
   const { data, error } = await sb.rpc('mgmt_challenges_set', { p: { state: st, ui, new_days: +$('chDays').value, push } });
   if (error) return alert(errText(error));
   chDraw(data); alert('اتحفظت ✓');
@@ -2982,6 +3005,10 @@ async function loadBLeague() {
   if (error) { $('blTop').innerHTML = `<p class="hint">${errText(error)}</p>`; return; }
   BL.month = data.month;
   $('blState').value = data.state || 'off';
+  featSeg('blSeg', data.state || 'off', 'دوري بادجر', async v => {
+    const { error } = await sb.rpc('mgmt_league_state_set', { p_state: v });
+    if (error) throw error; $('blState').value = v;
+  });
   blUiDraw(data.ui);
   const pd = String(data.popup_days ?? 1);
   if (![...$('blPopupDays').options].some(o => o.value === pd)) $('blPopupDays').insertAdjacentHTML('beforeend', `<option value="${pd}">كل ${pd} يوم</option>`);
