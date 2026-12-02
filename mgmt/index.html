@@ -158,6 +158,14 @@
   .fs-gov{background:var(--card2);border-radius:12px;padding:8px 10px;margin-bottom:8px}
   .fs-gov h5{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between} .fs-gov h5 small{color:var(--muted);font-weight:600}
   .fs-gov div{font-size:12.5px;display:flex;justify-content:space-between;padding:2px 0} .fs-gov div b{font-variant-numeric:tabular-nums}
+  /* 🪜 funnel + 📣 ads numbers (2 Dec 2026) */
+  .fn-step{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .fn-step .lb{width:150px;flex:none;font-size:12.5px;font-weight:700}
+  .fn-step .tr{flex:1;height:22px;background:var(--card2);border-radius:7px;overflow:hidden}
+  .fn-step .tr i{display:block;height:100%;background:linear-gradient(90deg,#00FF87,#00b86a);border-radius:7px}
+  .fn-step em{font-style:normal;width:120px;flex:none;font-size:12px;text-align:left;color:var(--muted)} .fn-step em b{color:var(--text)}
+  .fn-step .drop{color:var(--red);font-size:11px;display:block}
+  @media (max-width:520px){ .fn-step .lb{width:104px;font-size:11.5px} .fn-step em{width:92px} }
   /* النتايج */
   .rs-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
   .rs-head b{font-size:16px} .rs-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
@@ -586,6 +594,55 @@
       </span></h4><div id="hmGov"></div></div>
       <div class="hm-card wide2"><h4>النشاط كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">(بيتسجل من 2 ديسمبر)</small></h4>
         <div style="height:170px"><canvas id="hmDays"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ 🪜 الفانل (2 Dec 2026) ═══ -->
+  <section id="t-funnel" class="hidden">
+    <div class="ac-bar">
+      <select id="fuP" onchange="perUi('fu');loadFunnel()">
+        <option value="7">آخر 7 أيام</option><option value="14">آخر 14 يوم</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option>
+        <option value="month">شهر معين</option><option value="custom">من تاريخ لتاريخ</option></select>
+      <select id="fuM" class="hidden" onchange="loadFunnel()"></select>
+      <select id="fuW" class="hidden" onchange="loadFunnel()"><option value="all">الشهر كله</option><option value="w1">الأسبوع الأول (1–7)</option><option value="w2">التاني (8–14)</option><option value="w3">التالت (15–21)</option><option value="w4">الأخير (22–آخر الشهر)</option><option value="f2">أول أسبوعين</option><option value="f3">أول 3 أسابيع</option><option value="m2">الأسبوعين اللي في النص</option></select>
+      <input type="date" id="fuF" class="hidden" onchange="loadFunnel()"><input type="date" id="fuT" class="hidden" onchange="loadFunnel()">
+      <select id="fuG" onchange="loadFunnel()"><option value="all">ولاد وبنات</option><option value="male">ولاد</option><option value="female">بنات</option></select>
+      <select id="fuA" onchange="loadFunnel()"><option value="all">كل الأعمار</option><option>13-17</option><option>18-24</option><option>25-34</option><option>35+</option></select>
+      <label style="font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center"><input type="checkbox" id="fuMocks" onchange="loadFunnel()"> مع الوهميين</label>
+    </div>
+    <div class="ac-period" id="fuNote"></div>
+    <div class="hm-grid">
+      <div class="hm-card wide2"><h4>اللي سجّلوا في الفترة… وصلوا لفين <small style="color:var(--muted);font-weight:600;font-size:11.5px">% من اللي سجّلوا · والوقعة من الخطوة اللي قبلها</small></h4><div id="fuSteps"></div></div>
+      <div class="hm-card"><h4>أول تشكيلة اتعملت إمتى؟</h4><div id="fuFirst"></div></div>
+      <div class="hm-card"><h4>كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">سجّلوا · عملوا تشكيلة</small></h4><div style="height:190px"><canvas id="fuDaysC"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ 📣 أرقام الإعلانات (2 Dec 2026) ═══ -->
+  <section id="t-adstats" class="hidden">
+    <div class="ac-bar">
+      <select id="adP" onchange="perUi('ad');loadAdsStats()">
+        <option value="7">آخر 7 أيام</option><option value="14">آخر 14 يوم</option><option value="30" selected>آخر 30 يوم</option><option value="90">آخر 90 يوم</option>
+        <option value="month">شهر معين</option><option value="custom">من تاريخ لتاريخ</option></select>
+      <select id="adM" class="hidden" onchange="loadAdsStats()"></select>
+      <select id="adW" class="hidden" onchange="loadAdsStats()"><option value="all">الشهر كله</option><option value="w1">الأسبوع الأول (1–7)</option><option value="w2">التاني (8–14)</option><option value="w3">التالت (15–21)</option><option value="w4">الأخير (22–آخر الشهر)</option><option value="f2">أول أسبوعين</option><option value="f3">أول 3 أسابيع</option><option value="m2">الأسبوعين اللي في النص</option></select>
+      <input type="date" id="adF" class="hidden" onchange="loadAdsStats()"><input type="date" id="adT" class="hidden" onchange="loadAdsStats()">
+      <select id="adCamp" onchange="loadAdsStats()"><option value="">كل الحملات</option></select>
+      <label style="font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center"><input type="checkbox" id="adDemo" onchange="loadAdsStats()"> مع حملات الديمو</label>
+    </div>
+    <div class="ac-period" id="adNote"></div>
+    <div class="hm-kpis">
+      <div class="hm-k big"><div><small>مرات الظهور (Impressions)</small><b class="num" id="adImp">—</b></div><i id="adImpS"></i></div>
+      <div class="hm-k"><small>وصل لكام واحد (Reach)</small><b class="num" id="adReach">—</b></div>
+      <div class="hm-k"><small>اتشاف كام مرة للواحد (Frequency)</small><b class="num" id="adFreq">—</b></div>
+      <div class="hm-k"><small>ضغطات (Clicks)</small><b class="num" id="adClk">—</b></div>
+      <div class="hm-k"><small>نسبة الضغط (CTR)</small><b class="num" id="adCtr">—</b></div>
+    </div>
+    <div class="hm-grid">
+      <div class="hm-card wide2"><h4>كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">ظهور · ضغطات</small></h4><div style="height:190px"><canvas id="adDaysC"></canvas></div></div>
+      <div class="hm-card wide2"><h4>الحملات</h4><table class="an-tbl" id="adCamps"></table></div>
+      <div class="hm-card"><h4>الأماكن</h4><div id="adPl"></div></div>
+      <div class="hm-card"><h4>مين شافها <small style="color:var(--muted);font-weight:600;font-size:11.5px">الناس المختلفين</small></h4><div id="adAud"></div></div>
     </div>
   </section>
 
@@ -1491,6 +1548,8 @@ const NAV = {
     { k: 'activity', ar: '📈 النشاط', ok: () => has('dashboard'), subs: [['activity', 'النشاط']] },
     { k: 'analysis', ar: '🔍 التحليل', ok: () => has('dashboard'), subs: [['analysis', 'المقارنة']] },
     { k: 'pstats', ar: '👤 البروفايل والاهتمامات', ok: () => has('dashboard'), subs: [['pstats', 'البروفايل']] },
+    { k: 'funnel', ar: '🪜 الفانل', ok: () => has('dashboard'), subs: [['funnel', 'مسار اليوزر']] },
+    { k: 'adstats', ar: '📣 أرقام الإعلانات', ok: () => has('dashboard') || has('ads'), subs: [['adstats', 'الإعلانات']] },
     { k: 'users', ar: '👥 اليوزرز', ok: () => has('dashboard'), subs: [['overview', 'نظرة عامة'], ['summary', 'الملخص'], ['details', 'التفاصيل']] },
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fstats', 'أرقام الجولة'], ['fnum', 'المشاركين كل جولة']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
@@ -1503,7 +1562,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1532,7 +1591,7 @@ function renderNav() {
   const modeSeg = space === 'num' ? `<div class="seg" id="modeSeg" style="margin-inline-start:auto;align-self:center">
       ${[['real','حقيقي'],['mock','وهمي'],['all','الكل']].map(([m, a]) => `<button data-m="${m}" class="${m === mode ? 'on' : ''}" onclick="setMode('${m}')">${a}</button>`).join('')}</div>` : '';
   // 2 Dec: pages live in the side menu now; the row keeps only the real / mock switch of the numbers pages
-  $('subs').innerHTML = (tab === 'home' || tab === 'activity' || tab === 'analysis' || tab === 'pstats' || tab === 'fstats') ? '' : modeSeg;
+  $('subs').innerHTML = (tab === 'home' || tab === 'activity' || tab === 'analysis' || tab === 'pstats' || tab === 'fstats' || tab === 'funnel' || tab === 'adstats') ? '' : modeSeg;
   renderDrawer();
   const sub = p?.subs.find(x => x[0] === tab);
   $('pgTitle').innerHTML = tab === 'home' ? '🏠 الرئيسية' : (p ? p.ar : '') + (sub && p.subs.length > 1 ? `<small>${sub[1]}</small>` : '');
@@ -1842,6 +1901,101 @@ async function loadFStats() {
     <p class="ac-note">الليجز مش مربوطة بالجولة.</p>`;
 }
 
+/* ─── period picker shared by 🪜 funnel + 📣 ads (2 Dec 2026) ─── */
+const perDone = {};
+function perInit(k) {
+  if (perDone[k]) return; perDone[k] = true; acInit();
+  $(k + 'M').innerHTML = $('acMonth').innerHTML;
+  const today = cairoDay(); $(k + 'T').value = addDays(today, -1); $(k + 'F').value = addDays(today, -30);
+}
+function perUi(k) {
+  const v = $(k + 'P').value;
+  [k + 'M', k + 'W'].forEach(id => $(id).classList.toggle('hidden', v !== 'month'));
+  [k + 'F', k + 'T'].forEach(id => $(id).classList.toggle('hidden', v !== 'custom'));
+}
+function perRange(k) {
+  const v = $(k + 'P').value, today = cairoDay();
+  if (v === 'custom') return [$(k + 'F').value, $(k + 'T').value];
+  if (v === 'month') {
+    const [y, m] = $(k + 'M').value.split('-').map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), mm = String(m).padStart(2, '0');
+    const w = { all: [1, last], w1: [1, 7], w2: [8, 14], w3: [15, 21], w4: [22, last], f2: [1, 14], f3: [1, 21], m2: [8, 21] }[$(k + 'W').value];
+    return [`${y}-${mm}-${String(w[0]).padStart(2, '0')}`, `${y}-${mm}-${String(w[1]).padStart(2, '0')}`];
+  }
+  return [addDays(today, -(+v)), addDays(today, -1)];   // N full days without today
+}
+
+/* ─── 🪜 الفانل ─── */
+let fuSeq = 0;
+async function loadFunnel() {
+  const [from, to] = perRange('fu'), seq = ++fuSeq;
+  if (!from || !to || to < from) { $('fuNote').textContent = 'اختار فترة صح.'; return; }
+  $('fuNote').textContent = '…';
+  const { data: r, error } = await sb.rpc('mgmt_funnel', { p: { from, to, gender: $('fuG').value, age: $('fuA').value, mocks: $('fuMocks').checked } });
+  if (seq !== fuSeq) return;
+  if (error || !r) { $('fuNote').textContent = error ? errText(error) : ''; return; }
+  $('fuNote').innerHTML = `اللي سجّلوا من <b>${r.from}</b> لـ <b>${r.to}</b> · ${r.mocks ? 'شامل الوهميين' : 'يوزرز حقيقيين بس'} · كل خطوة = عملوها في أي وقت لحد النهارده`;
+  const L = { signed_up: 'سجّلوا', onboarded: 'خلّصوا التسجيل', squad1: 'عملوا أول تشكيلة', squad2: 'لعبوا جولتين', squad3: 'لعبوا 3 جولات',
+    profile: 'كمّلوا البروفايل', interest: 'سجّلوا رياضة', push: 'شغّلوا الإشعارات', league: 'دخلوا ليج', came_back: 'رجعوا يوم تاني' };
+  const st = r.steps || [], base = Math.max(1, r.signed_up || 0), main = ['signed_up', 'onboarded', 'squad1', 'squad2', 'squad3'];
+  let prev = null;
+  $('fuSteps').innerHTML = st.map((x, i) => {
+    const pc = Math.round(x.n * 100 / base);
+    const drop = main.includes(x.k) && prev != null && prev > 0 ? `<span class="drop">وقع ${Math.round((prev - x.n) * 100 / prev)}%</span>` : '';
+    if (main.includes(x.k)) prev = x.n;
+    const sep = x.k === 'profile' ? '<div class="ac-note" style="margin:12px 0 4px">وكمان من نفس الناس:</div>' : '';
+    return `${sep}<div class="fn-step"><span class="lb">${L[x.k] || x.k}</span><div class="tr"><i style="width:${pc}%"></i></div><em><b class="num">${fmt(x.n)}</b> · ${pc}%${drop}</em></div>`;
+  }).join('');
+  const f = r.first_squad || {}, fs = (f.same_day || 0) + (f.week || 0) + (f.later || 0);
+  $('fuFirst').innerHTML = acBars([['نفس يوم التسجيل', f.same_day || 0], ['خلال أسبوع', f.week || 0], ['بعد أسبوع', f.later || 0]], fs) +
+    `<p class="ac-note">${f.median_h != null ? `النص بيعملوها خلال <b>${f.median_h}</b> ساعة من التسجيل.` : ''}</p>`;
+  const d = r.by_day || [];
+  if (charts.fuDays) charts.fuDays.destroy();
+  charts.fuDays = new Chart($('fuDaysC'), { type: 'bar', data: { labels: d.map(x => dl(x.d)), datasets: [
+      { label: 'سجّلوا', data: d.map(x => x.n), backgroundColor: '#8C8C99', borderRadius: 4, maxBarThickness: 18 },
+      { label: 'عملوا تشكيلة', data: d.map(x => x.sq), backgroundColor: '#00FF87', borderRadius: 4, maxBarThickness: 18 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: true, labels: { boxWidth: 10 } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 10 } }, y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } } } } });
+}
+
+/* ─── 📣 أرقام الإعلانات ─── */
+let adSeq = 0;
+async function loadAdsStats() {
+  const [from, to] = perRange('ad'), seq = ++adSeq;
+  if (!from || !to || to < from) { $('adNote').textContent = 'اختار فترة صح.'; return; }
+  $('adNote').textContent = '…';
+  const { data: r, error } = await sb.rpc('mgmt_ads_stats', { p: { from, to, campaign_id: $('adCamp').value || null, demo: $('adDemo').checked } });
+  if (seq !== adSeq) return;
+  if (error || !r) { $('adNote').textContent = error ? errText(error) : ''; return; }
+  const cs = $('adCamp'), cur = cs.value;
+  cs.innerHTML = '<option value="">كل الحملات</option>' + (r.all_campaigns || []).filter(c => $('adDemo').checked || !c.demo)
+    .map(c => `<option value="${c.id}">${c.demo ? '🧪 ' : ''}${esc(c.name)}</option>`).join('');
+  cs.value = cur;
+  $('adNote').innerHTML = `من <b>${r.from}</b> لـ <b>${r.to}</b> · ${r.demo ? 'شامل حملات الديمو' : 'حملات حقيقية بس'}`;
+  const ctr = (c, i) => i ? (c * 100 / i).toFixed(1) + '%' : '—';
+  $('adImp').textContent = fmt(r.impressions); $('adReach').textContent = fmt(r.reach);
+  $('adImpS').textContent = r.impressions ? `${fmt(Math.round(r.impressions / Math.max(1, (new Date(r.to) - new Date(r.from)) / 864e5 + 1)))} في اليوم` : '';
+  $('adFreq').textContent = r.reach ? (r.impressions / r.reach).toFixed(1) : '—';
+  $('adClk').textContent = fmt(r.clicks); $('adCtr').textContent = ctr(r.clicks, r.impressions);
+  const d = r.days || [];
+  if (charts.adDays) charts.adDays.destroy();
+  charts.adDays = new Chart($('adDaysC'), { type: 'line', data: { labels: d.map(x => dl(x.d)), datasets: [
+      { label: 'ظهور', data: d.map(x => x.impressions), borderColor: '#00FF87', backgroundColor: 'rgba(0,255,135,.12)', fill: true, tension: .3, pointRadius: 2, borderWidth: 2, yAxisID: 'y' },
+      { label: 'ضغطات', data: d.map(x => x.clicks), borderColor: '#FFB300', tension: .3, pointRadius: 2, borderWidth: 2, yAxisID: 'y2' }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: true, labels: { boxWidth: 10 } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 10 } }, y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } },
+        y2: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { maxTicksLimit: 5 } } } } });
+  $('adCamps').innerHTML = `<tr><th>الحملة</th><th>ظهور</th><th>وصل</th><th>ضغطات</th><th>CTR</th></tr>` + ((r.campaigns || []).filter(c => c.impressions || c.clicks).map(c =>
+    `<tr><td>${c.demo ? '🧪 ' : ''}${esc(c.name)}<br><small style="color:var(--muted)">${esc(c.sponsor || '')} · ${esc(c.status || '')}</small></td>
+      <td class="n">${fmt(c.impressions)}</td><td class="n">${fmt(c.reach)}</td><td class="n">${fmt(c.clicks)}</td><td class="n">${ctr(c.clicks, c.impressions)}</td></tr>`).join('')
+    || '<tr><td colspan="5" class="hint">مفيش ظهور في الفترة دي.</td></tr>');
+  $('adPl').innerHTML = acBars((r.placements || []).map(x => [x.key, x.impressions]), r.impressions);
+  const g = r.gender || {}, a = r.age || {};
+  $('adAud').innerHTML = acBars([['ولاد', g.male || 0], ['بنات', g.female || 0], ['مش معروف', g['—'] || 0]], r.reach) +
+    '<div style="height:8px"></div>' + acBars(['13-17', '18-24', '25-34', '35+', '—'].map(k => [k === '—' ? 'سن مش معروف' : k, a[k] || 0]), r.reach) +
+    '<div style="height:8px"></div>' + acBars((r.gov || []).slice(0, 8).map(x => [x.gov === '—' ? 'محافظة مش محددة' : x.gov, x.n]), r.reach);
+}
+
 /* ─── الرئيسية ─── */
 async function loadHome() {
   const p = { mocks: $('hmMocks').checked, gender: $('hmG').value, age: $('hmA').value };
@@ -1882,6 +2036,8 @@ function go(t) {
   if (t === 'analysis') { anInit(); loadAnalysis(); }
   if (t === 'pstats') loadPStats();
   if (t === 'fstats') loadFStats();
+  if (t === 'funnel') { perInit('fu'); loadFunnel(); }
+  if (t === 'adstats') { perInit('ad'); loadAdsStats(); }
   if (t === 'details') loadDetails();
   if (t === 'awards') loadAwardPeriods();
   if (t === 'rounds') loadRounds();
