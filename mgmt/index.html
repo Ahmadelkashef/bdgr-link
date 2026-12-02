@@ -891,6 +891,19 @@
       <div class="cr-sw"><label><input type="checkbox" id="crUiEv"> الأحداث (أجوان، كروت، جزاء)</label><label><input type="checkbox" id="crUiLu"> التشكيلة</label></div>
       <p class="hint">بيتطبق على طول من غير بيلد. التشكيلة مقفولة لأننا مش بندخّل لاين أب.</p></div>
   </section>
+  <!-- ═══ فتح جولة (كنترول, 2 Dec 2026): مسودة → مجدولة → مفتوحة → مستنية النتايج → اتقفلت ═══ -->
+  <section id="t-open" class="hidden">
+    <div class="aw-head">
+      <div class="seg" id="opTypeSeg"><button data-x="LOCAL" class="on">🇪🇬 مصر</button><button data-x="WORLD">🌍 العالم</button></div>
+      <button class="btn go" id="opNewBtn" style="margin-inline-start:auto">➕ جولة جديدة</button>
+    </div>
+    <div class="card"><h3>الجولة الجاية في الأبلكيشن</h3>
+      <select id="opPreview" class="aw-sel" style="width:100%">
+        <option value="time">⏳ ميعاد فتحها بس</option><option value="matches">⏳ ميعاد فتحها + ماتشاتها (تشويق)</option><option value="hide">مخفية لحد ما تتفتح</option></select>
+      <p class="hint">بيظهر للناس وهي مستنية (الجولة اللي قبلها اتقفل تشكيلها). المسودة عمرها ما بتظهر.</p></div>
+    <div id="opList"><p class="hint">بنحمّل…</p></div>
+  </section>
+
   <!-- ═══ الأسعار (كنترول): تعديل أسعار لاعيبة جولة جاية ═══ -->
   <section id="t-prices" class="hidden">
     <div class="aw-head">
@@ -1513,6 +1526,36 @@
   </div>
 </div>
 
+<!-- فورم الجولة (فتح جولة) -->
+<div id="opSheet" class="overlay hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="opTitle">جولة جديدة</h2><button class="icon-btn" onclick="closeSheet('opSheet')">✕</button></div>
+    <label class="fl">الماتشات</label>
+    <button class="btn" id="opBankBtn" style="width:100%;margin-bottom:8px">📅 من بنك الماتشات</button>
+    <div id="opBank"></div>
+    <div id="opMatches"></div>
+    <button class="btn" id="opAddMatch" style="width:100%">+ ماتش بإيدك</button>
+    <label class="fl">الفرق اللي اليوزر يختار لعيبتها</label>
+    <div class="poolbox" id="opPool"></div>
+    <label class="fl">آخر ميعاد للتشكيل (الديدلاين)</label>
+    <input type="datetime-local" id="opDeadline" class="in">
+    <p class="hint" id="opDlHint"></p>
+    <div class="grid3" style="grid-template-columns:1fr 1fr">
+      <div><label class="fl">عدد لعيبة الدرافت</label><select id="opSize" class="in"><option>7</option><option>6</option><option>5</option><option>4</option></select></div>
+      <div><label class="fl">دكة الاحتياطي</label><select id="opSubs" class="in"><option value="true">✓ فيه احتياطي</option><option value="false">من غير</option></select></div>
+    </div>
+    <label class="fl">تتفتح للناس إمتى؟</label>
+    <select id="opOpen" class="in">
+      <option value="hold">📝 مسودة (أنا بس شايفها)</option>
+      <option value="after_prev">⏳ أول ما ديدلاين الجولة اللي قبلها يعدّي</option>
+      <option value="at">⏳ في ميعاد</option>
+      <option value="now">🟢 افتحها دلوقتي</option></select>
+    <input type="datetime-local" id="opAt" class="in hidden" style="margin-top:6px">
+    <p class="hint">🏆 الجوايز بتتنسخ من الجولة اللي فاتت، وتعدّلها من زرار 🏆 على كارت الجولة.</p>
+    <button class="btn primary" id="opSave" style="margin-top:14px">حفظ</button>
+    <div class="msg" id="opMsg"></div>
+  </div>
+</div>
 <!-- إدخال ماتش (إقفال الجولة) -->
 <div id="meSheet" class="overlay hidden">
   <div class="sheet">
@@ -1613,7 +1656,7 @@ const NAV = {
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fstats', 'أرقام الجولة'], ['fnum', 'المشاركين كل جولة']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
   ctl: [
-    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['close', 'إقفال الجولة'], ['rounds', 'الجولات'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'نصوص التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
+    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'نصوص التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
@@ -1621,7 +1664,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2102,6 +2145,7 @@ function go(t) {
   if (t === 'rounds') loadRounds();
   if (t === 'results') loadResults();
   if (t === 'close') loadClose();
+  if (t === 'open') loadOpen();
   if (t === 'fnum') loadFn();
   if (t === 'prices') loadPricesTab();
   if (t === 'ppicks') loadPPicks();
@@ -4011,6 +4055,168 @@ $('meSave').onclick = async () => {
   loadClose();
   const pv = await sb.rpc('fantasy_match_detail', { p_match_id: d.match_id });   // refresh "what the users see"
   if (!pv.error && me_ && me_.d.match_id === d.match_id) { me_.prev = pv.data; renderEntry(); }
+};
+
+/* ─── فتح جولة (كنترول, 2 Dec 2026) ───
+   السيرفر: mgmt_round_plans / mgmt_round_plan_save / mgmt_round_publish / mgmt_next_preview_set (+ mgmt_round_delete, الجوايز = openPrizes). */
+let opType = 'LOCAL', opData = null, opEdit = null, opPoolSt = {};
+const OP_ST = { draft: '📝 مسودة', scheduled: '⏳ مجدولة', open: '🟢 مفتوحة', live: '🔴 مستنية النتايج', finished: '🏁 اتقفلت' };
+const OP_CLS = { draft: 'draft', scheduled: 'upcoming', open: 'open', live: 'live', finished: 'finished' };
+const OP_ERR = { overlaps_previous: 'أول ماتش لازم يبقى بعد ديدلاين الجولة اللي قبلها.', deadline_after_first_match: 'الديدلاين لازم قبل أول ماتش.',
+  deadline_passed: 'الديدلاين فات.', deadline_before_open: 'ميعاد الفتح لازم قبل الديدلاين.', round_still_open: 'فيه جولة تانية لسه مفتوحة للتشكيل في الأرينا دي — استنى ديدلاينها.',
+  opens_at_required: 'اختار ميعاد الفتح.', match_in_past: 'فيه ماتش ميعاده فات.', bad_match: 'كل ماتش لازم فيه فريقين مختلفين وميعاد.',
+  pool_required: 'لازم فريق واحد على الأقل اليوزر يختار منه.', matches_required: 'ضيف ماتش واحد على الأقل.', only_upcoming_can_be_edited: 'التعديل للجولات اللي لسه ما اتفتحتش بس.',
+  bad_draft_size: 'عدد اللعيبة من 4 لـ 7.' };
+const opErr = e => { const m = (e && e.message) || ''; const k = Object.keys(OP_ERR).find(k => m.includes(k)); return k ? OP_ERR[k] : errText(e); };
+document.querySelectorAll('#opTypeSeg button').forEach(b => b.onclick = () => {
+  opType = b.dataset.x; document.querySelectorAll('#opTypeSeg button').forEach(x => x.classList.toggle('on', x === b)); loadOpen(); });
+$('opPreview').onchange = async () => { const { error } = await sb.rpc('mgmt_next_preview_set', { p_value: $('opPreview').value }); if (error) alert(opErr(error)); };
+async function loadOpen() {
+  $('opList').innerHTML = '<p class="hint">بنحمّل…</p>';
+  const { data, error } = await sb.rpc('mgmt_round_plans', { p_type: opType });
+  if (error) { $('opList').innerHTML = `<p class="hint">${opErr(error)}</p>`; return; }
+  opData = data; $('opPreview').value = data.preview || 'time';
+  const rs = data.rounds || [];
+  $('opList').innerHTML = rs.length ? rs.map(r => {
+    const acts = [], up = r.state === 'draft' || r.state === 'scheduled';
+    if (up) {
+      acts.push(`<button class="btn go" onclick="opPublish('${r.event_id}','now')">🟢 افتحها دلوقتي</button>`);
+      acts.push(`<button class="btn" onclick="opSchedule('${r.event_id}')">⏳ جدولة</button>`);
+      if (r.state === 'scheduled') acts.push(`<button class="btn" onclick="opPublish('${r.event_id}','hold')">📝 رجّعها مسودة</button>`);
+      acts.push(`<button class="btn" onclick="opOpenForm('${r.event_id}')">✏️ تعديل</button>`);
+    }
+    if (r.state === 'live') acts.push(`<button class="btn gold" onclick="navTo('ctl','fantasy','close')">📝 إقفال الجولة</button>`);
+    acts.push(`<button class="btn" onclick="rdType='${opType}';openPrizes(${r.round_no})">🏆 الجوايز</button>`);
+    if (up) acts.push(`<button class="btn warn" onclick="opDelete('${r.event_id}',${r.round_no})">🗑 مسح</button>`);
+    const when = r.state === 'draft' ? 'مش هتتفتح لوحدها' : r.state === 'scheduled' ? 'بتتفتح ' + fmtDT(r.opens_at) : 'اتفتحت ' + fmtDT(r.opens_at);
+    return `<div class="rd ${up ? 'up' : ''}"><div class="rhead"><b>الجولة ${r.round_no}</b><span class="chip-st st-${OP_CLS[r.state]}">${OP_ST[r.state]}</span></div>
+      <div class="meta">${when} · الديدلاين ${fmtDT(r.deadline)}<br>درافت ${r.draft_size}${r.subs ? ' + احتياطي' : ''} · ${fmt(r.drafts)} تشكيلة${r.state === 'live' ? ` · اتدخل ${r.entered} من ${(r.matches || []).length} ماتش` : ''}${r.prizes?.length ? ' · 🏆 ' + r.prizes.map(esc).join(' / ') : ''}</div>
+      <div class="ms">${(r.matches || []).map(m => `<span>⚽ ${esc(m.home_name)} × ${esc(m.away_name)} — ${fmtDT(m.at)}</span>`).join('')}</div>
+      <div class="acts">${acts.join('')}</div></div>`; }).join('') : '<p class="hint">مفيش جولات لسه.</p>';
+}
+async function opPublish(id, open, at) {
+  if (open === 'now' && !confirm('تفتح الجولة للناس دلوقتي؟')) return;
+  const { data, error } = await sb.rpc('mgmt_round_publish', { p: { event_id: id, open, opens_at: at || null } });
+  if (error) return alert(opErr(error));
+  loadOpen(); return data;
+}
+function opSchedule(id) {
+  const v = prompt('ميعاد الفتح (مثال: 2026-12-05 18:00) — أو اكتب "بعد" عشان تتفتح أول ما ديدلاين الجولة اللي قبلها يعدّي:', 'بعد');
+  if (!v) return;
+  if (v.trim() === 'بعد') return opPublish(id, 'after_prev');
+  const d = new Date(v.replace(' ', 'T')); if (isNaN(d)) return alert('الميعاد مش مفهوم.');
+  opPublish(id, 'at', d.toISOString());
+}
+async function opDelete(id, no) {
+  if (!confirm(`تمسح الجولة ${no}؟`)) return;
+  const { error } = await sb.rpc('mgmt_round_delete', { p_event_id: id });
+  if (error) return alert(opErr(error)); loadOpen();
+}
+// ── الفورم ──
+function opRow(m = {}) {
+  const d = document.createElement('div'); d.className = 'mrow';
+  d.dataset.har = m.home_name_ar || ''; d.dataset.aar = m.away_name_ar || '';
+  const sel = (v, name) => `<option value="">اختار</option><option value="__new" ${!v && name ? 'selected' : ''}>➕ فريق جديد (اسم بس)</option>` + teamOptions(v).replace('<option value="">اختار</option>', '');
+  d.innerHTML = `<button class="x" title="شيل">×</button>
+    <div><select class="h">${sel(m.home, m.home_name)}</select><input class="hn ${!m.home && m.home_name ? '' : 'hidden'}" placeholder="اسم الفريق بالإنجليزي" value="${esc(m.home_name || '')}" style="margin-top:4px"></div>
+    <div><select class="a">${sel(m.away, m.away_name)}</select><input class="an ${!m.away && m.away_name ? '' : 'hidden'}" placeholder="اسم الفريق بالإنجليزي" value="${esc(m.away_name || '')}" style="margin-top:4px"></div>
+    <div class="full"><input type="datetime-local" class="at" value="${m.at ? toLocalInput(m.at) : ''}"></div>`;
+  d.querySelector('.x').onclick = () => { d.remove(); opRefresh(); };
+  d.querySelector('.h').onchange = e => { d.querySelector('.hn').classList.toggle('hidden', e.target.value !== '__new'); opRefresh(); };
+  d.querySelector('.a').onchange = e => { d.querySelector('.an').classList.toggle('hidden', e.target.value !== '__new'); opRefresh(); };
+  d.querySelector('.at').onchange = () => opRefresh(true);
+  $('opMatches').appendChild(d);
+}
+const opRows = () => [...document.querySelectorAll('#opMatches .mrow')].map(r => {
+  const h = r.querySelector('.h').value, a = r.querySelector('.a').value;
+  return { home: h && h !== '__new' ? h : null, home_name: h === '__new' ? r.querySelector('.hn').value.trim() : null, home_name_ar: h === '__new' ? r.dataset.har || null : null,
+           away: a && a !== '__new' ? a : null, away_name: a === '__new' ? r.querySelector('.an').value.trim() : null, away_name_ar: a === '__new' ? r.dataset.aar || null : null,
+           at: r.querySelector('.at').value ? new Date(r.querySelector('.at').value).toISOString() : null };
+});
+let opDlTouched = false;
+function opRefresh(timeChanged) {
+  const rows = opRows(), times = rows.map(r => r.at).filter(Boolean).map(t => new Date(t));
+  if (times.length) {
+    const first = new Date(Math.min(...times));
+    if (timeChanged && !opDlTouched) $('opDeadline').value = toLocalInput(new Date(first.getTime() - 3 * 3600e3));
+    $('opDlHint').textContent = `أول ماتش ${fmtDT(first)} · الافتراضي 3 ساعات قبله.`;
+  }
+  const ids = new Set(rows.flatMap(r => [r.home, r.away]).filter(Boolean));
+  const teams = rdTeams.filter(t => ids.has(t.id));
+  teams.forEach(t => { if (!(t.id in opPoolSt)) opPoolSt[t.id] = t.players > 0; });
+  $('opPool').innerHTML = teams.length ? teams.map(t => `<label><input type="checkbox" data-id="${t.id}" ${opPoolSt[t.id] ? 'checked' : ''} ${t.players ? '' : 'disabled'}>${esc(t.name)}${t.players ? '' : ' (مفيش لعيبة)'}</label>`).join('')
+    : '<span class="hint">اختار الماتشات الأول.</span>';
+  $('opPool').querySelectorAll('input').forEach(i => i.onchange = () => { opPoolSt[i.dataset.id] = i.checked; });
+}
+$('opDeadline').oninput = () => { opDlTouched = true; };
+$('opOpen').onchange = () => $('opAt').classList.toggle('hidden', $('opOpen').value !== 'at');
+async function opOpenForm(id) {
+  rdType = opType;   // teamOptions orders the countries by arena
+  try { await ensureTeams(); } catch (e) { return alert(opErr(e)); }
+  const r = id ? (opData.rounds || []).find(x => x.event_id === id) : null;
+  opEdit = r; opPoolSt = {}; opDlTouched = !!r;
+  $('opTitle').textContent = r ? `تعديل الجولة ${r.round_no}` : `الجولة ${opData.next_round_no} الجديدة · ${opType === 'LOCAL' ? 'مصر' : 'العالم'}`;
+  $('opMatches').innerHTML = ''; $('opBank').innerHTML = '';
+  (r?.matches?.length ? r.matches : [{}]).forEach(m => opRow(m));
+  if (r) (r.pool || []).forEach(x => opPoolSt[x] = true);
+  $('opDeadline').value = r ? toLocalInput(r.deadline) : '';
+  const prev = (opData.rounds || []).find(x => !r || x.event_id !== r.event_id);
+  $('opSize').value = String(r ? r.draft_size : (prev?.draft_size || 7));
+  $('opSubs').value = String(r ? r.subs : (prev ? prev.subs : opType === 'WORLD'));
+  $('opOpen').value = r ? (r.state === 'scheduled' ? 'at' : 'hold') : 'after_prev';
+  $('opAt').value = r && r.state === 'scheduled' ? toLocalInput(r.opens_at) : '';
+  $('opAt').classList.toggle('hidden', $('opOpen').value !== 'at');
+  opRefresh(!r); setMsg($('opMsg'), '');
+  $('opSheet').classList.remove('hidden');
+}
+$('opNewBtn').onclick = () => opOpenForm(null);
+$('opAddMatch').onclick = () => opRow();
+// بنك الماتشات: من ديدلاين الجولة اللي قبلها لـ 10 أيام
+$('opBankBtn').onclick = async () => {
+  const from = new Date(Math.max(Date.now(), opData.prev_deadline ? new Date(opData.prev_deadline).getTime() : 0));
+  const to = new Date(from.getTime() + 10 * 86400e3);
+  $('opBank').innerHTML = '<p class="hint">بنحمّل…</p>';
+  const { data, error } = await sb.rpc('mgmt_fixture_bank_window', { p: { from: from.toISOString(), to: to.toISOString() } });
+  if (error) { $('opBank').innerHTML = `<p class="hint">${opErr(error)}</p>`; return; }
+  const seen = new Set(), list = [];
+  const local = opType === 'LOCAL';
+  (data.clubs || []).filter(c => local ? c.country === 'Egypt' : c.country !== 'Egypt').forEach(c => (c.fixtures || []).forEach(f => {
+    if (seen.has(f.id) || f.status !== 'scheduled') return; seen.add(f.id); list.push(f); }));
+  list.sort((a, b) => new Date(a.at) - new Date(b.at));
+  $('opBank').innerHTML = list.length ? `<div class="card" style="padding:6px 10px">${list.map(f => `<label class="me-pl" style="cursor:pointer"><input type="checkbox" value="${f.id}">
+      <div class="nm">${esc(f.home)} × ${esc(f.away)}<small>${fmtDT(f.at)} · ${esc(f.comp_ar || f.comp || '')}${f.stage_ar || f.stage ? ' · ' + esc(f.stage_ar || f.stage) : ''}</small></div></label>`).join('')}
+      <button class="btn go" style="width:100%;margin:8px 0 4px" id="opBankAdd">ضيف المتعلّم عليهم</button></div>`
+    : `<p class="hint">مفيش ماتشات في البنك من ${fmtDT(from)} لـ ${fmtDT(to)}.</p>`;
+  const addBtn = $('opBankAdd'); if (!addBtn) return;
+  addBtn.onclick = () => {
+    const byName = n => rdTeams.find(t => (t.name || '').toLowerCase() === (n || '').toLowerCase());
+    // شيل الصف الفاضي الأول
+    document.querySelectorAll('#opMatches .mrow').forEach(r => { if (!r.querySelector('.h').value && !r.querySelector('.a').value && !r.querySelector('.at').value) r.remove(); });
+    $('opBank').querySelectorAll('input:checked').forEach(i => {
+      const f = list.find(x => x.id === i.value), h = byName(f.home), a = byName(f.away);
+      opRow({ home: h?.id, home_name: h ? null : f.home, home_name_ar: f.home_ar, away: a?.id, away_name: a ? null : f.away, away_name_ar: f.away_ar, at: f.at });
+    });
+    $('opBank').innerHTML = ''; opRefresh(true);
+  };
+};
+$('opSave').onclick = async () => {
+  const matches = opRows();
+  if (!matches.length || matches.some(m => !(m.home || m.home_name) || !(m.away || m.away_name) || !m.at)) return setMsg($('opMsg'), 'كمّل كل ماتش: الفريقين والميعاد.', 'err');
+  const open = $('opOpen').value;
+  if (open === 'at' && !$('opAt').value) return setMsg($('opMsg'), OP_ERR.opens_at_required, 'err');
+  if (open === 'now' && !confirm('الجولة هتتفتح للناس أول ما تتحفظ. تكمل؟')) return;
+  const p = { type: opType, event_id: opEdit ? opEdit.event_id : null, matches,
+    pool: Object.keys(opPoolSt).length ? Object.entries(opPoolSt).filter(([, v]) => v).map(([k]) => k) : null,
+    deadline: $('opDeadline').value ? new Date($('opDeadline').value).toISOString() : null,
+    draft_size: +$('opSize').value, subs: $('opSubs').value === 'true', open,
+    opens_at: open === 'at' ? new Date($('opAt').value).toISOString() : null };
+  $('opSave').disabled = true; setMsg($('opMsg'), 'بنحفظ…');
+  const { data, error } = await sb.rpc('mgmt_round_plan_save', { p });
+  $('opSave').disabled = false;
+  if (error) return setMsg($('opMsg'), opErr(error), 'err');
+  rdTeams = null;   // a new names-only team may exist now
+  setMsg($('opMsg'), `اتحفظت ✅ الجولة ${data.round_no} · ${OP_ST[data.state] || ''}`, 'ok');
+  setTimeout(() => { closeSheet('opSheet'); loadOpen(); }, 700);
 };
 
 /* ─── الإشعارات ─── */
