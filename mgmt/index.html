@@ -136,6 +136,17 @@
   .ac-tbl th{color:var(--muted);font-weight:700;text-align:start;padding:6px 4px;border-bottom:1px solid var(--line)}
   .ac-tbl td{padding:7px 4px;border-bottom:1px solid var(--line)}
   .ac-note{color:var(--muted);font-size:11.5px;margin:6px 0 0;line-height:1.6}
+  /* 🔍 Analysis page (2 Dec 2026) */
+  .an-side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+  .an-side h5{margin:0 0 7px;font-size:13px;display:flex;align-items:center;gap:7px}
+  .an-side h5 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .an-side .ac-bar{margin-top:0}
+  .an-side .rng{font-size:12px;color:var(--muted);margin-top:6px}
+  .an-tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .an-tbl th{color:var(--muted);font-weight:700;padding:7px 4px;border-bottom:1px solid var(--line);text-align:start;font-size:12px}
+  .an-tbl td{padding:8px 4px;border-bottom:1px solid var(--line)}
+  .an-tbl td.n{font-variant-numeric:tabular-nums;font-weight:800}
+  .up{color:var(--green)} .dn{color:var(--red)}
   /* النتايج */
   .rs-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
   .rs-head b{font-size:16px} .rs-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
@@ -564,6 +575,39 @@
       </span></h4><div id="hmGov"></div></div>
       <div class="hm-card wide2"><h4>النشاط كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">(بيتسجل من 2 ديسمبر)</small></h4>
         <div style="height:170px"><canvas id="hmDays"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ 🔍 التحليل (2 Dec 2026) ═══ -->
+  <section id="t-analysis" class="hidden">
+      <div class="an-side"><h5><i style="background:#00FF87"></i>الفترة الأولى</h5><div class="ac-bar">
+        <select id="anAT" onchange="anUi('A');loadAnalysis()">
+          <option value="7">آخر 7 أيام</option><option value="14">آخر 14 يوم</option><option value="21">آخر 21 يوم</option><option value="30">آخر 30 يوم</option>
+          <option value="month">شهر معين</option><option value="day">يوم واحد</option><option value="custom">من تاريخ لتاريخ</option></select>
+        <select id="anAM" class="hidden" onchange="loadAnalysis()"></select>
+        <select id="anAW" class="hidden" onchange="loadAnalysis()"><option value="all">الشهر كله</option><option value="w1">الأسبوع الأول (1–7)</option><option value="w2">التاني (8–14)</option><option value="w3">التالت (15–21)</option><option value="w4">الأخير (22–آخر الشهر)</option><option value="f2">أول أسبوعين</option><option value="f3">أول 3 أسابيع</option><option value="m2">الأسبوعين اللي في النص</option></select>
+        <input type="date" id="anAF" class="hidden" onchange="loadAnalysis()"><input type="date" id="anATo" class="hidden" onchange="loadAnalysis()">
+      </div><div class="rng" id="anAR"></div></div>
+      <div class="an-side"><h5><i style="background:#FFB300"></i>قارنها بـ</h5><div class="ac-bar">
+        <select id="anBT" onchange="anUi('B');loadAnalysis()"><option value="prev">الفترة اللي قبلها على طول</option><option value="lastmonth">نفس الأيام الشهر اللي فات</option>
+          <option value="7">آخر 7 أيام</option><option value="14">آخر 14 يوم</option><option value="21">آخر 21 يوم</option><option value="30">آخر 30 يوم</option>
+          <option value="month">شهر معين</option><option value="day">يوم واحد</option><option value="custom">من تاريخ لتاريخ</option></select>
+        <select id="anBM" class="hidden" onchange="loadAnalysis()"></select>
+        <select id="anBW" class="hidden" onchange="loadAnalysis()"><option value="all">الشهر كله</option><option value="w1">الأسبوع الأول (1–7)</option><option value="w2">التاني (8–14)</option><option value="w3">التالت (15–21)</option><option value="w4">الأخير (22–آخر الشهر)</option><option value="f2">أول أسبوعين</option><option value="f3">أول 3 أسابيع</option><option value="m2">الأسبوعين اللي في النص</option></select>
+        <input type="date" id="anBF" class="hidden" onchange="loadAnalysis()"><input type="date" id="anBTo" class="hidden" onchange="loadAnalysis()">
+      </div><div class="rng" id="anBR"></div></div>
+    <div class="ac-bar">
+      <select id="anG" onchange="loadAnalysis()"><option value="all">ولاد وبنات</option><option value="male">ولاد</option><option value="female">بنات</option></select>
+      <select id="anAg" onchange="loadAnalysis()"><option value="all">كل الأعمار</option><option>13-17</option><option>18-24</option><option>25-34</option><option>35+</option></select>
+      <select id="anGov" onchange="loadAnalysis()"><option value="all">كل المحافظات</option></select>
+      <label style="font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center"><input type="checkbox" id="anMocks" onchange="loadAnalysis()"> مع الوهميين</label>
+    </div>
+    <div class="hm-grid">
+      <div class="hm-card wide2"><h4>الأرقام جنب بعض</h4><table class="an-tbl" id="anTbl"></table></div>
+      <div class="hm-card wide2"><h4>كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">النشطين · اليوم 1، 2، 3… من كل فترة فوق بعض</small></h4><div style="height:200px"><canvas id="anDaysC"></canvas></div></div>
+      <div class="hm-card"><h4>أيام الأسبوع <small style="color:var(--muted);font-weight:600;font-size:11.5px">متوسط النشطين</small></h4><div style="height:180px"><canvas id="anWeekC"></canvas></div></div>
+      <div class="hm-card"><h4>من يوم لليوم اللي بعده <small style="color:var(--muted);font-weight:600;font-size:11.5px">زاد ولا قل</small></h4><table class="an-tbl" id="anTrans"></table></div>
+      <div class="hm-card wide2"><h4>ساعات الذروة</h4><div style="height:170px"><canvas id="anHoursC"></canvas></div></div>
     </div>
   </section>
 
@@ -1383,6 +1427,7 @@ sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' && !me) boot(); });
 const NAV = {
   num: [
     { k: 'activity', ar: '📈 النشاط', ok: () => has('dashboard'), subs: [['activity', 'النشاط']] },
+    { k: 'analysis', ar: '🔍 التحليل', ok: () => has('dashboard'), subs: [['analysis', 'المقارنة']] },
     { k: 'users', ar: '👥 اليوزرز', ok: () => has('dashboard'), subs: [['overview', 'نظرة عامة'], ['summary', 'الملخص'], ['details', 'التفاصيل']] },
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fnum', 'الأرقام']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
@@ -1395,7 +1440,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1424,7 +1469,7 @@ function renderNav() {
   const modeSeg = space === 'num' ? `<div class="seg" id="modeSeg" style="margin-inline-start:auto;align-self:center">
       ${[['real','حقيقي'],['mock','وهمي'],['all','الكل']].map(([m, a]) => `<button data-m="${m}" class="${m === mode ? 'on' : ''}" onclick="setMode('${m}')">${a}</button>`).join('')}</div>` : '';
   // 2 Dec: pages live in the side menu now; the row keeps only the real / mock switch of the numbers pages
-  $('subs').innerHTML = (tab === 'home' || tab === 'activity') ? '' : modeSeg;
+  $('subs').innerHTML = (tab === 'home' || tab === 'activity' || tab === 'analysis') ? '' : modeSeg;
   renderDrawer();
   const sub = p?.subs.find(x => x[0] === tab);
   $('pgTitle').innerHTML = tab === 'home' ? '🏠 الرئيسية' : (p ? p.ar : '') + (sub && p.subs.length > 1 ? `<small>${sub[1]}</small>` : '');
@@ -1563,6 +1608,100 @@ async function loadActivity() {
         <h4 style="font-size:13px;margin:10px 0 6px">الستريك دلوقتي</h4>${acBars((f.current_streak || []).map(x => [x.b + ' جولة', x.n]), f.ever_played)}</div></div>`;
 }
 
+/* ─── 🔍 التحليل (2 Dec 2026): two periods side by side, see ANALYTICS.md ─── */
+let anReady = false, anSeq = 0;
+function anInit() {
+  if (anReady) return; anReady = true; acInit();
+  const today = cairoDay();
+  ['A', 'B'].forEach(k => { $('an' + k + 'M').innerHTML = $('acMonth').innerHTML;
+    $('an' + k + 'To').value = addDays(today, -1); $('an' + k + 'F').value = addDays(today, -7); });
+  $('anAT').value = '7'; $('anBT').value = 'prev'; anUi('A'); anUi('B');
+}
+function anUi(k) {
+  const v = $('an' + k + 'T').value;
+  ['M', 'W'].forEach(x => $('an' + k + x).classList.toggle('hidden', v !== 'month'));
+  $('an' + k + 'F').classList.toggle('hidden', v !== 'custom' && v !== 'day');
+  $('an' + k + 'To').classList.toggle('hidden', v !== 'custom');
+}
+function anRange(k, base) {
+  const v = $('an' + k + 'T').value, today = cairoDay();
+  if (v === 'custom') return [$('an' + k + 'F').value, $('an' + k + 'To').value];
+  if (v === 'day') return [$('an' + k + 'F').value, $('an' + k + 'F').value];
+  if (v === 'month') {
+    const [y, m] = $('an' + k + 'M').value.split('-').map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), mm = String(m).padStart(2, '0');
+    const w = { all: [1, last], w1: [1, 7], w2: [8, 14], w3: [15, 21], w4: [22, last], f2: [1, 14], f3: [1, 21], m2: [8, 21] }[$('an' + k + 'W').value];
+    return [`${y}-${mm}-${String(w[0]).padStart(2, '0')}`, `${y}-${mm}-${String(Math.min(w[1], last)).padStart(2, '0')}`];
+  }
+  if (v === 'prev' && base) {   // the same number of days right before period A
+    const n = Math.round((new Date(base[1]) - new Date(base[0])) / 864e5) + 1;
+    return [addDays(base[0], -n), addDays(base[0], -1)];
+  }
+  if (v === 'lastmonth' && base) {   // the same dates one month earlier (31 → last day of that month)
+    const back = iso => { const [y, m, d] = iso.split('-').map(Number), pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y;
+      const last = new Date(Date.UTC(py, pm, 0)).getUTCDate();
+      return `${py}-${String(pm).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`; };
+    return [back(base[0]), back(base[1])];
+  }
+  const n = +v; return [addDays(today, -n), addDays(today, -1)];
+}
+async function loadAnalysis() {
+  const a = anRange('A'), b = anRange('B', a), seq = ++anSeq;
+  const bad = x => !x[0] || !x[1] || x[1] < x[0];
+  if (bad(a) || bad(b)) { $('anTbl').innerHTML = '<tr><td>اختار فترتين صح.</td></tr>'; return; }
+  const f = { gender: $('anG').value, age: $('anAg').value, gov: $('anGov').value, mocks: $('anMocks').checked };
+  $('anAR').textContent = `${a[0]} → ${a[1]}`; $('anBR').textContent = `${b[0]} → ${b[1]}`;
+  $('anTbl').innerHTML = '<tr><td>…</td></tr>';
+  const [ra, rb] = await Promise.all([sb.rpc('mgmt_activity', { p: { ...f, from: a[0], to: a[1] } }), sb.rpc('mgmt_activity', { p: { ...f, from: b[0], to: b[1] } })]);
+  if (seq !== anSeq) return;
+  if (ra.error || rb.error) { $('anTbl').innerHTML = `<tr><td>${esc(errText(ra.error || rb.error))}</td></tr>`; return; }
+  const A = ra.data, B = rb.data;
+  $('anAR').textContent = `${A.from} → ${A.to} · ${A.days_n} يوم`; $('anBR').textContent = `${B.from} → ${B.to} · ${B.days_n} يوم`;
+  const gsel = $('anGov'), cur = gsel.value, seen = new Set([...gsel.options].map(o => o.value));
+  [...(A.gov || []), ...(B.gov || [])].forEach(x => { if (x.gov !== '—' && !seen.has(x.gov)) { gsel.insertAdjacentHTML('beforeend', `<option>${esc(x.gov)}</option>`); seen.add(x.gov); } });
+  gsel.value = cur;
+  const ch = (x, y) => { x = +x || 0; y = +y || 0; if (!y) return x ? '<span class="up">جديد</span>' : '—';
+    const p = Math.round((x - y) * 100 / y); if (!p) return '<span style="color:var(--muted)">= 0%</span>'; return `<span class="${p > 0 ? 'up' : 'dn'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%</span>`; };
+  const stick = r => r.reach ? Math.round(+r.avg_dau * 100 / r.reach) : 0;
+  const daysPct = r => r.days_n ? Math.round((+r.avg_days || 0) * 100 / r.days_n) : 0;
+  const ret = (r, k) => { const t = r.retention || {}; return t[k + '_base'] ? Math.round(t[k] * 100 / t[k + '_base']) : null; };
+  const rows = [
+    ['وصلنا لكام واحد (Reach)', A.reach, B.reach], ['متوسط النشطين في اليوم', A.avg_dau, B.avg_dau],
+    ['بيرجعوا قد إيه (Stickiness %)', stick(A), stick(B)], ['Access days (% من الفترة)', daysPct(A), daysPct(B)],
+    ['مرات الفتح', A.opens, B.opens], ['فتح لليوزر في اليوم', A.avg_opens_per_day, B.avg_opens_per_day],
+    ['أطول أيام ورا بعض (متوسط)', A.avg_streak, B.avg_streak], ['جداد', A.new_users, B.new_users],
+    ['Retention D1 %', ret(A, 'd1'), ret(B, 'd1')], ['Retention D7 %', ret(A, 'd7'), ret(B, 'd7')]];
+  const v = x => x == null ? '—' : (typeof x === 'number' && Number.isInteger(x) ? fmt(x) : x);
+  $('anTbl').innerHTML = `<tr><th></th><th style="color:#00FF87">الأولى</th><th style="color:#FFB300">التانية</th><th>الفرق</th></tr>` +
+    rows.map(([l, x, y]) => `<tr><td>${l}</td><td class="n">${v(x)}</td><td class="n">${v(y)}</td><td class="n">${x == null || y == null ? '—' : ch(x, y)}</td></tr>`).join('') +
+    (A.days_n !== B.days_n ? `<tr><td colspan="4" class="ac-note">⚠️ الفترتين مش نفس عدد الأيام (${A.days_n} و ${B.days_n}): قارن المتوسطات والنسب، مش الإجمالي.</td></tr>` : '');
+  const n = Math.max(A.days.length, B.days.length), lbl = Array.from({ length: n }, (_, i) => 'يوم ' + (i + 1));
+  if (charts.anDays) charts.anDays.destroy();
+  charts.anDays = new Chart($('anDaysC'), { type: 'line', data: { labels: lbl, datasets: [
+      { label: 'الأولى', data: A.days.map(x => x.active), borderColor: '#00FF87', tension: .3, pointRadius: 2, borderWidth: 2 },
+      { label: 'التانية', data: B.days.map(x => x.active), borderColor: '#FFB300', tension: .3, pointRadius: 2, borderWidth: 2, borderDash: [5, 4] }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: true, labels: { boxWidth: 10 } },
+        tooltip: { callbacks: { title: it => it.map(t => (t.datasetIndex ? B : A).days[t.dataIndex]?.d || '').join(' · ') } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 10 } }, y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } } } } });
+  const order = [6, 0, 1, 2, 3, 4, 5];   // Saturday first (Egyptian week)
+  const wv = (r, d) => { const x = (r.weekday || []).find(w => w.dow === d); return x && x.days ? +x.avg : null; };
+  if (charts.anWeek) charts.anWeek.destroy();
+  charts.anWeek = new Chart($('anWeekC'), { type: 'bar', data: { labels: order.map(d => AR_DOW[d]), datasets: [
+      { label: 'الأولى', data: order.map(d => wv(A, d)), backgroundColor: '#00FF87', borderRadius: 4, maxBarThickness: 18 },
+      { label: 'التانية', data: order.map(d => wv(B, d)), backgroundColor: '#FFB300', borderRadius: 4, maxBarThickness: 18 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: true, labels: { boxWidth: 10 } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } } } } });
+  const tr = (r, d1, d2) => { const x = wv(r, d1), y = wv(r, d2); return x == null || y == null ? '—' : ch(y, x); };
+  $('anTrans').innerHTML = `<tr><th></th><th style="color:#00FF87">الأولى</th><th style="color:#FFB300">التانية</th></tr>` +
+    order.map((d, i) => { const d2 = order[(i + 1) % 7]; return `<tr><td>${AR_DOW[d]} ← ${AR_DOW[d2]}</td><td class="n">${tr(A, d, d2)}</td><td class="n">${tr(B, d, d2)}</td></tr>`; }).join('');
+  if (charts.anHours) charts.anHours.destroy();
+  charts.anHours = new Chart($('anHoursC'), { type: 'bar', data: { labels: Array.from({ length: 24 }, (_, h) => String(h)), datasets: [
+      { label: 'الأولى', data: A.hours, backgroundColor: '#00FF87', borderRadius: 3 },
+      { label: 'التانية', data: B.hours, backgroundColor: '#FFB300', borderRadius: 3 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: true, labels: { boxWidth: 10 } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } } } } });
+}
+
 /* ─── الرئيسية ─── */
 async function loadHome() {
   const p = { mocks: $('hmMocks').checked, gender: $('hmG').value, age: $('hmA').value };
@@ -1600,6 +1739,7 @@ function go(t) {
   window.scrollTo({ top: 0 });
   if (t === 'home') loadHome();
   if (t === 'activity') { acInit(); loadActivity(); }
+  if (t === 'analysis') { anInit(); loadAnalysis(); }
   if (t === 'details') loadDetails();
   if (t === 'awards') loadAwardPeriods();
   if (t === 'rounds') loadRounds();
