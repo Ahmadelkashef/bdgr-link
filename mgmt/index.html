@@ -901,6 +901,11 @@
       <select id="opPreview" class="aw-sel" style="width:100%">
         <option value="time">⏳ ميعاد فتحها بس</option><option value="matches">⏳ ميعاد فتحها + ماتشاتها (تشويق)</option><option value="hide">مخفية لحد ما تتفتح</option></select>
       <p class="hint">بيظهر للناس وهي مستنية (الجولة اللي قبلها اتقفل تشكيلها). المسودة عمرها ما بتظهر.</p></div>
+    <div class="card"><h3>البطولة تحت الماتش في الأبلكيشن</h3>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="opCompShow"> تظهر (الدوري المصري · الجولة 10)</label>
+      <label class="fl">لو البطولة مش معروفة يتكتب</label>
+      <div class="grid3" style="grid-template-columns:1fr 1fr"><input id="opCompAr" class="in" placeholder="بالعربي"><input id="opCompEn" class="in" placeholder="English" dir="ltr"></div>
+      <p class="hint">بيتطبق على طول من غير بيلد. سيبه فاضي = مش هيتكتب حاجة.</p></div>
     <div id="opList"><p class="hint">بنحمّل…</p></div>
   </section>
 
@@ -4082,12 +4087,20 @@ const OP_ERR = { overlaps_previous: 'أول ماتش لازم يبقى بعد د
 const opErr = e => { const m = (e && e.message) || ''; const k = Object.keys(OP_ERR).find(k => m.includes(k)); return k ? OP_ERR[k] : errText(e); };
 document.querySelectorAll('#opTypeSeg button').forEach(b => b.onclick = () => {
   opType = b.dataset.x; document.querySelectorAll('#opTypeSeg button').forEach(x => x.classList.toggle('on', x === b)); loadOpen(); });
+async function opCompLoad() {
+  const { data } = await sb.rpc('mgmt_match_comp_ui', { p: {} });
+  if (data) { $('opCompShow').checked = data.show; $('opCompAr').value = data.default_ar || ''; $('opCompEn').value = data.default_en || ''; }
+}
+async function opCompSave(p) { const { error } = await sb.rpc('mgmt_match_comp_ui', { p }); if (error) alert(opErr(error)); }
+$('opCompShow').onchange = () => opCompSave({ show: $('opCompShow').checked });
+$('opCompAr').onchange = () => opCompSave({ default_ar: $('opCompAr').value });
+$('opCompEn').onchange = () => opCompSave({ default_en: $('opCompEn').value });
 $('opPreview').onchange = async () => { const { error } = await sb.rpc('mgmt_next_preview_set', { p_value: $('opPreview').value }); if (error) alert(opErr(error)); };
 async function loadOpen() {
   $('opList').innerHTML = '<p class="hint">بنحمّل…</p>';
   const { data, error } = await sb.rpc('mgmt_round_plans', { p_type: opType });
   if (error) { $('opList').innerHTML = `<p class="hint">${opErr(error)}</p>`; return; }
-  opData = data; $('opPreview').value = data.preview || 'time';
+  opData = data; $('opPreview').value = data.preview || 'time'; opCompLoad();
   const rs = data.rounds || [];
   $('opList').innerHTML = rs.length ? rs.map(r => {
     const acts = [], up = r.state === 'draft' || r.state === 'scheduled';
