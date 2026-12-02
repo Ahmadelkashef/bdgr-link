@@ -3855,14 +3855,14 @@ $('msSave').onclick = async () => {
 /* ─── إقفال الجولة (كنترول, 2 Dec 2026) ───
    النتيجة → صف لكل جون (مين جابه + الأسيست أو جون عكسي) → الجزاء الضايع → مين لعب + الكروت → حفظ.
    السيرفر: mgmt_close_overview / mgmt_match_entry_get / mgmt_match_entry_save / mgmt_match_sheet_ui. */
-let crType = 'LOCAL', crEv = null, crData = null, me_ = null;
+let crType = 'LOCAL', crEv = null, crData = null, me_ = null, crPoll = null;
 document.querySelectorAll('#crTypeSeg button').forEach(b => b.onclick = () => {
   crType = b.dataset.x; crEv = null; document.querySelectorAll('#crTypeSeg button').forEach(x => x.classList.toggle('on', x === b)); loadClose(); });
 $('crRound').onchange = () => { crEv = $('crRound').value; loadClose(); };
 const CR_ERR = { goals_mismatch: 'عدد الأجوان مش زي النتيجة.', scorer_required: 'اختار مين جاب كل جون.', og_player_required: 'اختار اللاعب اللي جاب الجون العكسي.',
   assist_bad: 'الأسيست لازم من نفس الفريق ومش نفس اللي جاب الجون.', taker_required: 'اختار مين شاط الجزاء.', saver_required: 'اختار الحارس اللي صد الجزاء.',
   saver_bad: 'اللي صد الجزاء لازم حارس من الفريق التاني.', player_not_in_match: 'فيه لاعب مش من الفريقين.', round_finished: 'الجولة اتقفلت — مينفعش تتعدل.',
-  deadline_not_passed: 'الديدلاين لسه ما عدّاش.', bad_score: 'النتيجة مش منطقية.', bad_minute: 'الدقيقة مش منطقية.' };
+  deadline_not_passed: 'الديدلاين لسه ما عدّاش.', results_missing: 'فيه ماتش لسه نتيجته ما اتدخلتش.', bad_score: 'النتيجة مش منطقية.', bad_minute: 'الدقيقة مش منطقية.' };
 const crErr = e => { const m = (e && e.message) || ''; const k = Object.keys(CR_ERR).find(k => m.includes(k)); return k ? CR_ERR[k] : errText(e); };
 const tName = t => t.name_ar || t.name;
 async function loadClose() {
@@ -3882,7 +3882,14 @@ async function loadClose() {
       <div class="tm">${logo(m.home)}<span>${tName(m.home)}${m.home.in_pool ? '' : ' <small style="color:var(--muted)">(اسم بس)</small>'}</span></div>
       <div class="sc">${m.entered ? `<b class="num">${m.home_score} - ${m.away_score}</b><small>✅ ${live ? 'اتدخل · عدّل' : 'اتدخل'}</small>` : `<div class="todo">${live ? '+ النتيجة' : '—'}</div><small>${fmtDT(m.at)}</small>`}</div>
       <div class="tm away">${logo(m.away)}<span>${tName(m.away)}${m.away.in_pool ? '' : ' <small style="color:var(--muted)">(اسم بس)</small>'}</span></div></div>`).join('');
-  if (live) {
+  clearTimeout(crPoll);
+  if (live && r.finishing) {   // queued: the server closes it in the background (~1 minute)
+    const f = r.finishing;
+    h += f.error ? `<div class="rs-head" style="border-color:rgba(255,92,92,.5)"><b>⚠️ القفل وقف</b><small>${esc(f.error)}</small></div>
+        <button class="btn gold finish" onclick="closeRound()">🔁 جرّب تاني</button>`
+      : `<div class="rs-head"><b>⏳ الجولة بتتقفل دلوقتي…</b><small>${f.started_at ? 'بنحسب النقط والترتيب' : 'مستنية دورها'} · غالباً خلال دقيقة أو اتنين. الصفحة بتتحدّث لوحدها.</small></div>`;
+    if (!f.error) crPoll = setTimeout(() => { if (tab === 'close') loadClose(); }, 10000);
+  } else if (live) {
     const all = done === ms2.length && ms2.length > 0;
     h += `<button class="btn gold finish" ${all ? '' : 'disabled'} onclick="closeRound()">🏁 اقفل الجولة واحسب الترتيب</button>
       <p class="hint" style="text-align:center">${all ? 'كل الماتشات اتدخلت. القفل بيحسب الترتيب ويبعت إشعار النتايج، وبعدها الماتشات مبتتعدلش.' : `فاضل ${ms2.length - done} ماتش. الزرار بيشتغل لما كله يتدخل.`}</p>`;
@@ -3896,10 +3903,10 @@ async function loadClose() {
 async function closeRound() {
   const r = crData.round;
   if (!confirm(`تقفل الجولة ${r.round_no}؟ الترتيب هيتحسب وإشعار النتايج هيتبعت، ومش هتقدر تعدّل الماتشات بعدها.`)) return;
-  const { data, error } = await sb.rpc('mgmt_round_finish', { p_event_id: r.event_id });
+  // 2 Dec: closing takes ~16 s (> the 8 s limit) → queued, the server's 1-minute job closes it
+  const { error } = await sb.rpc('mgmt_round_finish_request', { p_event_id: r.event_id });
   if (error) return alert(crErr(error));
-  alert(data && data.opened ? 'اتقفلت ✅ والجولة الجاية اتفتحت.' : 'اتقفلت ✅');
-  crEv = null; loadClose(); refreshAwardBadge();
+  crEv = r.event_id; loadClose(); setTimeout(refreshAwardBadge, 90000);
 }
 // ── شيت الماتش ──
 async function openEntry(id) {
