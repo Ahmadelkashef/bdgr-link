@@ -49,6 +49,22 @@
   .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px;flex:none}
   .seg button{border:0;background:transparent;color:var(--muted);padding:5px 9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer}
   .seg button.on{background:var(--green);color:#0B0B0F}
+  /* ✍️ announcement texts editor (feature_teasers) */
+  .tz-pv{width:260px;margin:10px auto 0;background:#070708;border-radius:22px;border:1px solid #26272c;overflow:hidden;position:relative;padding:14px 14px 12px;color:#fff;text-align:center}
+  .tz-pv .gl{position:absolute;inset:0;pointer-events:none}
+  .tz-pv .hl{font-weight:900;font-size:24px;line-height:1.15;margin:34px 0 10px;min-height:56px}
+  .tz-pv .ch{width:34px;height:34px;border-radius:10px;margin:0 auto 24px;background:#111 center/cover no-repeat;border:1.3px solid}
+  .tz-pv .kk{font-weight:800;font-size:12px;color:#ddd}
+  .tz-pv .bd{display:inline-block;border:1px solid;border-radius:6px;padding:0 6px;font-size:10px;font-weight:900;margin-inline-start:6px}
+  .tz-pv .st{color:#777;font-size:10.5px;font-weight:700;margin:6px 0 12px}
+  .tz-pv .bt{display:flex;gap:6px}.tz-pv .bt div{flex:1;background:#fff;color:#000;border-radius:18px;padding:9px 4px;font-weight:900;font-size:12px}
+  .tz-pv .lt{color:#666;font-size:11px;font-weight:700;margin-top:6px}.tz-pv .nt{color:#555;font-size:9.5px;margin-top:4px;line-height:1.4}
+  .tz-pv .dots{display:flex;gap:6px;justify-content:center}.tz-pv .dots span{width:7px;height:7px;border-radius:50%;background:#333;cursor:pointer}
+  .tz-card{max-width:340px;margin:10px auto 0;display:flex;gap:10px;align-items:center;background:#0c0c0f;border:1px solid;border-radius:14px;padding:9px 11px}
+  .tz-card .ch{width:36px;height:36px;border-radius:10px;background:#111 center/cover no-repeat;border:1.3px solid;flex:none}
+  .tz-pair{display:flex;gap:6px;align-items:center;margin:4px 0}.tz-pair input{flex:1;min-width:0}
+  .tz-pair button{border:0;background:#2a2c31;color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;flex:none}
+  .tz-sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.tz-sw span{width:26px;height:26px;border-radius:8px;cursor:pointer;border:2px solid transparent}
   .feat-st{display:flex;gap:8px;margin-top:4px}
   .feat-st button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid #2f3138;background:#17181c;color:#9a9ca3;font-weight:900;font-size:14px;cursor:pointer}
   .feat-st button small{display:block;font-weight:700;font-size:10.5px;margin-top:3px;opacity:.85}
@@ -997,6 +1013,7 @@
       <div class="aw-head" style="margin-top:10px"><button class="bc-btn" onclick="chSave()">حفظ</button></div>
       <p class="hint" style="margin:6px 0 0">الحالة (الـ 3 زراير) بتتحفظ أول ما تدوس، والتطبيق بيتبعها لوحده أول ما اليوزر يرجع للتطبيق أو يغيّر تاب. زرار "حفظ" ده للأماكن والأيام بس. الشاشة الكبيرة بتظهر مرة واحدة في كل مرحلة ("قريب" وبعدين "شغّالة")، وللي عمل فريق قبل كده بس.</p>
     </div>
+    <div class="bc-card bc-form" id="tzEd_challenges"><h3>✍️ نصوص الإعلان</h3><p class="hint">بيحمّل…</p></div>
     <div class="bc-card bc-form">
       <h3>🔔 إشعار الإعلان (مرة واحدة في كل مرحلة)</h3>
       <p class="hint" id="chPushInfo" style="margin:0 0 6px"></p>
@@ -1055,6 +1072,7 @@
       <p class="hint" id="blStart" style="margin:6px 0 0"></p>
       <p class="hint" style="margin:6px 0 0">الدوسة بتتحفظ على طول، والتطبيق بيتبعها لوحده (أول ما اليوزر يرجع للتطبيق أو يغيّر تاب).</p>
     </div>
+    <div class="bc-card bc-form" id="tzEd_badger_league"><h3>✍️ نصوص الإعلان</h3><p class="hint">بيحمّل…</p></div>
     <div class="bc-card bc-form">
       <h3>👁️ أماكن الظهور في التطبيق</h3>
       <div id="blUi"></div>
@@ -2205,8 +2223,8 @@ function go(t) {
   if (t === 'prices') loadPricesTab();
   if (t === 'ppicks') loadPPicks();
   if (t === 'bcup') loadBCup();
-  if (t === 'bleague') loadBLeague();
-  if (t === 'chtexts') { loadChTexts(); chLoad(); }
+  if (t === 'bleague') { loadBLeague(); tzLoad('badger_league'); }
+  if (t === 'chtexts') { loadChTexts(); chLoad(); tzLoad('challenges'); }
   if (t === 'pphotos') loadPPhotos();
   if (t === 'tlogos') loadTLogos();
   if (t === 'official') loadOfficial();
@@ -2681,6 +2699,111 @@ function featSeg(box, cur, name, save) {
     try { await save(v); } catch (e) { return alert(errText(e)); }
     featSeg(box, v, name, save);
   });
+}
+/* ─── ✍️ نصوص الإعلان (صفحة البندول) — feature_teasers: الافتراضي + تعديلات المالك ─── */
+const TZ = {};   // feature → {doc, def, lang, pair}
+const TZ_CHARM = 'tz_charm.webp';
+const TZ_PRESETS = ['#E53935', '#C2A878', '#9AA4B2', '#7FA88B', '#8C9EFF', '#FFFFFF'];
+const TZ_F = [ // key, label (where it shows), max
+  ['kicker', 'اسم الميزة · تحت العنوان الكبير، فوق الخطوات (وكمان عنوان الكارت المتثبّت في الفيد)', 40],
+  ['badge_soon', 'العلامة جنب الاسم · وقت "إعلان" (الصفحة + الكارت + الدايرة، فاضي = مفيش)', 16],
+  ['badge_new', 'العلامة جنب الاسم · بعد ما تشتغل (فاضي = مفيش)', 16],
+  ['cta_soon', 'الزرار الأبيض الكبير · وقت "إعلان"', 40],
+  ['cta_on', 'الزرار الأبيض الكبير · بعد ما تشتغل', 40],
+  ['cta2', 'الزرار التاني جنبه (فاضي = مفيش)', 40],
+  ['later', 'زرار "بعدين" الرمادي تحت (فاضي = مفيش)', 30],
+  ['note', 'السطر الصغير تحت خالص (القواعد باختصار، فاضي = مفيش)', 160],
+  ['card_soon', 'سطر الكارت المتثبّت في الفيد / الهوم · وقت "إعلان"', 80],
+  ['card_on', 'سطر الكارت المتثبّت في الفيد / الهوم · بعد ما تشتغل', 80],
+];
+async function tzLoad(f) {
+  const { data, error } = await sb.rpc('mgmt_teaser_get', { p_feature: f });
+  const box = $('tzEd_' + f);
+  if (error) { box.innerHTML = `<h3>✍️ نصوص الإعلان</h3><p class="hint">${errText(error)}</p>`; return; }
+  TZ[f] = { doc: data.doc, def: data.default, lang: TZ[f]?.lang || 'ar', pair: 0 };
+  tzDraw(f);
+}
+function tzDraw(f) {
+  const z = TZ[f], L = z.lang, d = z.doc[L], df = z.def[L], ltr = L === 'en' ? ' dir="ltr"' : '';
+  const box = $('tzEd_' + f);
+  box.innerHTML = `<h3>✍️ نصوص الإعلان ${z.doc.edited ? '<small style="color:#ffb300">· متعدّلة</small>' : '<small style="color:var(--muted)">· الافتراضي</small>'}</h3>
+    <p class="hint" style="margin:0 0 8px">دي الصفحة اللي البادجر الصغير بيتمرجح فيها ويمسح الجملة: سؤال ← إجابة ← سؤال… وكمان الكارت المتثبّت ودايرة الهايلايتس. أي تعديل بيوصل للتطبيق من غير بيلد. الخانة اللي تسيبها زي ما هي = الكلام الافتراضي.</p>
+    <div class="aw-head" style="gap:8px"><div class="seg" id="tzL_${f}"><button data-l="ar" class="${L === 'ar' ? 'on' : ''}">عربي</button><button data-l="en" class="${L === 'en' ? 'on' : ''}">English</button></div></div>
+    <div id="tzPv_${f}"></div>
+    <label style="margin-top:12px">🎨 اللون (الدايرة + الكارت + السطر التاني من العنوان)</label>
+    <div style="display:flex;gap:8px;align-items:center"><input type="color" id="tzAc_${f}" value="${esc(z.doc.accent)}" style="width:46px;height:34px;padding:0;border:0;background:none">
+      <div class="tz-sw">${TZ_PRESETS.map(c => `<span data-c="${c}" style="background:${c};${c.toUpperCase() === z.doc.accent.toUpperCase() ? 'border-color:#fff' : ''}"></span>`).join('')}</div>
+      <small style="color:var(--muted)">الافتراضي ${esc(z.def.accent)}</small></div>
+    <label style="margin-top:12px">🔤 العنوان الكبير · كل سطرين = جملة (السطر الأبيض فوق، والملوّن تحته). البادجر بيمسح من جملة للي بعدها بالترتيب، وبعد الأخيرة يرجع للأولى. من 2 لـ 10 جمل، كل سطر لحد 28 حرف.</label>
+    <div id="tzLines_${f}">${(d.lines || []).map((p, i) => `<div class="tz-pair"><b style="width:18px;color:var(--muted)">${i + 1}</b><input${ltr} maxlength="28" data-i="${i}" data-j="0" value="${esc(p[0])}" placeholder="الأبيض"><input${ltr} maxlength="28" data-i="${i}" data-j="1" value="${esc(p[1])}" placeholder="الملوّن"><button data-del="${i}" title="شيل">✕</button></div>`).join('')}</div>
+    <button class="bc-btn" style="background:#2a2c31" id="tzAdd_${f}">+ جملة</button>
+    <label style="margin-top:12px">👣 الخطوات الصغيرة الرمادي (تحت اسم الميزة، لحد 4)</label>
+    <div style="display:flex;gap:6px">${[0, 1, 2, 3].map(i => `<input${ltr} maxlength="40" id="tzSt_${f}_${i}" value="${esc((d.steps || [])[i] || '')}" placeholder="${esc((df.steps || [])[i] || '—')}" style="min-width:0;flex:1">`).join('')}</div>
+    ${TZ_F.filter(([k]) => f === 'badger_league' || k !== 'cta2').map(([k, l, m]) => `<label>${l}</label><input${ltr} id="tzF_${f}_${k}" maxlength="${m}" value="${esc(d[k] ?? '')}" placeholder="${esc(df[k] || '(فاضي)')}">`).join('')}
+    ${f === 'badger_league' ? '<p class="hint">في دوري بادجر: الزرار الأول = فريق مصر، التاني = فريق العالم (لو عنده فريق هناك بيبان ✓ ومحدّد بس). الجايزة مكتوبة في الجمل بالإيد، لو غيّرت جايزة الشهر غيّرها هنا كمان.</p>' : '<p class="hint">في التحديات: وقت "إعلان" زرار "بعدين" مش بيظهر، والزرار الأبيض بيقفل الصفحة. بعد ما تشتغل الزرار بيفتح صفحة التحديات.</p>'}
+    <div class="aw-head" style="margin-top:10px;gap:8px"><button class="bc-btn" id="tzSave_${f}">حفظ</button><button class="bc-btn" style="background:#2a2c31" id="tzReset_${f}">↺ رجّع الافتراضي</button></div>`;
+  $('tzL_' + f).querySelectorAll('button').forEach(b => b.onclick = () => { tzRead(f); z.lang = b.dataset.l; z.pair = 0; tzDraw(f); });
+  box.querySelectorAll('.tz-sw span').forEach(sp => sp.onclick = () => { $('tzAc_' + f).value = sp.dataset.c; tzRead(f); tzDraw(f); });
+  $('tzAc_' + f).oninput = () => { tzRead(f); tzPv(f); };
+  box.querySelectorAll('input').forEach(i => { if (i.type !== 'color') i.oninput = () => { tzRead(f); tzPv(f); }; });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    tzRead(f); if (z.doc[L].lines.length <= 2) return alert('لازم جملتين على الأقل');
+    z.doc[L].lines.splice(+b.dataset.del, 1); z.pair = 0; tzDraw(f); });
+  $('tzAdd_' + f).onclick = () => { tzRead(f); if (z.doc[L].lines.length >= 10) return alert('أقصى حاجة 10'); z.doc[L].lines.push(['', '']); tzDraw(f); };
+  $('tzSave_' + f).onclick = () => tzSave(f);
+  $('tzReset_' + f).onclick = async () => {
+    if (!confirm('ترجّع كل النصوص واللون للافتراضي (اللغتين)؟')) return;
+    const { data, error } = await sb.rpc('mgmt_teaser_save', { p: { feature: f, reset: true } });
+    if (error) return alert(errText(error)); z.doc = data.doc; tzDraw(f); };
+  tzPv(f);
+}
+function tzRead(f) {
+  const z = TZ[f], L = z.lang, d = z.doc[L], df = z.def[L];
+  z.doc.accent = $('tzAc_' + f).value.toUpperCase();
+  $('tzLines_' + f).querySelectorAll('input').forEach(i => d.lines[+i.dataset.i][+i.dataset.j] = i.value);
+  d.steps = [0, 1, 2, 3].map(i => $(`tzSt_${f}_${i}`).value.trim()).filter(Boolean);
+  if (!d.steps.length) d.steps = df.steps;
+  // optional ones can be emptied (= hidden in the app); the rest fall back to the default when emptied
+  const opt = ['cta2', 'later', 'note', 'badge_soon', 'badge_new'];
+  TZ_F.forEach(([k]) => { const el = $(`tzF_${f}_${k}`); if (el) d[k] = el.value.trim() === '' && !opt.includes(k) ? df[k] : el.value.trim(); });
+}
+function tzPv(f) {
+  const z = TZ[f], L = z.lang, d = z.doc[L], a = z.doc.accent, rtl = L === 'ar';
+  const p = d.lines[z.pair] || d.lines[0] || ['', ''];
+  const soon = (f === 'challenges' ? $('chState')?.value : $('blState')?.value) !== 'on';
+  const btn = (soon ? d.cta_soon : d.cta_on) || '';
+  const ch = `style="background-image:url('${TZ_CHARM}');border-color:${a}"`;
+  $('tzPv_' + f).innerHTML = `<div class="tz-pv" dir="${rtl ? 'rtl' : 'ltr'}">
+      <div class="gl" style="background:radial-gradient(circle at ${rtl ? '5%' : '95%'} -5%,${a}55,${a}10 45%,transparent 70%)"></div>
+      <div class="hl"><div>${esc(p[0])}</div><div style="color:${a}">${esc(p[1])}</div></div>
+      <div class="ch" ${ch}></div>
+      <div><span class="kk">${esc(d.kicker)}</span>${(soon ? d.badge_soon : d.badge_new) ? `<span class="bd" style="color:${a};border-color:${a}">${esc(soon ? d.badge_soon : d.badge_new)}</span>` : ''}</div>
+      <div class="st">${(d.steps || []).map(esc).join('  ·  ')}</div>
+      <div class="bt"><div>${esc(btn)}</div>${d.cta2 ? `<div>${esc(d.cta2)}</div>` : ''}</div>
+      ${d.later && (!soon || f !== 'challenges') ? `<div class="lt">${esc(d.later)}</div>` : ''}
+      ${d.note ? `<div class="nt">${esc(d.note)}</div>` : ''}
+      <div class="dots" style="margin-top:10px">${d.lines.map((_, i) => `<span data-p="${i}" style="${i === z.pair ? 'background:' + a : ''}"></span>`).join('')}</div>
+    </div>
+    <p class="hint" style="text-align:center">دوس على النقط تشوف كل جملة · المعاينة دي ثابتة، في التطبيق البادجر بيتحرك ويمسح · بتوريك حالة "${soon ? 'إعلان' : 'شغّالة'}"</p>
+    <div class="tz-card" dir="${rtl ? 'rtl' : 'ltr'}" style="border-color:${a}59;background:radial-gradient(circle at ${rtl ? '100%' : '0'} 0,${a}1f,#0c0c0f 70%)">
+      <div class="ch" ${ch}></div>
+      <div style="flex:1;min-width:0"><b style="font-size:13.5px">${esc(d.kicker)}</b> ${(soon ? d.badge_soon : d.badge_new) ? `<span class="bd" style="color:${a};border:1px solid ${a};border-radius:6px;padding:0 5px;font-size:9.5px;font-weight:900">${esc(soon ? d.badge_soon : d.badge_new)}</span>` : ''}
+        <div style="color:#999;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(soon ? d.card_soon : d.card_on)}</div></div>
+      <span style="color:${a};font-weight:900">${rtl ? '‹' : '›'}</span></div>
+    <p class="hint" style="text-align:center">👆 الكارت المتثبّت في الفيد</p>`;
+  $('tzPv_' + f).querySelectorAll('.dots span').forEach(sp => sp.onclick = () => { z.pair = +sp.dataset.p; tzPv(f); });
+}
+async function tzSave(f) {
+  tzRead(f);
+  const z = TZ[f];
+  for (const L of ['ar', 'en']) {
+    const ls = z.doc[L].lines.filter(p => (p[0] || '').trim() || (p[1] || '').trim());
+    if (ls.length < 2) return alert('لازم جملتين على الأقل في ' + (L === 'ar' ? 'العربي' : 'الإنجليزي'));
+    z.doc[L].lines = ls.map(p => [p[0].trim(), p[1].trim()]);
+  }
+  const { data, error } = await sb.rpc('mgmt_teaser_save', { p: { feature: f, doc: { accent: z.doc.accent, ar: z.doc.ar, en: z.doc.en } } });
+  if (error) return alert({ bad_lines: 'في جملة غلط (كل سطر لحد 28 حرف، ومن 2 لـ 10 جمل)', bad_steps: 'الخطوات لحد 4 وكل واحدة لحد 40 حرف', too_long: 'في خانة طويلة أوي' }[error.message] || errText(error));
+  z.doc = data.doc; tzDraw(f); alert('اتحفظت ✓ هتبان في التطبيق أول ما اليوزر يرجعله');
 }
 /* ─── ⚔️ التحديات: الحالة (off | announce | on) + أماكن الإعلان + إشعار الإعلان ─── */
 const CH_UI = [['popup', 'الشاشة الكبيرة لما يفتح الفانتازي (مرة في كل مرحلة)'], ['story', 'دايرة في هايلايتس الفيد'], ['pinned', 'كارت متثبّت في الفيد'], ['new_tag', 'علامة "جديد" جنب ⚔️']];
