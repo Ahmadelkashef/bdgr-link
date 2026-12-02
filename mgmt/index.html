@@ -196,6 +196,30 @@
   .evform{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
   .evform select{width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:14px;margin-top:6px}
   .evform .seg{margin-top:4px}
+  /* إقفال الجولة */
+  .cr-sw{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:4px} .cr-sw label{display:flex;gap:6px;align-items:center}
+  .me-steps{display:flex;align-items:center;justify-content:center;gap:8px}
+  .me-steps button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:18px;font-weight:900;cursor:pointer}
+  .me-steps b{font-size:30px;font-weight:900;min-width:30px;text-align:center}
+  .me-sec{margin-top:16px} .me-sec h4{margin:0 0 6px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .me-sec h4 small{color:var(--muted);font-weight:700;font-size:11.5px}
+  .me-g{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:10px;margin-top:7px}
+  .me-g.og{border-color:rgba(255,59,59,.55);background:rgba(255,59,59,.07)}
+  .me-g .mh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--muted)}
+  .me-g .mh .sp{flex:1}
+  .me-g select,.me-g input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:14px;margin-top:6px}
+  .me-g input.mn{width:52px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);text-align:center;font-family:inherit}
+  .me-g label{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--text)}
+  .me-g .ast{display:flex;align-items:center;gap:6px;margin-top:4px} .me-g .ast span{color:var(--muted);font-size:12px;flex:none}
+  .me-g .x{border:0;background:transparent;color:var(--red);font-size:15px;cursor:pointer}
+  .me-pl{display:flex;align-items:center;gap:8px;padding:8px 4px;border-top:1px solid var(--line);font-size:13.5px}
+  .me-pl:first-of-type{border-top:0}
+  .me-pl input{width:18px;height:18px;accent-color:var(--green)} .me-pl .nm{flex:1;min-width:0} .me-pl .nm small{color:var(--muted);font-size:11px;margin-inline-start:6px}
+  .me-pl .auto{font-size:10.5px;color:var(--green);font-weight:800}
+  .me-c{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;opacity:.35}
+  .me-c.on{opacity:1;border-color:var(--gold);background:rgba(255,179,0,.12)}
+  .me-pts{display:flex;justify-content:space-between;padding:6px 4px;border-top:1px solid var(--line);font-size:13px}
+  .me-pts b.neg{color:var(--red)} .me-pts b.pos{color:var(--green)}
   .evform label.ck{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}
   /* الأسعار والميزانية */
   .bopts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -843,6 +867,15 @@
     <div id="rsBody"><p class="hint">بنحمّل…</p></div>
   </section>
 
+  <!-- ═══ إقفال الجولة (كنترول): نتيجة كل ماتش + الأحداث + مين لعب، وبعدين اقفل الجولة ═══ -->
+  <section id="t-close" class="hidden">
+    <div class="aw-head"><div class="seg" id="crTypeSeg"><button data-x="LOCAL" class="on">🇪🇬 مصر</button><button data-x="WORLD">🌍 العالم</button></div>
+      <select id="crRound" class="aw-sel"></select></div>
+    <div id="crBody"><p class="hint">بنحمّل…</p></div>
+    <div class="card"><h3>شيت الماتش في الأبلكيشن</h3>
+      <div class="cr-sw"><label><input type="checkbox" id="crUiEv"> الأحداث (أجوان، كروت، جزاء)</label><label><input type="checkbox" id="crUiLu"> التشكيلة</label></div>
+      <p class="hint">بيتطبق على طول من غير بيلد. التشكيلة مقفولة لأننا مش بندخّل لاين أب.</p></div>
+  </section>
   <!-- ═══ الأسعار (كنترول): تعديل أسعار لاعيبة جولة جاية ═══ -->
   <section id="t-prices" class="hidden">
     <div class="aw-head">
@@ -1465,6 +1498,17 @@
   </div>
 </div>
 
+<!-- إدخال ماتش (إقفال الجولة) -->
+<div id="meSheet" class="overlay hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="meTitle">الماتش</h2><button class="icon-btn" onclick="closeSheet('meSheet')">✕</button></div>
+    <div id="meBody"></div>
+    <button class="btn primary" id="meSave" style="margin-top:16px">💾 حفظ الماتش</button>
+    <div class="msg" id="meMsg"></div>
+    <div id="mePts"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
@@ -1554,7 +1598,7 @@ const NAV = {
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fstats', 'أرقام الجولة'], ['fnum', 'المشاركين كل جولة']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
   ctl: [
-    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['results', 'النتايج'], ['rounds', 'الجولات'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'نصوص التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
+    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['close', 'إقفال الجولة'], ['rounds', 'الجولات'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'نصوص التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
@@ -1562,7 +1606,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2042,6 +2086,7 @@ function go(t) {
   if (t === 'awards') loadAwardPeriods();
   if (t === 'rounds') loadRounds();
   if (t === 'results') loadResults();
+  if (t === 'close') loadClose();
   if (t === 'fnum') loadFn();
   if (t === 'prices') loadPricesTab();
   if (t === 'ppicks') loadPPicks();
@@ -3125,7 +3170,7 @@ async function loadRounds() {
       if (!rs.some(x => x.state === 'open') && ups[0] && ups[0].event_id === r.event_id) acts.push(`<button class="btn go" onclick="openNext()">🟢 افتحها دلوقتي</button>`);
       acts.push(`<button class="btn warn" onclick="deleteRound('${r.event_id}', ${r.round_no})">🗑 مسح</button>`);
     }
-    if (r.state === 'live') acts.push(`<button class="btn gold" onclick="go('results')">📝 النتايج والإنهاء</button>`);
+    if (r.state === 'live') acts.push(`<button class="btn gold" onclick="go('close')">📝 النتايج والإنهاء</button>`);
     acts.push(`<button class="btn" onclick="openPrizes(${r.round_no})">🏆 الجوايز</button>`);
     html += `<div class="rd ${r.state === 'upcoming' ? 'up' : ''}">
       <div class="rhead"><b>الجولة ${r.round_no}</b><span class="chip-st st-${r.state}">${ST_AR[r.state] || r.state}</span></div>
@@ -3746,6 +3791,184 @@ $('msSave').onclick = async () => {
   if (error) return setMsg($('msMsg'), rsErr(error), 'err');
   setMsg($('msMsg'), `اتحفظت ✅ ${h} - ${a}`, 'ok');
   setTimeout(() => { closeSheet('matchSheet'); loadResults(); }, 500);
+};
+
+/* ─── إقفال الجولة (كنترول, 2 Dec 2026) ───
+   النتيجة → صف لكل جون (مين جابه + الأسيست أو جون عكسي) → الجزاء الضايع → مين لعب + الكروت → حفظ.
+   السيرفر: mgmt_close_overview / mgmt_match_entry_get / mgmt_match_entry_save / mgmt_match_sheet_ui. */
+let crType = 'LOCAL', crEv = null, crData = null, me_ = null;
+document.querySelectorAll('#crTypeSeg button').forEach(b => b.onclick = () => {
+  crType = b.dataset.x; crEv = null; document.querySelectorAll('#crTypeSeg button').forEach(x => x.classList.toggle('on', x === b)); loadClose(); });
+$('crRound').onchange = () => { crEv = $('crRound').value; loadClose(); };
+const CR_ERR = { goals_mismatch: 'عدد الأجوان مش زي النتيجة.', scorer_required: 'اختار مين جاب كل جون.', og_player_required: 'اختار اللاعب اللي جاب الجون العكسي.',
+  assist_bad: 'الأسيست لازم من نفس الفريق ومش نفس اللي جاب الجون.', taker_required: 'اختار مين شاط الجزاء.', saver_required: 'اختار الحارس اللي صد الجزاء.',
+  saver_bad: 'اللي صد الجزاء لازم حارس من الفريق التاني.', player_not_in_match: 'فيه لاعب مش من الفريقين.', round_finished: 'الجولة اتقفلت — مينفعش تتعدل.',
+  deadline_not_passed: 'الديدلاين لسه ما عدّاش.', bad_score: 'النتيجة مش منطقية.', bad_minute: 'الدقيقة مش منطقية.' };
+const crErr = e => { const m = (e && e.message) || ''; const k = Object.keys(CR_ERR).find(k => m.includes(k)); return k ? CR_ERR[k] : errText(e); };
+const tName = t => t.name_ar || t.name;
+async function loadClose() {
+  $('crBody').innerHTML = '<p class="hint">بنحمّل…</p>';
+  sb.rpc('mgmt_match_sheet_ui', { p: {} }).then(({ data }) => { if (data) { $('crUiEv').checked = data.events === 'show'; $('crUiLu').checked = data.lineup === 'show'; } });
+  const { data, error } = await sb.rpc('mgmt_close_overview', { p: { type: crType, event_id: crEv } });
+  if (error) { $('crBody').innerHTML = `<p class="hint">${crErr(error)}</p>`; return; }
+  crData = data; const r = data.round;
+  const stTx = { open: '🟢 مفتوحة للتشكيل', live: '🔴 مستنية النتايج', finished: '🏁 اتقفلت' };
+  $('crRound').innerHTML = (data.rounds || []).map(x => `<option value="${x.event_id}" ${r && x.event_id === r.event_id ? 'selected' : ''}>الجولة ${x.round_no} · ${stTx[x.state]}</option>`).join('');
+  if (!r) { $('crBody').innerHTML = '<div class="rs-head"><b>مفيش جولات لسه</b></div>'; return; }
+  const ms2 = data.matches || [], done = ms2.filter(m => m.entered).length, live = r.state === 'live';
+  let h = `<div class="rs-head"><b>الجولة ${r.round_no} · ${stTx[r.state]}</b>
+    <small>${fmt(r.drafts)} تشكيلة درافت · ${fmt(r.squads)} تشكيلة عادية<br>${r.state === 'open' ? 'النتايج بتتدخل بعد الديدلاين ' + fmtDT(r.deadline) : `اتدخل ${done} من ${ms2.length} ماتش`}</small>
+    ${r.state !== 'open' ? `<div class="prog"><i style="width:${ms2.length ? done / ms2.length * 100 : 0}%"></i></div>` : ''}</div>`;
+  h += ms2.map(m => `<div class="mt ${m.entered ? 'done' : ''} ${r.state === 'open' ? 'locked' : ''}" ${r.state !== 'open' ? `onclick="openEntry('${m.match_id}')"` : ''}>
+      <div class="tm">${logo(m.home)}<span>${tName(m.home)}${m.home.in_pool ? '' : ' <small style="color:var(--muted)">(اسم بس)</small>'}</span></div>
+      <div class="sc">${m.entered ? `<b class="num">${m.home_score} - ${m.away_score}</b><small>✅ ${live ? 'اتدخل · عدّل' : 'اتدخل'}</small>` : `<div class="todo">${live ? '+ النتيجة' : '—'}</div><small>${fmtDT(m.at)}</small>`}</div>
+      <div class="tm away">${logo(m.away)}<span>${tName(m.away)}${m.away.in_pool ? '' : ' <small style="color:var(--muted)">(اسم بس)</small>'}</span></div></div>`).join('');
+  if (live) {
+    const all = done === ms2.length && ms2.length > 0;
+    h += `<button class="btn gold finish" ${all ? '' : 'disabled'} onclick="closeRound()">🏁 اقفل الجولة واحسب الترتيب</button>
+      <p class="hint" style="text-align:center">${all ? 'كل الماتشات اتدخلت. القفل بيحسب الترتيب ويبعت إشعار النتايج، وبعدها الماتشات مبتتعدلش.' : `فاضل ${ms2.length - done} ماتش. الزرار بيشتغل لما كله يتدخل.`}</p>`;
+  }
+  $('crBody').innerHTML = h;
+}
+['crUiEv', 'crUiLu'].forEach(id => $(id).onchange = async () => {
+  const { error } = await sb.rpc('mgmt_match_sheet_ui', { p: { events: $('crUiEv').checked ? 'show' : 'hide', lineup: $('crUiLu').checked ? 'show' : 'hide' } });
+  if (error) alert(errText(error));
+});
+async function closeRound() {
+  const r = crData.round;
+  if (!confirm(`تقفل الجولة ${r.round_no}؟ الترتيب هيتحسب وإشعار النتايج هيتبعت، ومش هتقدر تعدّل الماتشات بعدها.`)) return;
+  const { data, error } = await sb.rpc('mgmt_round_finish', { p_event_id: r.event_id });
+  if (error) return alert(crErr(error));
+  alert(data && data.opened ? 'اتقفلت ✅ والجولة الجاية اتفتحت.' : 'اتقفلت ✅');
+  crEv = null; loadClose(); refreshAwardBadge();
+}
+// ── شيت الماتش ──
+async function openEntry(id) {
+  $('meTitle').textContent = 'بنحمّل…'; $('meBody').innerHTML = ''; $('mePts').innerHTML = ''; setMsg($('meMsg'), '');
+  $('meSheet').classList.remove('hidden');
+  const { data, error } = await sb.rpc('mgmt_match_entry_get', { p_match_id: id });
+  if (error) return setMsg($('meMsg'), crErr(error), 'err');
+  const e = data.entry || {};
+  me_ = { d: data, h: e.home ?? data.home_score ?? 0, a: e.away ?? data.away_score ?? 0,
+    goals: (e.goals || []).map(g => ({ ...g })), pens: (e.pens || []).map(x => ({ ...x })),
+    played: new Set(e.played || []), y: new Set(e.yellows || []), r: new Set(e.reds || []) };
+  $('meTitle').textContent = `${tName(data.home)} × ${tName(data.away)}`;
+  fitGoals(); renderEntry();
+  if (data.entered && !data.entry && data.old_events) setMsg($('meMsg'), 'الماتش ده اتدخل بالطريقة القديمة. لو حفظته هنا هيتسجل من جديد بالشكل ده.');
+}
+const meSide = s => me_.d[s];
+const meOpp = s => s === 'home' ? 'away' : 'home';
+const meP = id => [...me_.d.home.players, ...me_.d.away.players].find(p => p.id === id);
+const pNm = p => p ? (p.name_ar || p.name) : '';
+// عدد صفوف الأجوان لكل فريق = النتيجة
+function fitGoals() {
+  ['home', 'away'].forEach(s => {
+    const n = s === 'home' ? me_.h : me_.a; let mine = me_.goals.filter(g => g.for === s);
+    while (mine.length < n) { me_.goals.push({ for: s, type: 'goal' }); mine = me_.goals.filter(g => g.for === s); }
+    while (mine.length > n) { me_.goals.splice(me_.goals.lastIndexOf(mine[mine.length - 1]), 1); mine = me_.goals.filter(g => g.for === s); }
+  });
+}
+function meScore(s, d) { if (s === 'home') me_.h = Math.max(0, Math.min(20, me_.h + d)); else me_.a = Math.max(0, Math.min(20, me_.a + d)); fitGoals(); renderEntry(); }
+const plOpts = (s, sel, empty, f = () => true) => `${empty ? `<option value="">${empty}</option>` : ''}` + meSide(s).players.filter(f)
+  .map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${pNm(p)} · ${p.xp || p.pos}</option>`).join('');
+const minBox = (o, path) => `<input class="mn num" type="text" inputmode="numeric" placeholder="دقيقة" value="${o.minute ?? ''}" onchange="meSet(${path},'minute',this.value)">`;
+function goalRow(g, i, k) {
+  const s = g.for, o = meOpp(s), sp = meSide(s).in_pool, op = meSide(o).in_pool, og = g.type === 'og';
+  let body;
+  if (sp) {   // فريقنا: أول اختيار = جون عكسي من الخصم
+    body = `<select onchange="meGoalWho(${i},this.value)"><option value="">مين جاب الجون؟</option>
+        <option value="__og" ${og ? 'selected' : ''}>↩️ جون عكسي من ${tName(meSide(o))}</option>${plOpts(s, og ? null : g.player_id, null)}</select>`;
+    if (og) body += op ? `<select onchange="meSet(${i},'player_id',this.value)">${plOpts(o, g.player_id, 'مين من ' + tName(meSide(o)) + ' جابه في نفسه؟')}</select>`
+                       : `<input type="text" placeholder="اسم اللي جابه في نفسه (اختياري)" value="${esc(g.name || '')}" onchange="meSet(${i},'name',this.value)">`;
+    else if (g.player_id) body += `<div class="ast"><span>🅰️ أسيست</span><select onchange="meSet(${i},'assist_id',this.value)">${plOpts(s, g.assist_id, 'مفيش أسيست', p => p.id !== g.player_id)}</select></div>`;
+  } else {    // الخصم (اسم بس): جون عادي أو عكسي من لاعب عندنا
+    body = `<select onchange="meGoalKind(${i},this.value)"><option value="goal" ${og ? '' : 'selected'}>⚽ جون لـ ${tName(meSide(s))}</option>
+        ${op ? `<option value="og" ${og ? 'selected' : ''}>↩️ جون عكسي من لاعب في ${tName(meSide(o))}</option>` : ''}</select>`;
+    body += og ? `<select onchange="meSet(${i},'player_id',this.value)">${plOpts(o, g.player_id, 'مين جابه في نفسه؟')}</select>`
+               : `<input type="text" placeholder="مين جابه؟ (اختياري)" value="${esc(g.name || '')}" onchange="meSet(${i},'name',this.value)">`;
+  }
+  return `<div class="me-g ${og ? 'og' : ''}"><div class="mh"><span>⚽ جون ${k}${og ? ' · <b style="color:var(--red)">عكسي</b>' : ''}</span><span class="sp"></span>
+      ${og ? '' : `<label><input type="checkbox" ${g.pen ? 'checked' : ''} onchange="meSet(${i},'pen',this.checked)"> جزاء</label>`}${minBox(g, i)}</div>${body}</div>`;
+}
+function meGoalWho(i, v) { const g = me_.goals[i]; if (v === '__og') { g.type = 'og'; g.player_id = null; g.assist_id = null; g.pen = false; } else { g.type = 'goal'; g.player_id = v || null; if (g.assist_id === v) g.assist_id = null; } renderEntry(); }
+function meGoalKind(i, v) { const g = me_.goals[i]; g.type = v; g.player_id = null; g.name = null; if (v === 'og') g.pen = false; renderEntry(); }
+function meSet(i, k, v) {
+  const o = typeof i === 'string' ? me_.pens[+i.slice(1)] : me_.goals[i];
+  o[k] = k === 'minute' ? (v === '' ? null : +v) : (v === '' ? null : v);
+  if (['player_id', 'assist_id', 'taker_id', 'saver_id', 'saved', 'side'].includes(k)) renderEntry();
+}
+function penRow(x, j) {
+  const s = x.side, o = meOpp(s), key = `'p${j}'`;
+  let b = `<select onchange="meSet(${key},'side',this.value);me_.pens[${j}].taker_id=null;me_.pens[${j}].saver_id=null;renderEntry()">
+      <option value="home" ${s === 'home' ? 'selected' : ''}>شاطها لاعب من ${tName(me_.d.home)}</option><option value="away" ${s === 'away' ? 'selected' : ''}>شاطها لاعب من ${tName(me_.d.away)}</option></select>`;
+  b += meSide(s).in_pool ? `<select onchange="meSet(${key},'taker_id',this.value)">${plOpts(s, x.taker_id, 'مين شاط؟ (−5)')}</select>`
+                         : `<input type="text" placeholder="مين شاط؟ (اختياري)" value="${esc(x.taker_name || '')}" onchange="meSet(${key},'taker_name',this.value)">`;
+  b += `<label style="margin-top:8px"><input type="checkbox" ${x.saved ? 'checked' : ''} onchange="meSet(${key},'saved',this.checked)"> الحارس صدّها</label>`;
+  if (x.saved && meSide(o).in_pool) b += `<select onchange="meSet(${key},'saver_id',this.value)">${plOpts(o, x.saver_id, 'الحارس اللي صدّها (+6)', p => p.pos === 'GK')}</select>`;
+  return `<div class="me-g"><div class="mh"><span>🥅 جزاء ضايع</span><span class="sp"></span>${minBox(x, key)}<button class="x" onclick="me_.pens.splice(${j},1);renderEntry()">✕</button></div>${b}</div>`;
+}
+function meAuto() {   // اللاعبين اللي ليهم حدث = لعبوا لوحدهم
+  const s = new Set();
+  me_.goals.forEach(g => { if (g.player_id) s.add(g.player_id); if (g.type !== 'og' && g.assist_id) s.add(g.assist_id); });
+  me_.pens.forEach(x => { if (x.taker_id) s.add(x.taker_id); if (x.saved && x.saver_id) s.add(x.saver_id); });
+  me_.y.forEach(id => s.add(id)); me_.r.forEach(id => s.add(id));
+  return s;
+}
+function meToggle(set, id) { const S = me_[set]; S.has(id) ? S.delete(id) : S.add(id); renderEntry(); }
+function meAll(side, on) { meSide(side).players.forEach(p => on ? me_.played.add(p.id) : me_.played.delete(p.id)); renderEntry(); }
+function renderEntry() {
+  const d = me_.d, ro = d.state !== 'live', auto = meAuto();
+  let h = `<div class="scorebox"><div class="t">${logo(d.home)}${tName(d.home)}<div class="me-steps"><button onclick="meScore('home',-1)">−</button><b class="num">${me_.h}</b><button onclick="meScore('home',1)">+</button></div></div>
+    <div class="big">-</div>
+    <div class="t">${logo(d.away)}${tName(d.away)}<div class="me-steps"><button onclick="meScore('away',-1)">−</button><b class="num">${me_.a}</b><button onclick="meScore('away',1)">+</button></div></div></div>`;
+  if (d.state === 'open') h += '<p class="hint" style="text-align:center">الديدلاين لسه ما عدّاش.</p>';
+  if (d.state === 'finished') h += '<p class="hint" style="text-align:center">الجولة اتقفلت — عرض بس.</p>';
+  ['home', 'away'].forEach(s => {
+    const gs = me_.goals.map((g, i) => [g, i]).filter(([g]) => g.for === s);
+    if (!gs.length) return;
+    h += `<div class="me-sec"><h4>⚽ أجوان ${tName(d[s])} <small>${gs.length}</small></h4>${gs.map(([g, i], k) => goalRow(g, i, k + 1)).join('')}</div>`;
+  });
+  h += `<div class="me-sec"><h4>🥅 جزاء ضايع <small>(اللي شاط −5 · الحارس اللي صد +6)</small></h4>${me_.pens.map(penRow).join('')}
+    <button class="btn" style="width:100%;margin-top:7px" onclick="me_.pens.push({side:'${d.home.in_pool ? 'home' : 'away'}'});renderEntry()">+ جزاء ضايع</button></div>`;
+  ['home', 'away'].filter(s => d[s].in_pool).forEach(s => {
+    h += `<div class="me-sec"><h4>👟 مين لعب من ${tName(d[s])}<span style="flex:1"></span>
+        <button class="btn" style="padding:4px 9px;font-size:11.5px" onclick="meAll('${s}',true)">علّم الكل</button><button class="btn" style="padding:4px 9px;font-size:11.5px" onclick="meAll('${s}',false)">شيل</button></h4>
+      <p class="hint" style="margin:0 2px 4px">لعب +1 · 🟨 −1 · 🟥 −3 · اللي عليه جون أو أسيست أو كارت بيتعلّم لوحده</p><div class="card" style="padding:4px 10px">${d[s].players.map(p => {
+        const a = auto.has(p.id), on = a || me_.played.has(p.id);
+        return `<div class="me-pl"><input type="checkbox" ${on ? 'checked' : ''} ${a ? 'disabled' : ''} onchange="meToggle('played','${p.id}')">
+          <div class="nm">${pNm(p)}<small>${p.xp || p.pos}</small>${a ? ' <span class="auto">لعب ✓</span>' : ''}</div>
+          <button class="me-c ${me_.y.has(p.id) ? 'on' : ''}" onclick="meToggle('y','${p.id}')">🟨</button><button class="me-c ${me_.r.has(p.id) ? 'on' : ''}" onclick="meToggle('r','${p.id}')">🟥</button></div>`; }).join('')}</div></div>`;
+  });
+  $('meBody').innerHTML = h;
+  $('meSave').disabled = ro;
+  $('meBody').querySelectorAll('input,select,button').forEach(el => { if (ro) el.disabled = true; });
+}
+$('meSave').onclick = async () => {
+  const d = me_.d;
+  for (const g of me_.goals) {
+    const sp = d[g.for].in_pool, op = d[meOpp(g.for)].in_pool;
+    if (g.type === 'og' ? (op && !g.player_id) : (sp && !g.player_id)) return setMsg($('meMsg'), g.type === 'og' ? CR_ERR.og_player_required : CR_ERR.scorer_required, 'err');
+  }
+  for (const x of me_.pens) {
+    if (d[x.side].in_pool && !x.taker_id) return setMsg($('meMsg'), CR_ERR.taker_required, 'err');
+    if (x.saved && d[meOpp(x.side)].in_pool && !x.saver_id) return setMsg($('meMsg'), CR_ERR.saver_required, 'err');
+  }
+  const p = { match_id: d.match_id, home: me_.h, away: me_.a,
+    goals: me_.goals.map(g => ({ for: g.for, type: g.type || 'goal', player_id: g.player_id || null, name: g.name || null,
+      assist_id: g.type === 'og' ? null : (g.assist_id || null), pen: g.type === 'og' ? false : !!g.pen, minute: g.minute ?? null })),
+    pens: me_.pens.map(x => ({ side: x.side, taker_id: x.taker_id || null, taker_name: x.taker_name || null, saved: !!x.saved, saver_id: x.saved ? (x.saver_id || null) : null, minute: x.minute ?? null })),
+    played: [...me_.played], yellows: [...me_.y], reds: [...me_.r] };
+  $('meSave').disabled = true; setMsg($('meMsg'), 'بنحفظ…');
+  const { data, error } = await sb.rpc('mgmt_match_entry_save', { p });
+  $('meSave').disabled = false;
+  if (error) return setMsg($('meMsg'), crErr(error), 'err');
+  setMsg($('meMsg'), `اتحفظ ✅ ${data.score}. النقط:`, 'ok');
+  const ps = data.pool_stats || [];
+  $('mePts').innerHTML = `<div class="card" style="padding:4px 10px">${ps.length ? ps.map(x => {
+      const tags = [x.g ? `⚽${x.g > 1 ? '×' + x.g : ''}` : '', x.a ? `🅰️${x.a > 1 ? '×' + x.a : ''}` : '', x.cs ? '🧤CS' : '', x.ps ? '🧤جزاء' : '', x.pm ? '❌جزاء' : '', x.og ? '↩️عكسي' : '', x.y ? '🟨' : '', x.r ? '🟥' : ''].filter(Boolean).join(' ');
+      return `<div class="me-pts"><span>${x.name_ar || x.name} <small style="color:var(--muted)">${tags}</small></span><b class="${x.pts < 0 ? 'neg' : x.pts > 1 ? 'pos' : ''} num">${x.pts}</b></div>`; }).join('')
+    : '<p class="hint">مفيش لعيبة عليهم نقط.</p>'}</div>`;
+  loadClose();
 };
 
 /* ─── الإشعارات ─── */
