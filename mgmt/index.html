@@ -147,6 +147,17 @@
   .an-tbl td{padding:8px 4px;border-bottom:1px solid var(--line)}
   .an-tbl td.n{font-variant-numeric:tabular-nums;font-weight:800}
   .up{color:var(--green)} .dn{color:var(--red)}
+  /* ⚽ fantasy numbers (2 Dec 2026) */
+  .fs-p{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .fs-p:last-child{border-bottom:0}
+  .fs-p .av{width:38px;height:38px;border-radius:11px;background:var(--card2);object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--muted)}
+  .fs-p .md{font-size:20px;width:26px;text-align:center;flex:none}
+  .fs-p .nm{flex:1;min-width:0} .fs-p .nm b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fs-p .nm small{color:var(--muted);font-size:11.5px}
+  .fs-p .pt{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
+  .fs-gov{background:var(--card2);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+  .fs-gov h5{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between} .fs-gov h5 small{color:var(--muted);font-weight:600}
+  .fs-gov div{font-size:12.5px;display:flex;justify-content:space-between;padding:2px 0} .fs-gov div b{font-variant-numeric:tabular-nums}
   /* النتايج */
   .rs-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
   .rs-head b{font-size:16px} .rs-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
@@ -575,6 +586,31 @@
       </span></h4><div id="hmGov"></div></div>
       <div class="hm-card wide2"><h4>النشاط كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">(بيتسجل من 2 ديسمبر)</small></h4>
         <div style="height:170px"><canvas id="hmDays"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ ⚽ أرقام الفانتازي (2 Dec 2026) ═══ -->
+  <section id="t-fstats" class="hidden">
+    <div class="ac-bar">
+      <select id="fsRound" onchange="loadFStats()"></select>
+      <select id="fsArena" onchange="loadFStats()"><option value="LOCAL">🇪🇬 مصر</option><option value="WORLD">🌍 العالم</option></select>
+      <label style="font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center"><input type="checkbox" id="fsMocks" onchange="loadFStats()"> مع الوهميين</label>
+    </div>
+    <div class="ac-period" id="fsNote"></div>
+    <div class="hm-kpis">
+      <div class="hm-k big"><div><small>تشكيلات الجولة</small><b class="num" id="fsSquads">—</b></div><i id="fsMode"></i></div>
+      <div class="hm-k"><small>اتحسبلهم نقط</small><b class="num" id="fsScored">—</b></div>
+      <div class="hm-k"><small>متوسط النقط</small><b class="num" id="fsAvg">—</b></div>
+      <div class="hm-k"><small>أعلى نقط</small><b class="num" id="fsTop">—</b></div>
+      <div class="hm-k"><small>في ليجز</small><b class="num" id="fsInLg">—</b></div>
+    </div>
+    <div class="hm-grid">
+      <div class="hm-card"><h4>🏆 أول 3 في الجولة</h4><div id="fsTop3"></div></div>
+      <div class="hm-card"><h4>🗺️ أول 3 في كل محافظة <small style="color:var(--muted);font-weight:600;font-size:11.5px">أكبر 12 محافظة</small></h4><div id="fsGov" style="max-height:420px;overflow:auto"></div></div>
+      <div class="hm-card"><h4>👥 أكتر لعيبة اتختاروا</h4><table class="an-tbl" id="fsPicks"></table></div>
+      <div class="hm-card"><h4>⭐ أعلى لعيبة جابوا نقط <small style="color:var(--muted);font-weight:600;font-size:11.5px">لعيبة الأندية</small></h4><table class="an-tbl" id="fsBest"></table>
+        <h4 style="margin-top:14px">🔻 أقل لعيبة (من اللي لعبوا)</h4><table class="an-tbl" id="fsWorst"></table></div>
+      <div class="hm-card wide2"><h4>🤝 الليجز</h4><div id="fsLg"></div></div>
     </div>
   </section>
 
@@ -1456,7 +1492,7 @@ const NAV = {
     { k: 'analysis', ar: '🔍 التحليل', ok: () => has('dashboard'), subs: [['analysis', 'المقارنة']] },
     { k: 'pstats', ar: '👤 البروفايل والاهتمامات', ok: () => has('dashboard'), subs: [['pstats', 'البروفايل']] },
     { k: 'users', ar: '👥 اليوزرز', ok: () => has('dashboard'), subs: [['overview', 'نظرة عامة'], ['summary', 'الملخص'], ['details', 'التفاصيل']] },
-    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fnum', 'الأرقام']] },
+    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fstats', 'أرقام الجولة'], ['fnum', 'المشاركين كل جولة']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
   ctl: [
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['results', 'النتايج'], ['rounds', 'الجولات'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'نصوص التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
@@ -1467,7 +1503,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1496,7 +1532,7 @@ function renderNav() {
   const modeSeg = space === 'num' ? `<div class="seg" id="modeSeg" style="margin-inline-start:auto;align-self:center">
       ${[['real','حقيقي'],['mock','وهمي'],['all','الكل']].map(([m, a]) => `<button data-m="${m}" class="${m === mode ? 'on' : ''}" onclick="setMode('${m}')">${a}</button>`).join('')}</div>` : '';
   // 2 Dec: pages live in the side menu now; the row keeps only the real / mock switch of the numbers pages
-  $('subs').innerHTML = (tab === 'home' || tab === 'activity' || tab === 'analysis' || tab === 'pstats') ? '' : modeSeg;
+  $('subs').innerHTML = (tab === 'home' || tab === 'activity' || tab === 'analysis' || tab === 'pstats' || tab === 'fstats') ? '' : modeSeg;
   renderDrawer();
   const sub = p?.subs.find(x => x[0] === tab);
   $('pgTitle').innerHTML = tab === 'home' ? '🏠 الرئيسية' : (p ? p.ar : '') + (sub && p.subs.length > 1 ? `<small>${sub[1]}</small>` : '');
@@ -1767,6 +1803,45 @@ async function loadPStats() {
   $('psLogin').innerHTML = acBars(Object.entries(r.login || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k.split(',').map(x => LG[x] || x).join(' + '), v]), n);
 }
 
+/* ─── ⚽ أرقام الفانتازي (2 Dec 2026) ─── */
+let fsSeq = 0;
+async function loadFStats() {
+  const p = { round_no: $('fsRound').value || null, arena: $('fsArena').value, mocks: $('fsMocks').checked }, seq = ++fsSeq;
+  $('fsNote').textContent = '…';
+  const { data: r, error } = await sb.rpc('mgmt_fantasy_stats', { p });
+  if (seq !== fsSeq) return;
+  if (error || !r) { $('fsNote').textContent = error ? errText(error) : ''; return; }
+  const sel = $('fsRound'), want = String(r.round_no ?? '');
+  sel.innerHTML = (r.rounds || []).map(x => `<option value="${x.round_no}">الجولة ${x.round_no}</option>`).join('');
+  sel.value = want; if (r.arena) $('fsArena').value = r.arena;
+  const ST = { PENDING: '🟢 مفتوحة / شغالة', FINISHED: '🏁 خلصت' };
+  $('fsNote').innerHTML = r.event_id ? `الجولة ${r.round_no} · ${r.arena === 'WORLD' ? '🌍 العالم' : '🇪🇬 مصر'} · ${ST[r.status] || esc(r.status || '')} · ديدلاين ${fmtDT(r.deadline)} · ${r.mocks ? 'شامل الوهميين' : 'يوزرز حقيقيين بس'}` : 'مفيش جولة في الأرينا دي.';
+  $('fsSquads').textContent = fmt(r.squads);
+  $('fsMode').textContent = r.mode === 'draft' ? 'درافت' : 'نورمال 11';
+  $('fsScored').textContent = r.scored ? fmt(r.scored) : 'لسه';
+  $('fsAvg').textContent = r.avg_pts ?? '—'; $('fsTop').textContent = r.top_pts ?? '—';
+  const L = r.leagues || {};
+  $('fsInLg').textContent = fmt(L.in_league);
+  const av = x => x.avatar ? `<img class="av" src="${esc(x.avatar)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'av',textContent:'🦡'}))">` : '<span class="av">🦡</span>';
+  const md = ['🥇', '🥈', '🥉'];
+  $('fsTop3').innerHTML = (r.top3 || []).map((x, i) => `<div class="fs-p"><span class="md">${md[i]}</span>${av(x)}
+      <div class="nm"><b>${esc(x.name || '—')}</b><small><bdi dir="ltr">@${esc(x.username || '')}</bdi> · ${esc(x.gov === '—' ? 'محافظة مش محددة' : x.gov)}</small></div>
+      <span class="pt">${x.pts}</span></div>`).join('') || '<p class="hint">النقط لسه متحسبتش للجولة دي.</p>';
+  $('fsGov').innerHTML = (r.gov_top || []).map(g => `<div class="fs-gov"><h5>${esc(g.gov)} <small>${fmt(g.players)} لاعب</small></h5>
+      ${(g.top || []).map((x, i) => `<div><span>${md[i]} ${esc(x.name || '—')}</span><b>${x.pts}</b></div>`).join('')}</div>`).join('') || '<p class="hint">مفيش بيانات.</p>';
+  const tbl = (rows, head, cell) => `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` + (rows.length ? rows.map(cell).join('') : `<tr><td colspan="${head.length}" class="hint">مفيش بيانات.</td></tr>`);
+  $('fsPicks').innerHTML = tbl(r.picks || [], ['اللاعب', 'المركز', '%'], x => `<tr><td>${esc(x.name)}<br><small style="color:var(--muted)">${esc(x.team || '')}</small></td><td>${esc(x.pos || '')}</td><td class="n">${x.pct}% <small style="color:var(--muted)">(${fmt(x.n)})</small></td></tr>`);
+  const pl = x => `<tr><td>${esc(x.name)}<br><small style="color:var(--muted)">${esc(x.team || '')} · ${esc(x.pos || '')}</small></td><td class="n">${x.pts}</td><td class="n">${fmt(x.picked)}</td></tr>`;
+  $('fsBest').innerHTML = tbl(r.best || [], ['اللاعب', 'نقط', 'اختاروه'], pl);
+  $('fsWorst').innerHTML = tbl(r.worst || [], ['اللاعب', 'نقط', 'اختاروه'], pl);
+  $('fsLg').innerHTML = `<div class="hm-kpis" style="margin-top:0">
+      <div class="hm-k"><small>ليجز فيها ناس</small><b class="num">${fmt(L.count)}</b></div>
+      <div class="hm-k"><small>يوزرز في ليجز</small><b class="num">${fmt(L.in_league)}</b></div>
+      <div class="hm-k"><small>كل العضويات</small><b class="num">${fmt(L.members)}</b></div></div>
+    <h4 style="font-size:13px;margin:12px 0 6px">أكبر 5 ليجز</h4>${acBars((L.biggest || []).map(x => [x.name, x.n]), Math.max(1, ...(L.biggest || []).map(x => x.n)))}
+    <p class="ac-note">الليجز مش مربوطة بالجولة.</p>`;
+}
+
 /* ─── الرئيسية ─── */
 async function loadHome() {
   const p = { mocks: $('hmMocks').checked, gender: $('hmG').value, age: $('hmA').value };
@@ -1806,6 +1881,7 @@ function go(t) {
   if (t === 'activity') { acInit(); loadActivity(); }
   if (t === 'analysis') { anInit(); loadAnalysis(); }
   if (t === 'pstats') loadPStats();
+  if (t === 'fstats') loadFStats();
   if (t === 'details') loadDetails();
   if (t === 'awards') loadAwardPeriods();
   if (t === 'rounds') loadRounds();
