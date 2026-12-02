@@ -3917,7 +3917,7 @@ async function openEntry(id) {
   const e = data.entry || {};
   me_ = { d: data, h: e.home ?? data.home_score ?? 0, a: e.away ?? data.away_score ?? 0,
     goals: (e.goals || []).map(g => ({ ...g })), pens: (e.pens || []).map(x => ({ ...x })),
-    played: new Set(e.played || []), y: new Set(e.yellows || []), r: new Set(e.reds || []) };
+    played: new Set(e.played || []), y: new Set(e.yellows || []), r: new Set(e.reds || []), cm: { ...(e.card_minutes || {}) } };
   $('meTitle').textContent = `${tName(data.home)} × ${tName(data.away)}`;
   me_.lineup = new Set(data.lineup_ids || []); me_.pvTab = 'ev'; me_.prev = null;
   fitGoals(); renderEntry();
@@ -4004,6 +4004,7 @@ function renderPreview() {
       <span class="seg"><button class="${me_.pvTab === 'ev' ? 'on' : ''}" onclick="me_.pvTab='ev';renderEntry()">الأحداث</button><button class="${me_.pvTab === 'lu' ? 'on' : ''}" onclick="me_.pvTab='lu';renderEntry()">التشكيلة</button></span></h4>
     <div class="pv">${me_.pvTab === 'ev' ? (evs || '<p class="hint">مفيش أحداث.</p>') : (lus || '<p class="hint">التشكيلة لسه ما اتدخلتش (بتتدخل من سيشن "قفل الجولة" في الشات).</p>')}</div></div>`;
 }
+function meCardMin(k, id, v) { if (v === '' || isNaN(+v)) delete me_.cm[k + id]; else me_.cm[k + id] = +v; }
 function meToggle(set, id) { const S = me_[set]; S.has(id) ? S.delete(id) : S.add(id); renderEntry(); }
 function meAll(side, on) { meSide(side).players.forEach(p => on ? me_.played.add(p.id) : me_.played.delete(p.id)); renderEntry(); }
 function renderEntry() {
@@ -4028,7 +4029,8 @@ function renderEntry() {
         const a = auto.has(p.id), on = a || me_.played.has(p.id);
         return `<div class="me-pl"><input type="checkbox" ${on ? 'checked' : ''} ${a ? 'disabled' : ''} onchange="meToggle('played','${p.id}')">
           <div class="nm">${pNm(p)}<small>${p.xp || p.pos}</small>${a ? ` <span class="auto">${me_.lineup && me_.lineup.has(p.id) ? 'في التشكيلة ✓' : 'لعب ✓'}</span>` : ''}</div>
-          <button class="me-c ${me_.y.has(p.id) ? 'on' : ''}" onclick="meToggle('y','${p.id}')">🟨</button><button class="me-c ${me_.r.has(p.id) ? 'on' : ''}" onclick="meToggle('r','${p.id}')">🟥</button></div>`; }).join('')}</div></div>`;
+          ${['y', 'r'].map(k => `<button class="me-c ${me_[k].has(p.id) ? 'on' : ''}" onclick="meToggle('${k}','${p.id}')">${k === 'y' ? '🟨' : '🟥'}</button>${me_[k].has(p.id)
+              ? `<input class="mn num" style="width:44px;padding:5px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);text-align:center" type="text" inputmode="numeric" placeholder="د" value="${me_.cm[k + p.id] ?? ''}" onchange="meCardMin('${k}','${p.id}',this.value)">` : ''}`).join('')}</div>`; }).join('')}</div></div>`;
   });
   $('meBody').innerHTML = h;
   $('meSave').disabled = ro;
@@ -4048,7 +4050,8 @@ $('meSave').onclick = async () => {
     goals: me_.goals.map(g => ({ for: g.for, type: g.type || 'goal', player_id: g.player_id || null, name: g.name || null,
       assist_id: g.type === 'og' ? null : (g.assist_id || null), pen: g.type === 'og' ? false : !!g.pen, minute: g.minute ?? null })),
     pens: me_.pens.map(x => ({ side: x.side, taker_id: x.taker_id || null, taker_name: x.taker_name || null, saved: !!x.saved, saver_id: x.saved ? (x.saver_id || null) : null, minute: x.minute ?? null })),
-    played: [...me_.played], yellows: [...me_.y], reds: [...me_.r] };
+    played: [...me_.played], yellows: [...me_.y], reds: [...me_.r],
+    card_minutes: Object.fromEntries(Object.entries(me_.cm).filter(([k]) => (k[0] === 'y' ? me_.y : me_.r).has(k.slice(1)))) };
   $('meSave').disabled = true; setMsg($('meMsg'), 'بنحفظ…');
   const { data, error } = await sb.rpc('mgmt_match_entry_save', { p });
   $('meSave').disabled = false;
