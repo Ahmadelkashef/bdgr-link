@@ -975,6 +975,35 @@
     <div id="puPrices"></div>
   </section>
   <section id="t-chtexts" class="hidden">
+    <div class="bc-card bc-form">
+      <h3>🔌 حالة التحديات في التطبيق</h3>
+      <select id="chState" class="aw-sel" style="width:100%">
+        <option value="off">مقفولة (مفيش ⚔️ في أي حتة)</option>
+        <option value="announce">إعلان (صفحة "قريب" بس، والزرار لسه مقفول)</option>
+        <option value="on">شغّالة</option>
+      </select>
+      <p class="hint" id="chInfo" style="margin:6px 0 0"></p>
+      <h3 style="margin-top:14px">👁️ أماكن الإعلان</h3>
+      <div id="chUi"></div>
+      <label style="margin-top:8px;display:block">بعد ما تشتغل: علامة "جديد" + الدايرة + الكارت المتثبّت يفضلوا كام يوم؟</label>
+      <select id="chDays" class="aw-sel" style="width:100%"><option value="1">يوم</option><option value="2">يومين</option><option value="3">3 أيام</option><option value="7">أسبوع</option><option value="0">ولا يوم (من غير إعلان)</option></select>
+      <div class="aw-head" style="margin-top:10px"><button class="bc-btn" onclick="chSave()">حفظ</button></div>
+      <p class="hint" style="margin:6px 0 0">التطبيق بياخد التغيير لما اليوزر يقفل التطبيق ويفتحه تاني. الشاشة الكبيرة بتظهر مرة واحدة في كل مرحلة ("قريب" وبعدين "شغّالة")، وللي عمل فريق قبل كده بس.</p>
+    </div>
+    <div class="bc-card bc-form">
+      <h3>🔔 إشعار الإعلان (مرة واحدة في كل مرحلة)</h3>
+      <p class="hint" id="chPushInfo" style="margin:0 0 6px"></p>
+      <label>عنوان "قريب" (عربي)</label><input id="chp_pre_title_ar" maxlength="160">
+      <label>نص "قريب" (عربي)</label><input id="chp_pre_body_ar" maxlength="160">
+      <label>Soon title (English)</label><input id="chp_pre_title_en" maxlength="160" dir="ltr">
+      <label>Soon text (English)</label><input id="chp_pre_body_en" maxlength="160" dir="ltr">
+      <label style="margin-top:10px">عنوان "شغّالة" (عربي)</label><input id="chp_title_ar" maxlength="160">
+      <label>نص "شغّالة" (عربي)</label><input id="chp_body_ar" maxlength="160">
+      <label>Live title (English)</label><input id="chp_title_en" maxlength="160" dir="ltr">
+      <label>Live text (English)</label><input id="chp_body_en" maxlength="160" dir="ltr">
+      <div class="aw-head" style="margin-top:10px;gap:8px"><button class="bc-btn" onclick="chSave()">حفظ النصوص</button><button class="bc-btn" style="background:#b71c1c" onclick="chPush()">🔔 ابعت الإشعار</button></div>
+    </div>
+    <h3 style="margin:14px 2px 4px;font-size:15px">🃏 كارت النتيجة</h3>
     <p class="hint">الكارت ده هو اللي بيظهر لليوزر بعد ما التحدي يخلص، وهو نفسه اللي بيتبعت لما يدوس "شيّر" (صورة + نص الشير + اللينك). العنوان والسطر بيظهروا كمان في الإشعار وفي سجل التحديات. أي تعديل بيوصل على طول من غير بيلد. فيه نسخة لما اللي قدامه ولد ونسخة لما تكون بنت (غلبته / غلبتها).</p>
     <div class="cht-kinds" id="chtKinds"></div>
     <div class="aw-head" style="gap:8px;margin-top:10px">
@@ -1674,7 +1703,7 @@ const NAV = {
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fstats', 'أرقام الجولة'], ['fnum', 'المشاركين كل جولة']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
   ctl: [
-    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'نصوص التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
+    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
@@ -2169,7 +2198,7 @@ function go(t) {
   if (t === 'ppicks') loadPPicks();
   if (t === 'bcup') loadBCup();
   if (t === 'bleague') loadBLeague();
-  if (t === 'chtexts') loadChTexts();
+  if (t === 'chtexts') { loadChTexts(); chLoad(); }
   if (t === 'pphotos') loadPPhotos();
   if (t === 'tlogos') loadTLogos();
   if (t === 'official') loadOfficial();
@@ -2633,6 +2662,47 @@ async function pkMode(on) {
   await loadPPickList();
 }
 
+/* ─── ⚔️ التحديات: الحالة (off | announce | on) + أماكن الإعلان + إشعار الإعلان ─── */
+const CH_UI = [['popup', 'الشاشة الكبيرة لما يفتح الفانتازي (مرة في كل مرحلة)'], ['story', 'دايرة في هايلايتس الفيد'], ['pinned', 'كارت متثبّت في الفيد'], ['new_tag', 'علامة "جديد" جنب ⚔️']];
+const CH_PF = ['pre_title_ar', 'pre_body_ar', 'pre_title_en', 'pre_body_en', 'title_ar', 'body_ar', 'title_en', 'body_en'];
+const CH_ST = { off: 'مقفولة', announce: 'إعلان', on: 'شغّالة' };
+function chDraw(d) {
+  $('chState').value = d.state;
+  $('chDays').value = String(d.new_days ?? 2);
+  $('chUi').innerHTML = CH_UI.map(([k, l]) => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="chUi_${k}" ${(d.ui?.[k] ?? 1) == 1 ? 'checked' : ''}> ${l}</label>`).join('');
+  CH_PF.forEach(k => $('chp_' + k).value = d.push?.[k] || '');
+  const c = d.counts || {};
+  $('chInfo').textContent = `دلوقتي: ${CH_ST[d.state]}` + (d.on_since ? ` · اشتغلت ${new Date(d.on_since).toLocaleString('ar-EG')}` : '')
+    + ` · تحديات لحد دلوقتي: ${Object.values(c).reduce((a, b) => a + b, 0)}`;
+  const p = d.pushed || {};
+  $('chPushInfo').textContent = `هيروح لـ ${fmt(d.audience)} يوزر حقيقي عنده إشعارات وعمل فريق قبل كده. اتبعت: قريب ${p.pre ? '✓ ' + fmt(p.pre) : '✗'} · شغّالة ${p.on ? '✓ ' + fmt(p.on) : '✗'}. بيتبعت نسخة "قريب" لو الحالة إعلان، ونسخة "شغّالة" لو شغّالة. بيستنى الوقت الهادي (12 بالليل لـ 9 الصبح).`;
+}
+async function chLoad() {
+  const { data, error } = await sb.rpc('mgmt_challenges_get');
+  if (error) { $('chInfo').textContent = errText(error); return; }
+  chDraw(data);
+}
+async function chSave() {
+  const ui = {}; CH_UI.forEach(([k]) => ui[k] = $('chUi_' + k).checked);
+  const push = {}; CH_PF.forEach(k => push[k] = $('chp_' + k).value);
+  const st = $('chState').value;
+  if (st === 'on' && !confirm('التحديات هتبقى شغّالة لكل الناس. متأكد؟')) return;
+  const { data, error } = await sb.rpc('mgmt_challenges_set', { p: { state: st, ui, new_days: +$('chDays').value, push } });
+  if (error) return alert(errText(error));
+  chDraw(data); alert('اتحفظت ✓');
+}
+async function chPush() {
+  const dry = await sb.rpc('mgmt_challenges_push', { p: { dry_run: true } });
+  if (dry.error) return alert(errText(dry.error));
+  const d = dry.data;
+  if (d.error === 'off') return alert('التحديات مقفولة. خليها "إعلان" أو "شغّالة" الأول.');
+  if (d.error === 'already_sent') return alert('الإشعار ده اتبعت قبل كده للمرحلة دي.');
+  if (!confirm(`هيتبعت إشعار "${d.stage === 'on' ? 'شغّالة' : 'قريب'}" لـ ${fmt(d.users)} يوزر. مرة واحدة بس ومينفعش يترجع. ابعت؟`)) return;
+  const { data, error } = await sb.rpc('mgmt_challenges_push', { p: { dry_run: false } });
+  if (error) return alert(errText(error));
+  if (data.error) return alert(data.error);
+  alert(`اتبعت ✓ (${fmt(data.users)})`); chLoad();
+}
 /* ─── ⚔️ نصوص التحديات: الكارت اللي بيظهر بعد التحدي + الشير (fantasy_challenge_texts) ─── */
 const CHT = { kind: 'win', lang: 'ar', g: 'm', texts: {}, me: {}, him: {}, her: {}, focus: 'cht_title_ar' };
 const chtKey = () => CHT.kind + (CHT.g === 'f' ? '_f' : '');
