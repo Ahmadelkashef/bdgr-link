@@ -565,6 +565,13 @@
   .pk-row.on{border-color:rgba(212,175,55,.7);background:rgba(212,175,55,.08)}
   .pk-row .ck{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000}
   .pk-row.on .ck{background:var(--gold);border-color:var(--gold)}
+  .pk-row .chg{font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 5px;flex:none}
+  .pk-row .chg.add{background:rgba(34,197,94,.15);color:#22c55e} .pk-row .chg.rem{background:rgba(239,68,68,.15);color:#ef4444}
+  .pk-bar{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;margin-top:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:13px}
+  .pk-bar b{flex:1} .pk-bar button{padding:8px 12px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text)}
+  .pk-bar button.go{background:var(--gold);border-color:var(--gold);color:#000}
+  .pk-all{display:flex;gap:8px;margin-top:8px} .pk-all button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-weight:800;font-size:12.5px;cursor:pointer}
+  .pk-hist{font-size:12.5px;line-height:1.7;border-top:1px solid var(--line);padding:7px 0} .pk-hist:first-of-type{border-top:0}
   .pk-row .sp{flex:none;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
   .pk-row .sp.on{border-color:#ff5c5c;background:rgba(255,60,60,.14);color:#ff8a8a}
   .pk-row .av{width:34px;height:34px;border-radius:50%;background:var(--card2);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:14px}
@@ -1074,9 +1081,13 @@
       <select id="pkPicked" class="aw-sel" style="min-width:0;flex:1"><option value="">الكل</option><option value="1">المتعلّم عليهم بس</option><option value="0">اللي مش متعلّم عليهم</option></select>
     </div>
     <div class="aw-head"><input id="pkQ" class="in" placeholder="🔍 دور بالاسم" style="padding:11px 12px"></div>
+    <div class="pk-all" id="pkAll"><button onclick="pkAllSet(true)">✓ علّم الكل</button><button onclick="pkAllSet(false)">✕ شيل الكل</button></div>
     <p class="aw-sum" id="pkSum"></p>
     <div id="pkList"></div>
-    <p class="hint">دوس على اللعيب تعلّم عليه أو تشيل العلامة. "علّم الكل" و"شيل الكل" جنب كل نادي بيشتغلوا على اللي ظاهر بالفلتر. العلامات بتتحفظ على طول، بس اليوزرز مش بيشوفوا الفرق غير لما تشغّل "المتعلّم عليهم بس". التشكيلات المحفوظة قبل كده بتفضل زي ما هي.</p>
+    <div class="pk-bar hidden" id="pkBar"></div>
+    <div class="pk-mode" style="display:block" id="pkHist"></div>
+    <p class="hint">علّم على اللعيبة اللي تلعب الجولة دي ودوس <b>حفظ</b>. مفيش حاجة بتتغيّر قبل الحفظ. "علّم الكل" / "شيل الكل" فوق = كل لعيبة الجولة، واللي جنب كل نادي = لعيبة النادي اللي ظاهرين بالفلتر.<br>
+    وهي 📝 مسودة: بتتحفظ بس. وهي مفتوحة (قبل الديدلاين): لو اتغيّر ولو لعيب واحد، بيروح إشعار لكل الناس، واليوزر أول ما يفتح الفانتازي بيلاقي شاشة باللي اتضاف واللي اتشال لازم يدوس فيها "فهمت". اللعيب اللي بيتشال بيتشال من فرق الناس ومكانه بيفضل فاضي لحد ما يكملوه، والوهميين بيتكملوا لوحدهم في خلال دقيقة. بعد الديدلاين مينفعش تعدّل.</p>
   </section>
 
   <!-- ═══ 🛡️ شعارات الفرق (perm fantasy) ═══ -->
@@ -2390,9 +2401,9 @@ $('awFile').onchange = async () => {
 };
 
 /* ─── ✅ لعيبة الجولة: الأدمن يختار مين يظهر لليوزرز من لعيبة أندية الجولة ─── */
-const PK = { evs: null, ev: null, data: null, timer: null, busy: false };
+const PK = { evs: null, ev: null, data: null, timer: null, busy: false, sel: null, orig: null, all: null };
 const PK_POS = { GK: 'حارس', CB: 'قلب دفاع', RB: 'باك يمين', LB: 'باك شمال', DM: 'ارتكاز', CM: 'وسط', AM: 'وسط مهاجم', RM: 'وسط يمين', LM: 'وسط شمال', RW: 'جناح يمين', LW: 'جناح شمال', SS: 'مهاجم ثاني', CF: 'رأس حربة', DEF: 'دفاع', MID: 'وسط', FWD: 'هجوم' };
-const PK_ERR = { event_closed: 'الجولة دي خلصت، مينفعش تتعدّل', forbidden: 'مش معاك صلاحية', event_not_found: 'الجولة مش موجودة' };
+const PK_ERR = { event_closed: 'الجولة دي خلصت، مينفعش تتعدّل', deadline_passed: 'الديدلاين عدّى، مينفعش تغيّر لعيبة الجولة', forbidden: 'مش معاك صلاحية', event_not_found: 'الجولة مش موجودة' };
 const pkErr = e => { const m = e?.message || ''; return PK_ERR[Object.keys(PK_ERR).find(x => m.includes(x))] || errText(e); };
 const pkMv = v => !v ? '—' : v >= 1e6 ? '€' + (+(v / 1e6).toFixed(1)) + 'M' : '€' + Math.round(v / 1e3) + 'K';
 async function loadPPicks() {
@@ -2403,11 +2414,12 @@ async function loadPPicks() {
     const rounds = [...new Set(PK.evs.map(e => e.round_no))].sort((a, b) => b - a);
     const open = PK.evs.find(e => e.status !== 'FINISHED');
     $('pkRound').innerHTML = rounds.map(n => {
-      const st = PK.evs.filter(e => e.round_no === n).every(e => e.status === 'FINISHED') ? ' (خلصت)' : ' (مفتوحة)';
+      const es = PK.evs.filter(e => e.round_no === n);
+      const st = es.every(e => e.status === 'FINISHED') ? ' (خلصت)' : es.some(e => e.live) ? ' (مفتوحة)' : es.every(e => e.held) ? ' (📝 مسودة)' : ' (مستنية)';
       return `<option value="${n}" ${open && open.round_no === n ? 'selected' : ''}>الجولة ${n}${st}</option>`; }).join('');
     $('pkType').value = store.get('pk_type', 'WORLD');
-    $('pkRound').onchange = () => pkPickEvent();
-    $('pkType').onchange = () => { store.set('pk_type', $('pkType').value); pkPickEvent(); };
+    $('pkRound').onchange = () => { if (!pkLeaveOk()) { $('pkRound').value = PK.ev?.round_no ?? $('pkRound').value; return; } pkPickEvent(); };
+    $('pkType').onchange = () => { if (!pkLeaveOk()) { $('pkType').value = PK.ev?.type || $('pkType').value; return; } store.set('pk_type', $('pkType').value); pkPickEvent(); };
     $('pkCountry').onchange = () => { pkFillTeams(); loadPPickList(); };
     ['pkTeam', 'pkPos', 'pkPicked'].forEach(id => $(id).onchange = () => loadPPickList());
     $('pkQ').oninput = () => { clearTimeout(PK.timer); PK.timer = setTimeout(() => loadPPickList(), 400); };
@@ -2418,7 +2430,7 @@ function pkPickEvent() {
   const n = +$('pkRound').value, t = $('pkType').value;
   PK.ev = PK.evs.find(e => e.round_no === n && e.type === t) || null;
   $('pkCountry').innerHTML = '<option value="">كل البلاد</option>'; $('pkTeam').innerHTML = '<option value="">كل الأندية</option>';
-  PK.data = null;
+  PK.data = null; PK.sel = null; PK.orig = null; PK.all = null; pkBar();
   if (!PK.ev) { $('pkMode').innerHTML = ''; $('pkSum').textContent = ''; $('pkList').innerHTML = '<p class="hint">مفيش جولة ' + (t === 'LOCAL' ? 'محلي' : 'عالمي') + ' بالرقم ده.</p>'; return; }
   loadPPickList(true);
 }
@@ -2431,6 +2443,16 @@ async function loadPPickList(first) {
   if (!PK.ev) return;
   if (first || !PK.sw) await pkSwLoad();
   if (first) $('pkList').innerHTML = '<p class="hint">بنحمّل…</p>';
+  if (first || !PK.sel) {
+    // the whole pool once: what users see now = the starting ticks (nothing changes before حفظ)
+    const r0 = await sb.rpc('mgmt_pool_players', { p: { event_id: PK.ev.id } });
+    if (r0.error) { $('pkList').innerHTML = `<p class="hint">${pkErr(r0.error)}</p>`; return; }
+    PK.all = r0.data.items || [];
+    const on0 = r0.data.event.pick_on;
+    PK.orig = new Set(PK.all.filter(x => !on0 || x.picked).map(x => x.id));
+    PK.sel = new Set(PK.orig);
+    pkHistLoad();
+  }
   const p = { event_id: PK.ev.id, country: $('pkCountry').value, team_id: $('pkTeam').value, position: $('pkPos').value, q: $('pkQ').value, picked: $('pkPicked').value };
   const { data, error } = await sb.rpc('mgmt_pool_players', { p });
   if (error) { $('pkList').innerHTML = `<p class="hint">${pkErr(error)}</p>`; return; }
@@ -2456,10 +2478,9 @@ function pkRender() {
         <span>كاس بادجر</span><select id="swCup">${opt('off', sw.cup_on, 'مقفول (مفيش قرعة ولا إشعارات)')}${opt('on', sw.cup_on, 'شغال')}</select>
       </div>
       <button style="margin-top:8px" onclick="pkSwSave()">حفظ الأوضاع</button></div>`
-    + `<div class="pk-mode ${on ? 'on' : ''}"><div style="flex:1">
-      <b>${on ? '✅ اليوزرز بيشوفوا المتعلّم عليهم بس' : '🌐 اليوزرز بيشوفوا كل لعيبة الأندية'}</b>
-      ${on ? `ظاهر دلوقتي ${d.picked_total} من ${d.pool_total} لعيب.` : `العلامات (${d.picked_total}) محفوظة بس مش شغالة لحد ما تشغّلها.`}</div>
-      ${done ? '' : `<button onclick="pkMode(${!on})">${on ? 'رجّع الكل' : 'شغّل المتعلّم عليهم بس'}</button>`}</div>`
+    + `<div class="pk-mode on"><div style="flex:1">
+      <b>👥 اليوزرز شايفين دلوقتي ${PK.orig ? PK.orig.size : 0} من ${d.pool_total} لعيب</b>
+      ${pkLive() ? '🟢 الجولة مفتوحة: أي تعديل تحفظه بيروح بإشعار لكل الناس.' : done ? '🏁 الجولة خلصت.' : pkPast() ? '🔴 الديدلاين عدّى: مينفعش تعدّل.' : '📝 الجولة لسه مش مفتوحة: الحفظ من غير إشعار.'}</div></div>`
     + `<div class="pk-mode ${ev.draft_on ? 'on' : ''}"><div style="flex:1">
       <b>${ev.draft_on ? '🎯 الدرافت مفتوح في الجولة دي' : '🎯 الدرافت مقفول في الجولة دي'}</b>
       الدرافت تشكيلة تانية جنب النورمال (النورمال مش بيتلمس)، من غير كابتن، وأقصى 4 من نفس النادي.
@@ -2477,44 +2498,94 @@ function pkRender() {
         <input type="checkbox" class="pkPred" value="${m.id}" ${(ev.draft_predict || []).includes(m.id) ? 'checked' : ''} ${done ? 'disabled' : ''}>
         ${esc(m.home || '?')} × ${esc(m.away || '?')} <small>${new Date(m.at).toLocaleString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small></label>`).join('')}</div>
       ${done ? '' : `<button onclick="pkPredSave()">حفظ الماتشات</button>`}</div>` : '');
-  $('pkSum').textContent = `${d.total} لعيب بالفلتر ده · متعلّم على ${d.picked_total} من ${d.pool_total}`;
+  $('pkSum').textContent = `${d.total} لعيب بالفلتر ده · متعلّم على ${PK.sel ? PK.sel.size : 0} من ${d.pool_total}`;
+  $('pkAll').classList.toggle('hidden', done || pkPast());
   const groups = {};
   (d.items || []).forEach(it => (groups[it.team_id] = groups[it.team_id] || []).push(it));
   $('pkList').innerHTML = Object.values(groups).map(g => {
-    const k = g.filter(x => x.picked).length;
+    const k = g.filter(x => PK.sel.has(x.id)).length;
     return `<div class="pk-team">${esc(g[0].team_ar || g[0].team_en)} <small>${k}/${g.length}</small>
-      ${done ? '' : `<button onclick="pkTeamSet('${g[0].team_id}',true)">علّم الكل</button><button style="margin-inline-start:0" onclick="pkTeamSet('${g[0].team_id}',false)">شيل الكل</button>`}</div>`
+      ${done || pkPast() ? '' : `<button onclick="pkTeamSet('${g[0].team_id}',true)">علّم الكل</button><button style="margin-inline-start:0" onclick="pkTeamSet('${g[0].team_id}',false)">شيل الكل</button>`}</div>`
       + g.map(pkRow).join('');
   }).join('') || '<p class="hint">مفيش لعيبة بالفلتر ده.</p>';
+  pkBar();
 }
 function pkRow(it) {
-  const sq = it.real_squads ? ` · في ${it.real_squads} تشكيلة` : '';
-  return `<div class="pk-row ${it.picked ? 'on' : ''}" id="pk-${it.id}" onclick="pkToggle('${it.id}')">
-    <span class="ck">${it.picked ? '✓' : ''}</span>
+  const sq = it.real_squads ? ` · في ${it.real_squads} تشكيلة حقيقية` : '';
+  const on = PK.sel.has(it.id), was = PK.orig.has(it.id);
+  const chg = on === was ? '' : on ? '<span class="chg add">+ جديد</span>' : '<span class="chg rem">− هيتشال</span>';
+  return `<div class="pk-row ${on ? 'on' : ''}" id="pk-${it.id}" onclick="pkToggle('${it.id}')">
+    <span class="ck">${on ? '✓' : ''}</span>${chg}
     <span class="av">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : '👤'}</span>
     <span class="nm"><b>${esc(it.name_ar || it.name_en)}</b><small><bdi dir="ltr">${esc(it.name_en)}</bdi>${sq}</small></span>
     <span class="ps" title="${esc(PK_POS[it.exact_position] || '')}">${esc(it.exact_position || it.position)}</span>
     <span class="mv">${pkMv(it.mv)}</span></div>`;
 }
-async function pkSet(ids, on) {
-  if (PK.busy || !ids.length) return; PK.busy = true;
-  const { error } = await sb.rpc('mgmt_pool_pick_set', { p: { event_id: PK.ev.id, player_ids: ids, on } });
-  PK.busy = false;
-  if (error) return alert(pkErr(error));
-  await loadPPickList();
+const pkPast = () => !!(PK.data?.event?.deadline_at && new Date(PK.data.event.deadline_at) <= new Date());
+const pkLive = () => !!(PK.evs && PK.ev && PK.ev.live);
+function pkDiff() {
+  if (!PK.sel || !PK.orig) return { add: [], rem: [] };
+  return { add: [...PK.sel].filter(x => !PK.orig.has(x)), rem: [...PK.orig].filter(x => !PK.sel.has(x)) };
 }
+function pkLeaveOk() {
+  const d = pkDiff();
+  return !(d.add.length + d.rem.length) || confirm('فيه تعديلات في لعيبة الجولة لسه ما اتحفظتش. تسيبها؟');
+}
+function pkBar() {
+  const b = $('pkBar'); if (!b) return;
+  const d = pkDiff(), n = d.add.length + d.rem.length;
+  b.classList.toggle('hidden', !n);
+  if (!n) return;
+  b.innerHTML = `<b>عدّلت: ${d.add.length ? '➕ ' + d.add.length : ''} ${d.rem.length ? '➖ ' + d.rem.length : ''}</b>
+    <button onclick="pkUndo()">رجّع</button><button class="go" onclick="pkSave()">حفظ</button>`;
+}
+function pkUndo() { PK.sel = new Set(PK.orig); pkRender(); }
 function pkToggle(id) {
-  if (PK.data.event.status === 'FINISHED') return;
-  const it = PK.data.items.find(x => x.id === id); if (!it) return;
-  if (it.picked && PK.data.event.pick_on && it.real_squads && !confirm(`اللعيب ده في ${it.real_squads} تشكيلة حقيقية. هيختفي من الاختيار، بس تشكيلاتهم هتفضل زي ما هي. تكمّل؟`)) return;
-  pkSet([id], !it.picked);
+  if (PK.data.event.status === 'FINISHED' || pkPast()) return;
+  PK.sel.has(id) ? PK.sel.delete(id) : PK.sel.add(id);
+  pkRender();
 }
 function pkTeamSet(team, on) {
-  const ids = PK.data.items.filter(x => x.team_id === team && x.picked !== on).map(x => x.id);
-  if (!ids.length) return;
-  const hit = on ? 0 : PK.data.items.filter(x => ids.includes(x.id)).reduce((a, x) => a + x.real_squads, 0);
-  if (!on && PK.data.event.pick_on && hit && !confirm(`فيه لعيبة من دول في تشكيلات حقيقية (${hit}). هيختفوا من الاختيار، بس التشكيلات هتفضل زي ما هي. تكمّل؟`)) return;
-  pkSet(ids, on);
+  PK.data.items.filter(x => x.team_id === team).forEach(x => on ? PK.sel.add(x.id) : PK.sel.delete(x.id));
+  pkRender();
+}
+function pkAllSet(on) {
+  PK.sel = on ? new Set((PK.all || []).map(x => x.id)) : new Set();
+  pkRender();
+}
+async function pkSave() {
+  if (PK.busy) return;
+  const ids = [...PK.sel];
+  PK.busy = true;
+  const dry = await sb.rpc('mgmt_pool_pick_save', { p: { event_id: PK.ev.id, player_ids: ids, dry_run: true } });
+  PK.busy = false;
+  if (dry.error) return alert(pkErr(dry.error));
+  const x = dry.data, list = a => a.slice(0, 12).join('، ') + (a.length > 12 ? ` و${a.length - 12} كمان` : '');
+  let msg = `الجولة ${PK.ev.round_no} · ${PK.ev.type === 'LOCAL' ? 'مصر' : 'العالم'}\nهيبقى فيها ${x.after} لعيب من ${x.pool}.\n`;
+  if (x.added.length) msg += `\n➕ هيتضافوا (${x.added.length}): ${list(x.added)}`;
+  if (x.removed.length) msg += `\n➖ هيتشالوا (${x.removed.length}): ${list(x.removed)}`;
+  if (x.real_hit) msg += `\n\n⚠️ ${x.real_hit} يوزر حقيقي في فريقه لعيب هيتشال: مكانه هيفضل فاضي لحد ما يكمّله.`;
+  if (x.mock_hit) msg += `\n🤖 ${x.mock_hit} وهمي هيتكملوا لوحدهم في خلال دقيقة.`;
+  msg += x.will_push ? '\n\n🔔 هيروح إشعار لكل الناس دلوقتي، والشاشة هتظهرلهم في الفانتازي.' : x.live ? '' : '\n\n📝 الجولة مش مفتوحة لليوزرز: من غير إشعار.';
+  if (!confirm(msg + '\n\nتحفظ؟')) return;
+  PK.busy = true;
+  const { data, error } = await sb.rpc('mgmt_pool_pick_save', { p: { event_id: PK.ev.id, player_ids: ids } });
+  PK.busy = false;
+  if (error) return alert(pkErr(error));
+  alert(data.changed ? `اتحفظ ✓${data.pushed ? ` · اتبعت إشعار لـ ${data.pushed}` : ''}` : 'اتحفظ ✓ (مفيش تغيير)');
+  PK.sel = null;
+  await loadPPickList();
+}
+async function pkHistLoad() {
+  const box = $('pkHist'); if (!box || !PK.ev) return;
+  const { data, error } = await sb.rpc('mgmt_pool_changes', { p_event: PK.ev.id });
+  if (error) { box.innerHTML = `<small>${pkErr(error)}</small>`; return; }
+  const fmt = t => new Date(t).toLocaleString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const nm = a => a.slice(0, 8).map(esc).join('، ') + (a.length > 8 ? ` +${a.length - 8}` : '');
+  box.innerHTML = '<b>🕘 التعديلات على لعيبة الجولة دي</b>' + ((data || []).map(c => `<div class="pk-hist">
+      <small>${fmt(c.at)} · ${c.live ? '🟢 وهي مفتوحة' : '📝 مسودة'}</small><br>
+      ${c.added.length ? `➕ ${nm(c.added)}<br>` : ''}${c.removed.length ? `➖ ${nm(c.removed)}<br>` : ''}
+      <small>${c.live ? `🔔 إشعار لـ ${c.pushed} · 👀 شافها ودايس فهمت ${c.seen}` : ''}${c.real_hit ? ` · ${c.real_hit} يوزر اتأثر فريقه (شافها ${c.hit_seen})` : ''}${c.mock_hit ? ` · 🤖 ${c.mock_filled} مكان اتكمّل للوهميين` : ''}</small></div>`).join('') || '<br><small>مفيش تعديلات لسه.</small>');
 }
 // النجم / المفاجأة اتشالوا (owner 26 Nov). أوضاع الفانتازي + عدد لعيبة الدرافت
 async function pkSwLoad() {
