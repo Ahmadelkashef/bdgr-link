@@ -578,6 +578,32 @@
     </div>
   </section>
 
+  <!-- ═══ 👤 البروفايل والاهتمامات (2 Dec 2026) ═══ -->
+  <section id="t-pstats" class="hidden">
+    <div class="ac-bar">
+      <select id="psG" onchange="loadPStats()"><option value="all">ولاد وبنات</option><option value="male">ولاد</option><option value="female">بنات</option></select>
+      <select id="psA" onchange="loadPStats()"><option value="all">كل الأعمار</option><option>13-17</option><option>18-24</option><option>25-34</option><option>35+</option></select>
+      <select id="psGov" onchange="loadPStats()"><option value="all">كل المحافظات</option></select>
+      <label style="font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center"><input type="checkbox" id="psMocks" onchange="loadPStats()"> مع الوهميين</label>
+    </div>
+    <div class="ac-period" id="psNote"></div>
+    <div class="hm-kpis">
+      <div class="hm-k big"><div><small>كل اليوزرز</small><b class="num" id="psUsers">—</b></div><i id="psUsersS"></i></div>
+      <div class="hm-k"><small>بروفايل كامل</small><b class="num" id="psComplete">—</b></div>
+      <div class="hm-k"><small>سجّلوا رياضة</small><b class="num" id="psInt">—</b></div>
+      <div class="hm-k"><small>الإشعارات شغالة</small><b class="num" id="psPush">—</b></div>
+      <div class="hm-k"><small>موافقين على رسايل التسويق</small><b class="num" id="psMkt">—</b></div>
+    </div>
+    <div class="hm-grid">
+      <div class="hm-card"><h4>كل خانة في البروفايل <small style="color:var(--muted);font-weight:600;font-size:11.5px">كام واحد ملاها</small></h4><div id="psFields"></div></div>
+      <div class="hm-card"><h4>البروفايل الكامل</h4><div id="psMiss"></div><p class="ac-note" id="psRule"></p></div>
+      <div class="hm-card"><h4>⭐ الرياضة المفضلة <small style="color:var(--muted);font-weight:600;font-size:11.5px">أول اختيار</small></h4><div id="psFav"></div></div>
+      <div class="hm-card"><h4>كل الرياضات اللي اختاروها</h4><div id="psAll"></div><h4 style="font-size:13px;margin:12px 0 6px">كل واحد اختار كام رياضة</h4><div id="psPer"></div></div>
+      <div class="hm-card"><h4>المحافظات</h4><div id="psGovs"></div></div>
+      <div class="hm-card"><h4>طريقة الدخول</h4><div id="psLogin"></div></div>
+    </div>
+  </section>
+
   <!-- ═══ 🔍 التحليل (2 Dec 2026) ═══ -->
   <section id="t-analysis" class="hidden">
       <div class="an-side"><h5><i style="background:#00FF87"></i>الفترة الأولى</h5><div class="ac-bar">
@@ -1428,6 +1454,7 @@ const NAV = {
   num: [
     { k: 'activity', ar: '📈 النشاط', ok: () => has('dashboard'), subs: [['activity', 'النشاط']] },
     { k: 'analysis', ar: '🔍 التحليل', ok: () => has('dashboard'), subs: [['analysis', 'المقارنة']] },
+    { k: 'pstats', ar: '👤 البروفايل والاهتمامات', ok: () => has('dashboard'), subs: [['pstats', 'البروفايل']] },
     { k: 'users', ar: '👥 اليوزرز', ok: () => has('dashboard'), subs: [['overview', 'نظرة عامة'], ['summary', 'الملخص'], ['details', 'التفاصيل']] },
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fnum', 'الأرقام']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
@@ -1440,7 +1467,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1469,7 +1496,7 @@ function renderNav() {
   const modeSeg = space === 'num' ? `<div class="seg" id="modeSeg" style="margin-inline-start:auto;align-self:center">
       ${[['real','حقيقي'],['mock','وهمي'],['all','الكل']].map(([m, a]) => `<button data-m="${m}" class="${m === mode ? 'on' : ''}" onclick="setMode('${m}')">${a}</button>`).join('')}</div>` : '';
   // 2 Dec: pages live in the side menu now; the row keeps only the real / mock switch of the numbers pages
-  $('subs').innerHTML = (tab === 'home' || tab === 'activity' || tab === 'analysis') ? '' : modeSeg;
+  $('subs').innerHTML = (tab === 'home' || tab === 'activity' || tab === 'analysis' || tab === 'pstats') ? '' : modeSeg;
   renderDrawer();
   const sub = p?.subs.find(x => x[0] === tab);
   $('pgTitle').innerHTML = tab === 'home' ? '🏠 الرئيسية' : (p ? p.ar : '') + (sub && p.subs.length > 1 ? `<small>${sub[1]}</small>` : '');
@@ -1702,6 +1729,44 @@ async function loadAnalysis() {
       scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } } } } });
 }
 
+/* ─── 👤 البروفايل والاهتمامات (2 Dec 2026) ─── */
+const SPORT_AR = { football: 'كرة القدم', padel: 'بادل', basketball: 'كرة السلة', table_tennis: 'تنس الطاولة', handball: 'كرة اليد',
+  volleyball: 'الكرة الطائرة', swimming: 'السباحة', boxing: 'الملاكمة', mma: 'MMA', gymnastics: 'الجمباز', golf: 'الجولف', judo: 'الجودو',
+  taekwondo: 'التايكوندو', hockey: 'الهوكي', squash: 'الإسكواش', weightlifting: 'رفع الأثقال', water_polo: 'كرة الماء', tennis: 'التنس', calisthenics: 'كاليسثنكس' };
+let psSeq = 0;
+async function loadPStats() {
+  const p = { gender: $('psG').value, age: $('psA').value, gov: $('psGov').value, mocks: $('psMocks').checked }, seq = ++psSeq;
+  $('psNote').textContent = '…';
+  const { data: r, error } = await sb.rpc('mgmt_profile_stats', { p });
+  if (seq !== psSeq) return;
+  if (error || !r) { $('psNote').textContent = error ? errText(error) : ''; return; }
+  $('psNote').textContent = r.mocks ? 'شامل الوهميين' : 'يوزرز حقيقيين بس';
+  const gsel = $('psGov'), cur = gsel.value, seen = new Set([...gsel.options].map(o => o.value));
+  (r.gov || []).forEach(x => { if (x.gov !== '—' && !seen.has(x.gov)) { gsel.insertAdjacentHTML('beforeend', `<option>${esc(x.gov)}</option>`); seen.add(x.gov); } });
+  gsel.value = cur;
+  const n = r.users || 0, pct = x => n ? Math.round((x || 0) * 100 / n) + '%' : '—', F = r.fields || {}, I = r.interests || {};
+  $('psUsers').textContent = fmt(n);
+  $('psUsersS').textContent = `${fmt(F.governorate)} محددين محافظتهم`;
+  $('psComplete').innerHTML = `${fmt(r.complete)} <small style="font-size:13px;color:var(--muted)">(${pct(r.complete)})</small>`;
+  $('psInt').innerHTML = `${fmt(I.users)} <small style="font-size:13px;color:var(--muted)">(${pct(I.users)})</small>`;
+  $('psPush').innerHTML = `${fmt(F.push)} <small style="font-size:13px;color:var(--muted)">(${pct(F.push)})</small>`;
+  $('psMkt').innerHTML = `${fmt(F.marketing)} <small style="font-size:13px;color:var(--muted)">(${pct(F.marketing)})</small>`;
+  $('psFields').innerHTML = acBars([['المحافظة (GPS)', F.governorate], ['ولد / بنت', F.gender], ['تاريخ الميلاد', F.birth_date],
+    ['الاسم (غيّره)', F.name], ['اليوزرنيم (غيّره)', F.username], ['صورة بروفايل', F.photo]], n);
+  const md = r.missing_dist || {};
+  $('psMiss').innerHTML = acBars([['كامل ✓', md['0'] || 0], ['ناقصه حاجة', md['1'] || 0], ['ناقصه حاجتين', md['2'] || 0], ['ناقصه 3 أو أكتر', md['3'] || 0]], n);
+  const RL = { name: 'الاسم', username: 'اليوزرنيم', gender: 'ولد / بنت' };
+  $('psRule').textContent = 'الكامل دلوقتي = المحافظة + تاريخ الميلاد' + (r.complete_rule || []).map(k => ' + ' + (RL[k] || k)).join('') + ' (من سويتشات profile_complete_*).';
+  const sp = x => SPORT_AR[x] || x;
+  $('psFav').innerHTML = acBars((I.favorites || []).map(x => [sp(x.sport), x.n]), I.users);
+  $('psAll').innerHTML = acBars((I.all || []).map(x => [sp(x.sport), x.n]), I.users);
+  const pu = I.per_user || {};
+  $('psPer').innerHTML = acBars([['رياضة واحدة', pu['1'] || 0], ['2', pu['2'] || 0], ['3', pu['3'] || 0], ['4 أو أكتر', pu['4'] || 0]], I.users);
+  $('psGovs').innerHTML = acBars((r.gov || []).slice(0, 15).map(x => [x.gov === '—' ? 'مش محددة' : x.gov, x.n]), n);
+  const LG = { phone: 'رقم موبايل', google: 'Google', facebook: 'Facebook', x: 'X', tiktok: 'TikTok', 'custom:tiktok': 'TikTok', mock: 'وهمي', '—': 'مش معروف' };
+  $('psLogin').innerHTML = acBars(Object.entries(r.login || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k.split(',').map(x => LG[x] || x).join(' + '), v]), n);
+}
+
 /* ─── الرئيسية ─── */
 async function loadHome() {
   const p = { mocks: $('hmMocks').checked, gender: $('hmG').value, age: $('hmA').value };
@@ -1740,6 +1805,7 @@ function go(t) {
   if (t === 'home') loadHome();
   if (t === 'activity') { acInit(); loadActivity(); }
   if (t === 'analysis') { anInit(); loadAnalysis(); }
+  if (t === 'pstats') loadPStats();
   if (t === 'details') loadDetails();
   if (t === 'awards') loadAwardPeriods();
   if (t === 'rounds') loadRounds();
