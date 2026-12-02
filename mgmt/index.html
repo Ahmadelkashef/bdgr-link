@@ -1537,6 +1537,8 @@
     <button class="btn" id="opAddMatch" style="width:100%">+ ماتش بإيدك</button>
     <label class="fl">الفرق اللي اليوزر يختار لعيبتها</label>
     <div class="poolbox" id="opPool"></div>
+    <label class="fl">لعيبة الفرق دي</label>
+    <select id="opPlayers" class="in"><option value="all">👥 كل اللعيبة</option><option value="pick">✋ هختار (كلهم متعلّم عليهم وأشيل اللي مش عايزه)</option></select>
     <label class="fl">آخر ميعاد للتشكيل (الديدلاين)</label>
     <input type="datetime-local" id="opDeadline" class="in">
     <p class="hint" id="opDlHint"></p>
@@ -4094,14 +4096,15 @@ async function loadOpen() {
       acts.push(`<button class="btn" onclick="opSchedule('${r.event_id}')">⏳ جدولة</button>`);
       if (r.state === 'scheduled') acts.push(`<button class="btn" onclick="opPublish('${r.event_id}','hold')">📝 رجّعها مسودة</button>`);
       acts.push(`<button class="btn" onclick="opOpenForm('${r.event_id}')">✏️ تعديل</button>`);
+      acts.push(`<button class="btn" onclick="navTo('ctl','fantasy','ppicks')">👥 لعيبة الجولة</button>`);
     }
     if (r.state === 'live') acts.push(`<button class="btn gold" onclick="navTo('ctl','fantasy','close')">📝 إقفال الجولة</button>`);
     acts.push(`<button class="btn" onclick="rdType='${opType}';openPrizes(${r.round_no})">🏆 الجوايز</button>`);
     if (up) acts.push(`<button class="btn warn" onclick="opDelete('${r.event_id}',${r.round_no})">🗑 مسح</button>`);
     const when = r.state === 'draft' ? 'مش هتتفتح لوحدها' : r.state === 'scheduled' ? 'بتتفتح ' + fmtDT(r.opens_at) : 'اتفتحت ' + fmtDT(r.opens_at);
     return `<div class="rd ${up ? 'up' : ''}"><div class="rhead"><b>الجولة ${r.round_no}</b><span class="chip-st st-${OP_CLS[r.state]}">${OP_ST[r.state]}</span></div>
-      <div class="meta">${when} · الديدلاين ${fmtDT(r.deadline)}<br>درافت ${r.draft_size}${r.subs ? ' + احتياطي' : ''} · ${fmt(r.drafts)} تشكيلة${r.state === 'live' ? ` · اتدخل ${r.entered} من ${(r.matches || []).length} ماتش` : ''}${r.prizes?.length ? ' · 🏆 ' + r.prizes.map(esc).join(' / ') : ''}</div>
-      <div class="ms">${(r.matches || []).map(m => `<span>⚽ ${esc(m.home_name)} × ${esc(m.away_name)} — ${fmtDT(m.at)}</span>`).join('')}</div>
+      <div class="meta">${when} · الديدلاين ${fmtDT(r.deadline)}<br>درافت ${r.draft_size}${r.subs ? ' + احتياطي' : ''} · ${r.pick_on ? `✋ ${fmt(r.picked)} لاعب متعلّم عليهم` : '👥 كل اللعيبة'} · ${fmt(r.drafts)} تشكيلة${r.state === 'live' ? ` · اتدخل ${r.entered} من ${(r.matches || []).length} ماتش` : ''}${r.prizes?.length ? ' · 🏆 ' + r.prizes.map(esc).join(' / ') : ''}</div>
+      <div class="ms">${(r.matches || []).map(m => `<span>⚽ ${esc(m.home_name)} × ${esc(m.away_name)} — ${fmtDT(m.at)}${m.comp ? ` <small style="color:var(--muted)">· ${esc(m.comp)}${m.stage ? ' · ' + esc(m.stage) : ''}</small>` : ''}</span>`).join('')}</div>
       <div class="acts">${acts.join('')}</div></div>`; }).join('') : '<p class="hint">مفيش جولات لسه.</p>';
 }
 async function opPublish(id, open, at) {
@@ -4126,11 +4129,13 @@ async function opDelete(id, no) {
 function opRow(m = {}) {
   const d = document.createElement('div'); d.className = 'mrow';
   d.dataset.har = m.home_name_ar || ''; d.dataset.aar = m.away_name_ar || '';
+  d.dataset.ce = m.comp_en || ''; d.dataset.se = m.stage_en || ''; d.dataset.sa = m.stage_ar || '';
   const sel = (v, name) => `<option value="">اختار</option><option value="__new" ${!v && name ? 'selected' : ''}>➕ فريق جديد (اسم بس)</option>` + teamOptions(v).replace('<option value="">اختار</option>', '');
   d.innerHTML = `<button class="x" title="شيل">×</button>
     <div><select class="h">${sel(m.home, m.home_name)}</select><input class="hn ${!m.home && m.home_name ? '' : 'hidden'}" placeholder="اسم الفريق بالإنجليزي" value="${esc(m.home_name || '')}" style="margin-top:4px"></div>
     <div><select class="a">${sel(m.away, m.away_name)}</select><input class="an ${!m.away && m.away_name ? '' : 'hidden'}" placeholder="اسم الفريق بالإنجليزي" value="${esc(m.away_name || '')}" style="margin-top:4px"></div>
-    <div class="full"><input type="datetime-local" class="at" value="${m.at ? toLocalInput(m.at) : ''}"></div>`;
+    <div class="full"><input type="datetime-local" class="at" value="${m.at ? toLocalInput(m.at) : ''}"></div>
+    <div class="full"><input class="cp" placeholder="البطولة (مثلاً: الدوري المصري)" value="${esc(m.comp_ar || m.comp || '')}"><input class="st" style="max-width:38%" placeholder="المرحلة (الجولة 10)" value="${esc(m.stage_ar || m.stage || '')}"></div>`;
   d.querySelector('.x').onclick = () => { d.remove(); opRefresh(); };
   d.querySelector('.h').onchange = e => { d.querySelector('.hn').classList.toggle('hidden', e.target.value !== '__new'); opRefresh(); };
   d.querySelector('.a').onchange = e => { d.querySelector('.an').classList.toggle('hidden', e.target.value !== '__new'); opRefresh(); };
@@ -4141,7 +4146,9 @@ const opRows = () => [...document.querySelectorAll('#opMatches .mrow')].map(r =>
   const h = r.querySelector('.h').value, a = r.querySelector('.a').value;
   return { home: h && h !== '__new' ? h : null, home_name: h === '__new' ? r.querySelector('.hn').value.trim() : null, home_name_ar: h === '__new' ? r.dataset.har || null : null,
            away: a && a !== '__new' ? a : null, away_name: a === '__new' ? r.querySelector('.an').value.trim() : null, away_name_ar: a === '__new' ? r.dataset.aar || null : null,
-           at: r.querySelector('.at').value ? new Date(r.querySelector('.at').value).toISOString() : null };
+           at: r.querySelector('.at').value ? new Date(r.querySelector('.at').value).toISOString() : null,
+           comp_ar: r.querySelector('.cp').value.trim() || null, comp_en: r.dataset.ce || r.querySelector('.cp').value.trim() || null,
+           stage_ar: r.querySelector('.st').value.trim() || null, stage_en: r.dataset.se || r.querySelector('.st').value.trim() || null };
 });
 let opDlTouched = false;
 function opRefresh(timeChanged) {
@@ -4173,7 +4180,8 @@ async function opOpenForm(id) {
   const prev = (opData.rounds || []).find(x => !r || x.event_id !== r.event_id);
   $('opSize').value = String(r ? r.draft_size : (prev?.draft_size || 7));
   $('opSubs').value = String(r ? r.subs : (prev ? prev.subs : opType === 'WORLD'));
-  $('opOpen').value = r ? (r.state === 'scheduled' ? 'at' : 'hold') : 'after_prev';
+  $('opOpen').value = r ? (r.state === 'scheduled' ? 'at' : 'hold') : 'hold';
+  $('opPlayers').value = r && r.pick_on ? 'pick' : 'all';
   $('opAt').value = r && r.state === 'scheduled' ? toLocalInput(r.opens_at) : '';
   $('opAt').classList.toggle('hidden', $('opOpen').value !== 'at');
   opRefresh(!r); setMsg($('opMsg'), '');
@@ -4204,7 +4212,8 @@ $('opBankBtn').onclick = async () => {
     document.querySelectorAll('#opMatches .mrow').forEach(r => { if (!r.querySelector('.h').value && !r.querySelector('.a').value && !r.querySelector('.at').value) r.remove(); });
     $('opBank').querySelectorAll('input:checked').forEach(i => {
       const f = list.find(x => x.id === i.value), h = byName(f.home), a = byName(f.away);
-      opRow({ home: h?.id, home_name: h ? null : f.home, home_name_ar: f.home_ar, away: a?.id, away_name: a ? null : f.away, away_name_ar: f.away_ar, at: f.at });
+      opRow({ home: h?.id, home_name: h ? null : f.home, home_name_ar: f.home_ar, away: a?.id, away_name: a ? null : f.away, away_name_ar: f.away_ar, at: f.at,
+        comp_ar: f.comp_ar || f.comp, comp_en: f.comp, stage_ar: f.stage_ar || f.stage, stage_en: f.stage });
     });
     $('opBank').innerHTML = ''; opRefresh(true);
   };
@@ -4219,6 +4228,7 @@ $('opSave').onclick = async () => {
     pool: Object.keys(opPoolSt).length ? Object.entries(opPoolSt).filter(([, v]) => v).map(([k]) => k) : null,
     deadline: $('opDeadline').value ? new Date($('opDeadline').value).toISOString() : null,
     draft_size: +$('opSize').value, subs: $('opSubs').value === 'true', open,
+    players: opEdit && opEdit.pick_on && $('opPlayers').value === 'pick' ? null : $('opPlayers').value,   // editing a picked round keeps the ticks
     opens_at: open === 'at' ? new Date($('opAt').value).toISOString() : null };
   $('opSave').disabled = true; setMsg($('opMsg'), 'بنحفظ…');
   const { data, error } = await sb.rpc('mgmt_round_plan_save', { p });
@@ -4226,6 +4236,7 @@ $('opSave').onclick = async () => {
   if (error) return setMsg($('opMsg'), opErr(error), 'err');
   rdTeams = null;   // a new names-only team may exist now
   setMsg($('opMsg'), `اتحفظت ✅ الجولة ${data.round_no} · ${OP_ST[data.state] || ''}`, 'ok');
+  if (p.players === 'pick') { setTimeout(() => { closeSheet('opSheet'); navTo('ctl', 'fantasy', 'ppicks'); }, 900); return; }
   setTimeout(() => { closeSheet('opSheet'); loadOpen(); }, 700);
 };
 
