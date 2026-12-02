@@ -124,6 +124,18 @@
   .hm-bar em{font-style:normal;color:var(--muted);font-size:11.5px;width:84px;text-align:left;flex:none;white-space:nowrap}
   .hm-top{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted)}
   .hm-top label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  /* 📈 Activity page (2 Dec 2026) */
+  .ac-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}
+  .ac-bar select,.ac-bar input[type=date]{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-family:inherit;font-size:12.5px;font-weight:700}
+  .ac-period{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .ac-period b{color:var(--text)}
+  .ac-ret{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ac-ret div{background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+  .ac-ret b{display:block;font-size:22px;font-weight:900} .ac-ret small{color:var(--muted);font-size:11px;display:block;line-height:1.5}
+  .ac-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .ac-tbl th{color:var(--muted);font-weight:700;text-align:start;padding:6px 4px;border-bottom:1px solid var(--line)}
+  .ac-tbl td{padding:7px 4px;border-bottom:1px solid var(--line)}
+  .ac-note{color:var(--muted);font-size:11.5px;margin:6px 0 0;line-height:1.6}
   /* النتايج */
   .rs-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
   .rs-head b{font-size:16px} .rs-head small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.6}
@@ -552,6 +564,50 @@
       </span></h4><div id="hmGov"></div></div>
       <div class="hm-card wide2"><h4>النشاط كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">(بيتسجل من 2 ديسمبر)</small></h4>
         <div style="height:170px"><canvas id="hmDays"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ═══ 📈 النشاط (2 Dec 2026) ═══ -->
+  <section id="t-activity" class="hidden">
+    <div class="ac-bar">
+      <select id="acPeriod" onchange="acPeriodUi();loadActivity()">
+        <option value="7">آخر 7 أيام</option><option value="14">آخر 14 يوم</option>
+        <option value="21">آخر 21 يوم</option><option value="30" selected>آخر 30 يوم</option>
+        <option value="month">شهر معين</option><option value="custom">من تاريخ لتاريخ</option>
+      </select>
+      <select id="acMonth" class="hidden" onchange="loadActivity()"></select>
+      <select id="acWeek" class="hidden" onchange="loadActivity()">
+        <option value="all">الشهر كله</option><option value="w1">الأسبوع الأول (1–7)</option><option value="w2">التاني (8–14)</option>
+        <option value="w3">التالت (15–21)</option><option value="w4">الأخير (22–آخر الشهر)</option>
+        <option value="f2">أول أسبوعين</option><option value="f3">أول 3 أسابيع</option><option value="m2">الأسبوعين اللي في النص</option>
+      </select>
+      <input type="date" id="acFrom" class="hidden" onchange="loadActivity()"><input type="date" id="acTo" class="hidden" onchange="loadActivity()">
+      <select id="acG" onchange="loadActivity()"><option value="all">ولاد وبنات</option><option value="male">ولاد</option><option value="female">بنات</option></select>
+      <select id="acA" onchange="loadActivity()"><option value="all">كل الأعمار</option><option>13-17</option><option>18-24</option><option>25-34</option><option>35+</option></select>
+      <select id="acGov" onchange="loadActivity()"><option value="all">كل المحافظات</option></select>
+      <label style="font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center"><input type="checkbox" id="acMocks" onchange="loadActivity()"> مع الوهميين</label>
+    </div>
+    <div class="ac-period" id="acPeriodTxt"></div>
+    <div class="hm-kpis">
+      <div class="hm-k big"><div><small>وصلنا لكام واحد (Reach)</small><b class="num" id="acReach">—</b></div><i id="acReachS"></i></div>
+      <div class="hm-k"><small>متوسط النشطين في اليوم</small><b class="num" id="acDau">—</b></div>
+      <div class="hm-k"><small>بيرجعوا قد إيه (Stickiness)</small><b class="num" id="acStick">—</b></div>
+      <div class="hm-k"><small>Access days (متوسط)</small><b class="num" id="acDays">—</b></div>
+      <div class="hm-k"><small>مرات الفتح</small><b class="num" id="acOpens">—</b></div>
+      <div class="hm-k"><small>فتح لليوزر في اليوم</small><b class="num" id="acOpd">—</b></div>
+      <div class="hm-k"><small>أطول أيام ورا بعض (متوسط)</small><b class="num" id="acStreak">—</b></div>
+      <div class="hm-k"><small>جداد في الفترة</small><b class="num" id="acNew">—</b></div>
+      <div class="hm-k"><small>كل اليوزرز آخر الفترة</small><b class="num" id="acTotal">—</b></div>
+    </div>
+    <div class="hm-grid">
+      <div class="hm-card wide2"><h4>كل يوم <small style="color:var(--muted);font-weight:600;font-size:11.5px">نشطين · جداد</small></h4><div style="height:190px"><canvas id="acDaysC"></canvas></div></div>
+      <div class="hm-card"><h4>Access days <small style="color:var(--muted);font-weight:600;font-size:11.5px">فتح كام يوم مختلف</small></h4><div id="acAccess"></div></div>
+      <div class="hm-card"><h4>أيام ورا بعض <small style="color:var(--muted);font-weight:600;font-size:11.5px">أطول ستريك لكل واحد</small></h4><div id="acStreaks"></div></div>
+      <div class="hm-card"><h4>أيام الأسبوع <small style="color:var(--muted);font-weight:600;font-size:11.5px">متوسط النشطين</small></h4><div style="height:170px"><canvas id="acWeekC"></canvas></div><div id="acWeekNote" class="ac-note"></div></div>
+      <div class="hm-card"><h4>ساعات الذروة <small style="color:var(--muted);font-weight:600;font-size:11.5px">بتوقيت القاهرة</small></h4><div style="height:170px"><canvas id="acHoursC"></canvas></div><div id="acHourNote" class="ac-note"></div></div>
+      <div class="hm-card"><h4>الـ Retention <small style="color:var(--muted);font-weight:600;font-size:11.5px">للي سجّلوا في الفترة</small></h4><div class="ac-ret" id="acRet"></div><p class="ac-note">رجع تاني يوم · رجع في الأسبوع التاني · رجع بعد شهر. بيتحسب بس لما الوقت بتاعه يعدّي.</p></div>
+      <div class="hm-card"><h4>الجمهور النشيط</h4><div id="acAud"></div></div>
+      <div class="hm-card wide2"><h4>⚽ الفانتازي <small style="color:var(--muted);font-weight:600;font-size:11.5px">من ساعة ما كل واحد سجّل (مش مربوط بالفترة)</small></h4><div id="acFan"></div></div>
     </div>
   </section>
 
@@ -1326,6 +1382,7 @@ sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' && !me) boot(); });
 /* ─── التنقل: عالمين (الأرقام / الكنترول) ← منتج ← صفحة ─── */
 const NAV = {
   num: [
+    { k: 'activity', ar: '📈 النشاط', ok: () => has('dashboard'), subs: [['activity', 'النشاط']] },
     { k: 'users', ar: '👥 اليوزرز', ok: () => has('dashboard'), subs: [['overview', 'نظرة عامة'], ['summary', 'الملخص'], ['details', 'التفاصيل']] },
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fnum', 'الأرقام']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
@@ -1338,7 +1395,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','teams','overview','summary','details','fnum','results','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -1367,7 +1424,7 @@ function renderNav() {
   const modeSeg = space === 'num' ? `<div class="seg" id="modeSeg" style="margin-inline-start:auto;align-self:center">
       ${[['real','حقيقي'],['mock','وهمي'],['all','الكل']].map(([m, a]) => `<button data-m="${m}" class="${m === mode ? 'on' : ''}" onclick="setMode('${m}')">${a}</button>`).join('')}</div>` : '';
   // 2 Dec: pages live in the side menu now; the row keeps only the real / mock switch of the numbers pages
-  $('subs').innerHTML = tab === 'home' ? '' : modeSeg;
+  $('subs').innerHTML = (tab === 'home' || tab === 'activity') ? '' : modeSeg;
   renderDrawer();
   const sub = p?.subs.find(x => x[0] === tab);
   $('pgTitle').innerHTML = tab === 'home' ? '🏠 الرئيسية' : (p ? p.ar : '') + (sub && p.subs.length > 1 ? `<small>${sub[1]}</small>` : '');
@@ -1408,6 +1465,104 @@ function renderDrawer() {
 function goHome() { toggleDrawer(false); document.body.classList.remove('ctl'); go('home'); }
 function setWide() { document.body.classList.toggle('wide', window.innerWidth >= 1000); }
 window.addEventListener('resize', setWide); setWide();
+/* ─── 📈 النشاط (2 Dec 2026): numbers for any period, see ANALYTICS.md ─── */
+const cairoDay = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const AR_DOW = ['الحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+let acReady = false, acSeq = 0;
+function acInit() {
+  if (acReady) return; acReady = true;
+  const today = cairoDay(), [ty, tm] = today.split('-').map(Number), opts = [];
+  for (let y = ty, m = tm, i = 0; i < 24 && (y > 2026 || (y === 2026 && m >= 11)); i++) {
+    opts.push(`<option value="${y}-${String(m).padStart(2, '0')}">${AR_MONTHS[m - 1]} ${y}</option>`);
+    if (--m === 0) { m = 12; y--; }
+  }
+  $('acMonth').innerHTML = opts.join('');
+  $('acTo').value = addDays(today, -1); $('acFrom').value = addDays(today, -7);
+}
+function acPeriodUi() {
+  const v = $('acPeriod').value;
+  ['acMonth', 'acWeek'].forEach(id => $(id).classList.toggle('hidden', v !== 'month'));
+  ['acFrom', 'acTo'].forEach(id => $(id).classList.toggle('hidden', v !== 'custom'));
+}
+function acRange() {
+  const v = $('acPeriod').value, today = cairoDay();
+  if (v === 'custom') return [$('acFrom').value, $('acTo').value];
+  if (v === 'month') {
+    const [y, m] = $('acMonth').value.split('-').map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), mm = String(m).padStart(2, '0');
+    const d = n => `${y}-${mm}-${String(n).padStart(2, '0')}`;
+    const w = { all: [1, last], w1: [1, 7], w2: [8, 14], w3: [15, 21], w4: [22, last], f2: [1, 14], f3: [1, 21], m2: [8, 21] }[$('acWeek').value];
+    return [d(w[0]), d(w[1])];
+  }
+  const n = +v; return [addDays(today, -n), addDays(today, -1)];   // N full days, without today
+}
+const acBars = (rows, total, unit = '') => { const mx = Math.max(1, ...rows.map(x => x[1]));
+  return rows.map(([a, n]) => `<div class="hm-bar"><span>${esc(a)}${unit}</span><div class="tr"><i style="width:${Math.round(n * 100 / mx)}%"></i></div><em class="num">${fmt(n)} · ${Math.round(n * 100 / Math.max(1, total))}%</em></div>`).join('') || '<p class="hint">مفيش بيانات.</p>'; };
+async function loadActivity() {
+  const [from, to] = acRange(), seq = ++acSeq;
+  if (!from || !to || to < from) { $('acPeriodTxt').textContent = 'اختار فترة صح.'; return; }
+  const p = { from, to, gender: $('acG').value, age: $('acA').value, gov: $('acGov').value, mocks: $('acMocks').checked };
+  $('acPeriodTxt').innerHTML = '…';
+  const [{ data: r, error }, { data: f, error: e2 }] = await Promise.all([
+    sb.rpc('mgmt_activity', { p }), sb.rpc('mgmt_fantasy_engagement', { p: { gender: p.gender, age: p.age, gov: p.gov, mocks: p.mocks } })]);
+  if (seq !== acSeq) return;
+  if (error || !r) { $('acPeriodTxt').textContent = error ? errText(error) : ''; return; }
+  const today = cairoDay();
+  $('acPeriodTxt').innerHTML = `من <b>${r.from}</b> لـ <b>${r.to}</b> · ${r.days_n} يوم${r.to >= today ? ' · <span style="color:var(--gold)">النهارده لسه بيتحسب</span>' : ''} · ${r.mocks ? 'شامل الوهميين' : 'يوزرز حقيقيين بس'}`;
+  // governorates dropdown: keep what is picked, add what this period has
+  const gsel = $('acGov'), cur = gsel.value, seen = new Set([...gsel.options].map(o => o.value));
+  (r.gov || []).forEach(x => { if (x.gov !== '—' && !seen.has(x.gov)) { gsel.insertAdjacentHTML('beforeend', `<option>${esc(x.gov)}</option>`); seen.add(x.gov); } });
+  gsel.value = cur;
+  const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '—';
+  $('acReach').textContent = fmt(r.reach);
+  $('acReachS').textContent = r.users_total ? `${pct(r.reach, r.users_total)} من كل اليوزرز` : '';
+  $('acDau').textContent = r.avg_dau ?? '—';
+  $('acStick').textContent = r.reach ? pct(+r.avg_dau, r.reach) : '—';
+  $('acDays').innerHTML = r.avg_days != null ? `${r.avg_days} / ${r.days_n} <small style="font-size:13px;color:var(--muted)">(${pct(+r.avg_days, r.days_n)})</small>` : '—';
+  $('acOpens').textContent = fmt(r.opens);
+  $('acOpd').textContent = r.avg_opens_per_day ?? '—';
+  $('acStreak').textContent = r.avg_streak != null ? `${r.avg_streak} يوم` : '—';
+  $('acNew').textContent = fmt(r.new_users); $('acTotal').textContent = fmt(r.users_total);
+  const days = r.days || [];
+  if (charts.acDays) charts.acDays.destroy();
+  charts.acDays = new Chart($('acDaysC'), { type: 'line', data: { labels: days.map(x => dl(x.d)), datasets: [
+      { label: 'نشطين', data: days.map(x => x.active), borderColor: '#00FF87', backgroundColor: 'rgba(0,255,135,.12)', fill: true, tension: .3, pointRadius: 2, borderWidth: 2 },
+      { label: 'جداد', data: days.map(x => x.new), borderColor: '#FFB300', backgroundColor: 'transparent', tension: .3, pointRadius: 2, borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: true, labels: { boxWidth: 10 } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 10 } }, y: { beginAtZero: true, ticks: { maxTicksLimit: 5 } } } } });
+  $('acAccess').innerHTML = acBars((r.access || []).map(x => [x.b, x.n]), r.reach, ' يوم');
+  $('acStreaks').innerHTML = acBars((r.streaks || []).map(x => [x.b, x.n]), r.reach, ' يوم');
+  const wd = r.weekday || [];
+  draw('acWeek', 'acWeekC', 'bar', wd.map(x => AR_DOW[x.dow]), wd.map(x => +x.avg), { colors: wd.map(x => x.dow === 5 ? '#FFB300' : '#00FF87') });
+  const best = wd.filter(x => x.days > 0).sort((a, b) => b.avg - a.avg)[0];
+  $('acWeekNote').textContent = best ? `أعلى يوم: ${AR_DOW[best.dow]} (${best.avg} في المتوسط)` : '';
+  const hrs = r.hours || [];
+  draw('acHours', 'acHoursC', 'bar', hrs.map((_, h) => String(h)), hrs);
+  const hmx = hrs.length ? hrs.indexOf(Math.max(...hrs)) : -1;
+  $('acHourNote').textContent = hmx >= 0 && hrs[hmx] > 0 ? `الذروة: الساعة ${hmx}:00 – ${hmx + 1}:00` : '';
+  const rt = r.retention || {}, rbox = (lbl, n, b) => `<div><b class="num">${b ? pct(n, b) : '—'}</b><small>${lbl}<br>${b ? `${fmt(n)} من ${fmt(b)}` : 'لسه بدري'}</small></div>`;
+  $('acRet').innerHTML = rbox('D1', rt.d1, rt.d1_base) + rbox('D7', rt.d7, rt.d7_base) + rbox('D30', rt.d30, rt.d30_base);
+  const g = r.gender || {}, a = r.age || {};
+  $('acAud').innerHTML = acBars([['ولاد', g.male || 0], ['بنات', g.female || 0], ['مش معروف', g['—'] || 0]], r.reach) +
+    '<div style="height:8px"></div>' + acBars(['13-17', '18-24', '25-34', '35+', '—'].map(k => [k === '—' ? 'سن مش معروف' : k, a[k] || 0]), r.reach) +
+    '<div style="height:8px"></div>' + acBars((r.gov || []).slice(0, 8).map(x => [x.gov === '—' ? 'محافظة مش محددة' : x.gov, x.n]), r.reach);
+  if (e2 || !f) { $('acFan').innerHTML = `<p class="hint">${e2 ? esc(errText(e2)) : ''}</p>`; return; }
+  const PD = { never: 'ملعبش خالص', some: 'لعب أقل من النص', 'half+': 'لعب النص أو أكتر', all: 'لعب كل الجولات' };
+  const pdTotal = (f.played_dist || []).reduce((x, y) => x + y.n, 0);
+  $('acFan').innerHTML = `
+    <div class="hm-kpis" style="margin-top:0">
+      <div class="hm-k"><small>لعب ولو جولة</small><b class="num">${fmt(f.ever_played)}</b><i>${pct(f.ever_played, f.users)} من ${fmt(f.users)}</i></div>
+      <div class="hm-k"><small>لعب كام % من جولاته</small><b class="num">${f.avg_pct ?? '—'}%</b></div></div>
+    <table class="ac-tbl" style="margin-top:10px"><tr><th>الجولة</th><th>كان ممكن يلعبها</th><th>لعب</th><th>%</th></tr>
+      ${(f.rounds || []).map(x => `<tr><td>جولة ${x.round_no}</td><td class="num">${fmt(x.eligible)}</td><td class="num">${fmt(x.played)}</td><td class="num">${pct(x.played, x.eligible)}</td></tr>`).join('') || '<tr><td colspan="4">مفيش جولات خلصت.</td></tr>'}</table>
+    <div class="hm-grid" style="margin-top:10px">
+      <div><h4 style="font-size:13px;margin:6px 0">بيلعب قد إيه</h4>${acBars((f.played_dist || []).map(x => [PD[x.b] || x.b, x.n]), pdTotal)}</div>
+      <div><h4 style="font-size:13px;margin:6px 0">أطول جولات ورا بعض</h4>${acBars((f.best_streak || []).map(x => [x.b + ' جولة', x.n]), f.ever_played)}
+        <h4 style="font-size:13px;margin:10px 0 6px">الستريك دلوقتي</h4>${acBars((f.current_streak || []).map(x => [x.b + ' جولة', x.n]), f.ever_played)}</div></div>`;
+}
+
 /* ─── الرئيسية ─── */
 async function loadHome() {
   const p = { mocks: $('hmMocks').checked, gender: $('hmG').value, age: $('hmA').value };
@@ -1444,6 +1599,7 @@ function go(t) {
   renderNav();
   window.scrollTo({ top: 0 });
   if (t === 'home') loadHome();
+  if (t === 'activity') { acInit(); loadActivity(); }
   if (t === 'details') loadDetails();
   if (t === 'awards') loadAwardPeriods();
   if (t === 'rounds') loadRounds();
