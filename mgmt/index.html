@@ -603,6 +603,90 @@
   .pk-row .ps{flex:none;font-size:11px;font-weight:900;padding:3px 7px;border-radius:7px;background:var(--card2);direction:ltr}
   .pk-row .mv{flex:none;font-size:12px;font-weight:800;color:var(--muted);direction:ltr;min-width:48px;text-align:end}
 </style>
+<style id="glassSkin">
+  /* ✨ GLASS look (3 Dec 2026). Only under html.glass; switch app_settings.dashboard_look = glass | classic. Remove the class = old look. */
+  html.glass{--bg:#0A0A0D;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.085);--line:rgba(255,255,255,.10);--muted:#9A9AA6;--bdgr:#E53935}
+  html.glass body{background:#0A0A0D}
+  html.glass body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(60vw 55vh at 90% -10%,rgba(229,57,53,.30),transparent 70%),radial-gradient(50vw 50vh at 0% 110%,rgba(229,57,53,.16),transparent 70%),radial-gradient(40vw 40vh at 45% 40%,rgba(255,255,255,.035),transparent 70%)}
+  html.glass .login{background:transparent}
+  html.glass .login .box{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-radius:24px}
+  html.glass .btn{border-radius:999px}
+  html.glass .btn.primary{background:#fff;border-color:#fff;color:#111}
+  html.glass .in,html.glass select,html.glass textarea{background:rgba(255,255,255,.05);border-color:var(--line);border-radius:12px}
+  html.glass .in:focus{border-color:rgba(255,255,255,.45)}
+  html.glass .seg{border-radius:999px;background:rgba(255,255,255,.06)}
+  html.glass .seg button{border-radius:999px;transition:background .25s,color .25s}
+  html.glass .seg button.on{background:#fff;color:#111}
+  html.glass .subs button.on{border-bottom-color:var(--bdgr)}
+  html.glass .card,html.glass .hm-card,html.glass .hm-k,html.glass .bc-card,html.glass .sp-item{border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  html.glass .card,html.glass .hm-card{padding:16px}
+  html.glass .hm-card h4,html.glass .card h3{font-size:16px}
+  html.glass .hm-kpis,html.glass .hm-grid{gap:14px}
+  html.glass .hm-k{padding:16px;transition:transform .25s,border-color .25s}
+  html.glass .hm-k:hover,html.glass .hm-card:hover{border-color:rgba(255,255,255,.18)}
+  html.glass .hm-k:hover{transform:translateY(-3px)}
+  html.glass .hm-k b{font-size:32px;font-weight:900;letter-spacing:-.01em}
+  html.glass .hm-k i{color:#3DDC84}
+  html.glass .hm-k.big{background:linear-gradient(135deg,#E53935,#A3171A);border-color:rgba(255,255,255,.2);box-shadow:0 18px 46px rgba(229,57,53,.25)}
+  html.glass .hm-k.big small,html.glass .hm-k.big i{color:rgba(255,255,255,.88)}
+  html.glass .hm-k.big b{font-size:44px}
+  html.glass .hm-bar .tr{height:8px;background:rgba(255,255,255,.07)}
+  html.glass .hm-bar .tr i{background:linear-gradient(90deg,#FF6F61,#E53935)}
+  html.glass .overlay{background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  html.glass .sheet{background:rgba(22,22,28,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:24px 24px 0 0}
+  html.glass .badge{background:var(--bdgr)}
+  /* top bar */
+  html.glass .top{background:rgba(10,10,13,.55);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border-bottom:1px solid rgba(255,255,255,.06)}
+  html.glass .pg-title{font-size:19px}
+  html.glass .menu-btn,html.glass .icon-btn{border-radius:12px;background:rgba(255,255,255,.06)}
+  /* side menu = floating glass panel */
+  html.glass .drawer{background:rgba(18,18,24,.72);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);border:1px solid var(--line);
+    top:12px;bottom:12px;right:12px;border-radius:24px;padding:14px 12px 24px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  html.glass .drawer .g{font-size:12px;letter-spacing:0;margin:16px 10px 6px}
+  html.glass .drawer .it,html.glass .drawer .sub{position:relative;z-index:1;border-radius:13px;transition:color .25s,background .2s}
+  html.glass .drawer .it{padding:10px 12px}
+  html.glass .drawer .it:hover,html.glass .drawer .sub:hover{background:rgba(255,255,255,.05)}
+  html.glass .drawer .it.on,html.glass .drawer .sub.on{background:transparent;color:#111}
+  html.glass .drawer .it.on .car{color:#555}
+  html.glass .drawer .subl{border-right-color:rgba(255,255,255,.08)}
+  html.glass .drawer .gpill{position:absolute;left:0;top:0;width:0;height:0;border-radius:13px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:0;pointer-events:none}
+  html.glass .drawer .gpill.mv{transition:transform .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1)}
+  html.glass .drawer .dbadge{margin-inline-start:auto;background:var(--bdgr);color:#fff;font-size:11px;font-weight:800;border-radius:10px;padding:0 7px;line-height:18px}
+  html.glass .drawer .look{display:flex;gap:6px;margin:6px 8px 0}
+  html.glass .drawer .look button{flex:1;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 4px;font:700 12px Cairo;cursor:pointer}
+  html.glass .drawer .look button.on{background:#fff;color:#111;border-color:#fff}
+  html.glass .drawer-shade{background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  @media (min-width:1000px){
+    html.glass body.wide .drawer{top:14px;bottom:14px;right:14px;width:256px}
+    html.glass body.wide #app{margin-right:284px;padding-inline:26px}
+    html.glass body.wide #app .top{margin:0 -26px;padding-inline:26px}
+    html.glass body.wide #app > *{max-width:1120px}
+  }
+  /* home greeting */
+  #hmHello{display:none}
+  html.glass #hmHello{display:block;margin-top:14px}
+  html.glass #hmHello h1{margin:0;font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.15;letter-spacing:-.01em}
+  html.glass #hmHello p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  html.glass #hmHello .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  html.glass #hmHello .chips:empty{display:none}
+  html.glass #hmHello .chip{font:600 12.5px Cairo;padding:5px 13px;border-radius:999px;background:rgba(229,57,53,.14);border:1px solid rgba(229,57,53,.38);color:#FFB4B1;cursor:pointer}
+  html.glass #hmHello .chip.ok{background:rgba(61,220,132,.1);border-color:rgba(61,220,132,.3);color:#8FE9B4;cursor:default}
+  /* page enter: cards rise one after another */
+  @keyframes gRise{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+  html.glass body.pg-enter #app > section:not(.hidden) > *,
+  html.glass body.pg-enter #app .hm-k,html.glass body.pg-enter #app .hm-card,html.glass body.pg-enter #app .card,
+  html.glass body.pg-enter #app .bc-card,html.glass body.pg-enter #app .sp-item{animation:gRise .55s cubic-bezier(.2,.8,.2,1) both}
+  html.glass body.pg-enter #app :is(.hm-kpis,.hm-grid) > :nth-child(2){animation-delay:.05s}
+  html.glass body.pg-enter #app :is(.hm-kpis,.hm-grid) > :nth-child(3){animation-delay:.10s}
+  html.glass body.pg-enter #app :is(.hm-kpis,.hm-grid) > :nth-child(4){animation-delay:.15s}
+  html.glass body.pg-enter #app :is(.hm-kpis,.hm-grid) > :nth-child(5){animation-delay:.20s}
+  html.glass body.pg-enter #app :is(.hm-kpis,.hm-grid) > :nth-child(n+6){animation-delay:.25s}
+  html.glass body.pg-enter #app > section:not(.hidden) > :nth-child(2){animation-delay:.06s}
+  html.glass body.pg-enter #app > section:not(.hidden) > :nth-child(3){animation-delay:.12s}
+  html.glass body.pg-enter #app > section:not(.hidden) > :nth-child(n+4){animation-delay:.18s}
+  @media (prefers-reduced-motion:reduce){html.glass *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
@@ -644,6 +728,7 @@
 
   <!-- ═══ الرئيسية (2 Dec 2026) ═══ -->
   <section id="t-home" class="hidden">
+    <div id="hmHello"><h1></h1><p></p><div class="chips"></div></div>
     <div class="hm-top"><label><input type="checkbox" id="hmMocks" onchange="loadHome()"> ورّيني مع الوهميين</label>
       <span id="hmNote" style="margin-inline-start:auto"></span></div>
     <div class="hm-kpis">
@@ -5575,6 +5660,110 @@ $('saveAdminBtn').onclick = async () => {
 };
 
 boot();
+
+/* ─── ✨ GLASS look (3 Dec 2026): skin + sliding menu pill + page enter + rolling numbers + home greeting.
+   Switch app_settings.dashboard_look = glass | classic (mgmt_dash_ui / mgmt_dash_look_set). Classic = the old look, nothing removed. ─── */
+let dashLook = store.get('mgmt_look', 'glass'), glassPill = null, gAttn = { support: 0, reports: 0 };
+function applyLook(v) {
+  dashLook = v === 'classic' ? 'classic' : 'glass'; store.set('mgmt_look', dashLook);
+  document.documentElement.classList.toggle('glass', dashLook === 'glass');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dashLook === 'glass' ? '#0A0A0D' : '#0B0B0F');
+}
+applyLook(dashLook);
+async function loadDashUi() {
+  const { data } = await sb.rpc('mgmt_dash_ui');
+  if (data?.look && data.look !== dashLook) { applyLook(data.look); renderDrawer(); }
+}
+async function setDashLook(v) {
+  const { error } = await sb.rpc('mgmt_dash_look_set', { p_look: v });
+  if (error) { alert(errText(error)); return; }
+  applyLook(v); renderDrawer();
+}
+// side menu: white pill slides from the old item to the new one; red counts on support / reports; look switch (super admin)
+const _renderDrawerClassic = renderDrawer;
+renderDrawer = function () {
+  _renderDrawerClassic();
+  const el = $('drawer'); if (!el || !me || dashLook !== 'glass') return;
+  el.querySelectorAll('.it').forEach(b => {
+    const on = b.getAttribute('onclick') || '', n = on.includes("'support'") ? gAttn.support : on.includes("'reports'") ? gAttn.reports : 0;
+    if (n) b.insertAdjacentHTML('beforeend', `<span class="dbadge">${fmt(n)}</span>`);
+  });
+  if (me.role === 'SUPER_ADMIN') el.insertAdjacentHTML('beforeend',
+    `<div class="g">شكل الداشبورد</div><div class="look"><button class="on">✨ جديد</button><button onclick="setDashLook('classic')">كلاسيك</button></div>`);
+  const target = el.querySelector('.sub.on') || el.querySelector('.it.on');
+  const pill = document.createElement('div'); pill.className = 'gpill'; el.prepend(pill);
+  if (!target) { glassPill = null; return; }
+  const r = target.getBoundingClientRect(), d = el.getBoundingClientRect();
+  const next = { x: r.left - d.left - el.clientLeft, y: r.top - d.top - el.clientTop + el.scrollTop, w: r.width, h: r.height };
+  const put = p => { pill.style.width = p.w + 'px'; pill.style.height = p.h + 'px'; pill.style.transform = `translate(${p.x}px,${p.y}px)`; };
+  if (glassPill && r.width) { put(glassPill); pill.getBoundingClientRect(); pill.classList.add('mv'); }
+  put(next); glassPill = r.width ? next : null;
+};
+// classic users get a way back to the new look from the menu
+const _renderDrawerGlass = renderDrawer;
+renderDrawer = function () {
+  _renderDrawerGlass();
+  const el = $('drawer');
+  if (el && me && dashLook !== 'glass' && me.role === 'SUPER_ADMIN')
+    el.insertAdjacentHTML('beforeend', `<div class="g">شكل الداشبورد</div><button class="it" onclick="setDashLook('glass')">✨ الشكل الجديد</button>`);
+};
+// rolling numbers: KPI numbers count up when they are filled right after opening a page
+const gRolling = new WeakSet();
+function gRoll(el) {
+  const txt = el.textContent.trim(), m = txt.match(/^([\d,]+(?:\.\d+)?)(%?)$/);
+  if (!m || gRolling.has(el)) return;
+  const n = +m[1].replace(/,/g, ''), dec = (m[1].split('.')[1] || '').length, t0 = performance.now(), D = 900;
+  if (!n) return;
+  gRolling.add(el);
+  const f = t => {
+    const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 4);
+    el.textContent = p < 1 ? (n * e).toLocaleString('en', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[2] : txt;
+    if (p < 1) requestAnimationFrame(f); else gRolling.delete(el);
+  };
+  requestAnimationFrame(f);
+}
+let gEnterT = null;
+const gObs = new MutationObserver(ms => {
+  if (dashLook !== 'glass' || !document.body.classList.contains('pg-enter')) return;
+  ms.forEach(mu => {
+    const el = mu.target.nodeType === 3 ? mu.target.parentElement : mu.target;
+    const b = el?.closest?.('.hm-k b');
+    if (b && !gRolling.has(b)) gRoll(b);
+  });
+});
+gObs.observe(document.getElementById('app'), { subtree: true, childList: true, characterData: true });
+// page enter: replay the rise animation on every page change
+const _goClassic = go; let gUiLoaded = false;
+go = function (t) {
+  if (dashLook === 'glass') {
+    document.body.classList.remove('pg-enter'); void document.body.offsetWidth; document.body.classList.add('pg-enter');
+    clearTimeout(gEnterT); gEnterT = setTimeout(() => document.body.classList.remove('pg-enter'), 1600);
+  }
+  _goClassic(t);
+  if (!gUiLoaded && me) { gUiLoaded = true; loadDashUi(); }
+  if (t === 'home') gHello();
+};
+// home greeting + what needs attention (support + reports, only for admins who have those pages)
+async function gHello() {
+  const el = $('hmHello'); if (!el) return;
+  const h = +new Date().toLocaleString('en-US', { timeZone: 'Africa/Cairo', hour: 'numeric', hour12: false });
+  const name = (me?.email || '').split('@')[0].split(/[._\d]/)[0];
+  const day = new Date().toLocaleDateString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' });
+  el.querySelector('h1').textContent = (h < 12 ? 'صباح الخير' : 'مساء الخير') + (name ? '، ' + name : '');
+  el.querySelector('p').textContent = day;
+  const jobs = [];
+  if (has('support')) jobs.push(sb.rpc('mgmt_support_list', { p_status: 'open' }).then(({ data }) => { gAttn.support = data?.counts?.open || 0; }));
+  if (has('content')) jobs.push(sb.rpc('mgmt_reports_list', { p: { status: 'open' } }).then(({ data }) => { gAttn.reports = (data || []).length; }));
+  await Promise.all(jobs);
+  const chips = [];
+  if (gAttn.support) chips.push(`<button class="chip" onclick="navTo('ctl','support','support')">${fmt(gAttn.support)} رسالة دعم جديدة</button>`);
+  if (gAttn.reports) chips.push(`<button class="chip" onclick="navTo('ctl','reports','reports')">${fmt(gAttn.reports)} محتوى عليه بلاغات</button>`);
+  if (jobs.length && !chips.length) chips.push('<span class="chip ok">مفيش حاجة مستنياك ✓</span>');
+  el.querySelector('.chips').innerHTML = chips.join('');
+  el.querySelector('p').textContent = day + (chips.length && gAttn.support + gAttn.reports ? ` · عندك ${fmt(gAttn.support + gAttn.reports)} حاجة محتاجة انتباهك` : '');
+  renderDrawer();
+}
+if (dashLook === 'glass') Chart.defaults.borderColor = 'rgba(255,255,255,.07)';
 </script>
 <div class="drawer-shade hidden" id="drawerShade" onclick="toggleDrawer(false)"></div>
 <aside class="drawer" id="drawer"></aside>
