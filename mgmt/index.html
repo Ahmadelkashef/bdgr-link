@@ -589,6 +589,22 @@
   .pk-mode{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:8px;font-size:13px;line-height:1.6}
   .pk-mode.on{border-color:var(--gold)} .pk-mode b{display:block;font-size:14px}
   .pk-mode button{flex:none;padding:8px 12px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:800;font-size:12.5px;cursor:pointer}
+  .pk-view{display:flex;gap:6px;margin:4px 2px 8px}
+  .pk-view button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:800;font-size:12.5px;cursor:pointer}
+  .pk-view button.on{background:#fff;color:#000;border-color:#fff}
+  .pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:6px}
+  .pk-tile{position:relative;border-radius:12px;overflow:hidden;background:var(--card);border:2px solid transparent;cursor:pointer;user-select:none}
+  .pk-tile .ph{aspect-ratio:1/1;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--muted)}
+  .pk-tile .ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .pk-tile .ck{position:absolute;top:6px;inset-inline-start:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#000}
+  .pk-tile.on{border-color:var(--gold)}
+  .pk-tile.on .ck{background:var(--gold);border-color:var(--gold)}
+  .pk-tile:not(.on) .ph{opacity:.55}
+  .pk-tile .chg{position:absolute;top:6px;inset-inline-end:6px;font-size:10px;font-weight:900;border-radius:6px;padding:1px 5px}
+  .pk-tile .chg.add{background:#22c55e;color:#000} .pk-tile .chg.rem{background:#ef4444;color:#fff}
+  .pk-tile .tx{padding:5px 6px 7px}
+  .pk-tile .tx b{display:block;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pk-tile .tx small{display:block;color:var(--muted);font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pk-team{display:flex;align-items:center;gap:8px;margin:14px 2px 4px;font-weight:900;font-size:14px}
   .pk-team small{color:var(--muted);font-weight:700;font-size:12px}
   .pk-team button{margin-inline-start:auto;padding:5px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-weight:800;font-size:11.5px;cursor:pointer}
@@ -1241,6 +1257,7 @@
       <select id="pkPicked" class="aw-sel" style="min-width:0;flex:1"><option value="">الكل</option><option value="1">المتعلّم عليهم بس</option><option value="0">اللي مش متعلّم عليهم</option></select>
     </div>
     <div class="aw-head"><input id="pkQ" class="in" placeholder="🔍 دور بالاسم" style="padding:11px 12px"></div>
+    <div class="pk-view"><button id="pkVGrid" onclick="pkView('grid')">🖼️ صور</button><button id="pkVList" onclick="pkView('list')">☰ ليستة</button></div>
     <div class="pk-all" id="pkAll"><button onclick="pkAllSet(true)">✓ علّم الكل</button><button onclick="pkAllSet(false)">✕ شيل الكل</button></div>
     <p class="aw-sum" id="pkSum"></p>
     <div id="pkList"></div>
@@ -2689,9 +2706,21 @@ function pkRender() {
     const k = g.filter(x => PK.sel.has(x.id)).length;
     return `<div class="pk-team">${esc(g[0].team_ar || g[0].team_en)} <small>${k}/${g.length}</small>
       ${done || pkPast() ? '' : `<button onclick="pkTeamSet('${g[0].team_id}',true)">علّم الكل</button><button style="margin-inline-start:0" onclick="pkTeamSet('${g[0].team_id}',false)">شيل الكل</button>`}</div>`
-      + g.map(pkRow).join('');
+      + (pkGrid() ? `<div class="pk-grid">${g.map(pkTile).join('')}</div>` : g.map(pkRow).join(''));
   }).join('') || '<p class="hint">مفيش لعيبة بالفلتر ده.</p>';
+  $('pkVGrid').classList.toggle('on', pkGrid()); $('pkVList').classList.toggle('on', !pkGrid());
   pkBar();
+}
+const pkGrid = () => store.get('pk_view', 'grid') !== 'list';
+function pkView(v) { store.set('pk_view', v); if (PK.data) pkRender(); }
+function pkTile(it) {
+  const on = PK.sel.has(it.id), was = PK.orig.has(it.id);
+  const chg = on === was ? '' : on ? '<span class="chg add">+ جديد</span>' : '<span class="chg rem">− هيتشال</span>';
+  const sq = it.real_squads ? ` · ${it.real_squads} 👥` : '';
+  return `<div class="pk-tile ${on ? 'on' : ''}" id="pk-${it.id}" onclick="pkToggle('${it.id}')" title="${esc(it.name_en)}${sq}">
+    <div class="ph">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : '👤'}</div>
+    <span class="ck">${on ? '✓' : ''}</span>${chg}
+    <div class="tx"><b>${esc(it.name_ar || it.name_en)}</b><small>${esc(PK_POS[it.exact_position] || it.exact_position || it.position || '')} · ${pkMv(it.mv)}</small></div></div>`;
 }
 function pkRow(it) {
   const sq = it.real_squads ? ` · في ${it.real_squads} تشكيلة حقيقية` : '';
