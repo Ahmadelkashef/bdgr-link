@@ -1147,7 +1147,9 @@
 
   <!-- ═══ 🛡️ شعارات الفرق (perm fantasy) ═══ -->
   <section id="t-tlogos" class="hidden">
-    <div class="aw-head"><select id="tlView" class="aw-sel" style="min-width:0;flex:1"></select></div>
+    <div class="aw-head"><select id="tlView" class="aw-sel" style="min-width:0;flex:1"></select>
+      <button class="btn" style="flex:none" onclick="tlNew()">➕ نادي جديد</button></div>
+    <div id="tlNewBox"></div>
     <div id="tlAllF" class="hidden">
       <div class="aw-head">
         <select id="tlCountry" class="aw-sel" style="min-width:0;flex:1"></select>
@@ -1158,8 +1160,9 @@
     <p class="aw-sum" id="tlSum"></p>
     <div id="tlList"></div>
     <button class="btn hidden" id="tlMore" style="width:100%;margin-top:10px" onclick="loadTLogoList(true)">اعرض أكتر</button>
-    <p class="hint">الفريق اللي ملوش شعار بيظهر في الأبلكيشن كدرع فيه أول حروف اسمه (زي اللي هنا). الشعار: الصق لينك https ودوس "حفظ"، أو "📁 رفع" (SVG بيترفع زي ما هو، والصور بتتصغّر لـ 256).</p>
+    <p class="hint">كل نادي: الاسم، البلد، <b>اللون</b> (خلفية بطاقة اللعيب في الأبلكيشن)، الشعار والفيديو. كل حاجة بتتربط بـ ID النادي، والملفات بتترفع في فولدر النادي بس، وبتبان في الأبلكيشن على طول من غير بيلد. النادي اللي ملوش شعار بيظهر كدرع بأول حروف اسمه. الشعار: لينك https أو "📁 رفع" (SVG زي ما هو، والصور بتتصغّر لـ 256). الفيديو: mp4 لحد 20 ميجا.</p>
     <input type="file" id="tlFile" class="hidden" accept="image/svg+xml,image/png,image/webp,image/jpeg">
+    <datalist id="tlCountries"></datalist>
   </section>
 
   <!-- ═══ الأدمنز (كنترول، سوبر أدمن بس) ═══ -->
@@ -1729,7 +1732,7 @@ const NAV = {
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fstats', 'أرقام الجولة'], ['fnum', 'المشاركين كل جولة']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
   ctl: [
-    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', 'شعارات الفرق'], ['awards', 'صور الكسبانين']] },
+    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', '🛡️ الأندية'], ['awards', 'صور الكسبانين']] },
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
@@ -3401,10 +3404,12 @@ async function loadTLogos() {
     if (error) { $('tlList').innerHTML = `<p class="hint">${errText(error)}</p>`; return; }
     TL.f = data;
     const ev = (data.events || []).map(e => `<option value="${e.id}">⚽ ماتشات الجولة ${e.round_no} · ${e.type === 'LOCAL' ? '🇪🇬 محلي' : '🌍 عالمي'}${e.status === 'FINISHED' ? ' (خلصت)' : ''}</option>`).join('');
-    $('tlView').innerHTML = ev + '<option value="all">🛡️ كل الفرق</option>';
-    $('tlCountry').innerHTML = '<option value="">كل البلاد</option>' + (data.countries || []).map(c => `<option>${esc(c)}</option>`).join('');
+    $('tlView').innerHTML = '<option value="all">🛡️ كل الأندية (بالبلد)</option>' + ev;
+    $('tlCountries').innerHTML = (data.countries || []).filter(c => c !== '—').map(c => `<option value="${esc(c)}">`).join('');
+    const keepC = store.get('tl_country', '');
+    $('tlCountry').innerHTML = '<option value="">كل البلاد</option>' + (data.countries || []).map(c => `<option ${c === keepC ? 'selected' : ''}>${esc(c)}</option>`).join('');
     $('tlView').onchange = () => loadTLogoList();
-    $('tlCountry').onchange = () => loadTLogoList();
+    $('tlCountry').onchange = () => { store.set('tl_country', $('tlCountry').value); loadTLogoList(); };
     $('tlMissing').onchange = () => loadTLogoList();
     $('tlQ').oninput = () => { clearTimeout(TL.timer); TL.timer = setTimeout(() => loadTLogoList(), 400); };
   }
@@ -3436,15 +3441,62 @@ async function loadTLogoList(more) {
   $('tlList').innerHTML = TL.items.map(t => `<div class="ph-card" id="tlc-${t.id}">${tlCard(t)}</div>`).join('') || '<p class="hint">مفيش فرق بالفلتر ده.</p>';
 }
 function tlCard(t) {
-  const ext = /^https:\/\//.test(t.path || '');
+  const ext = /^https:\/\//.test(t.path || ''), vext = /^https:\/\//.test(t.video_path || '');
   const st = !t.path ? 'من غير شعار: بيظهر درع بالحروف' : ext ? '🔗 لينك من بره' : '📦 ملف في الستورج: ' + esc(String(t.path).split('/').pop());
-  return `<div class="ph-top">${tlCrest(t)}<div><b>${esc(t.name_ar || t.name_en)}</b><small><bdi dir="ltr">${esc(t.name_en)}</bdi> · ${esc(t.country || '—')} · ${t.players ? t.players + ' لعيب' : 'من غير لعيبة'}</small></div></div>
+  const vst = !t.video_path ? 'فاضية' : vext ? '🔗 لينك من بره' : '📦 ملف في الستورج: ' + esc(String(t.video_path).split('/').pop());
+  const col = t.color || '';
+  return `<div class="ph-top">${tlCrest(t)}<div style="flex:1"><b>${esc(t.name_ar || t.name_en)}</b><small><bdi dir="ltr">${esc(t.name_en)}</bdi> · ${esc(t.country || '—')} · ${t.players ? t.players + ' لعيب' : 'من غير لعيبة'}</small></div>
+      <span title="لون النادي" style="width:22px;height:22px;border-radius:7px;flex:none;border:1px solid var(--line);background:${col ? esc(col) : 'repeating-linear-gradient(45deg,#555 0 4px,#333 4px 8px)'}"></span></div>
     <div class="ph-slot"><span class="lb">الشعار</span>
       <input id="tli-${t.id}" value="${ext ? esc(t.path) : ''}" placeholder="https://…">
       <button class="save" onclick="tlSaveLink('${t.id}')">حفظ</button>
       <button onclick="tlPick('${t.id}')">📁 رفع</button>
       ${t.path ? `<button title="شيل الشعار" onclick="tlClear('${t.id}')">🗑️</button>` : ''}
-      <div class="st" id="tls-${t.id}">${st}</div></div>`;
+      <div class="st" id="tls-${t.id}">${st}</div></div>
+    <div class="ph-slot"><span class="lb">الفيديو</span><span class="pv">${t.video_url ? `<a href="${esc(t.video_url)}" target="_blank" rel="noopener">▶</a>` : '—'}</span>
+      <input id="tlv-${t.id}" value="${vext ? esc(t.video_path) : ''}" placeholder="https://…">
+      <button class="save" onclick="tlSaveLink('${t.id}','video')">حفظ</button>
+      <button onclick="tlPick('${t.id}','video')">📁 رفع</button>
+      ${t.video_path ? `<button title="شيل الفيديو" onclick="tlClear('${t.id}','video')">🗑️</button>` : ''}
+      <div class="st" id="tlsv-${t.id}">${vst}</div></div>
+    <div class="ph-slot" style="margin-top:10px">
+      <button onclick="tlEditInfo('${t.id}')">✏️ الاسم والبلد واللون</button>
+      ${t.players ? `<button onclick="tlPlayers('${t.id}','${esc(t.country || '')}')">👥 صور لعيبته</button>` : ''}</div>
+    <div id="tlinfo-${t.id}"></div>`;
+}
+const TL_COLORS = ['#C8102E','#E53935','#FFFFFF','#111111','#1E3A8A','#6CABDD','#0B3D91','#FDB913','#00843D','#7A263A','#EF0107','#A50044','#FCBF0F','#F7A8B8'];
+function tlInfoForm(t, box) {
+  const c = (t && t.color) || '';
+  box.innerHTML = `<div class="ph-card" style="border-color:var(--gold)">
+    <div class="ph-slot"><span class="lb">الاسم EN</span><input id="tf-en" value="${esc(t?.name_en || '')}" placeholder="Al Ahly"></div>
+    <div class="ph-slot"><span class="lb">الاسم عربي</span><input id="tf-ar" style="direction:rtl" value="${esc(t?.name_ar || '')}" placeholder="الأهلي"></div>
+    <div class="ph-slot"><span class="lb">البلد</span><input id="tf-c" list="tlCountries" value="${esc(t?.country || store.get('tl_country', '') || '')}" placeholder="Egypt"></div>
+    <div class="ph-slot"><span class="lb">اللون</span><input type="color" id="tf-col" value="${c || '#555555'}" style="flex:none;min-width:0;width:46px;height:38px;padding:2px">
+      <label style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="tf-nocol" ${c ? '' : 'checked'} style="min-width:0;flex:none"> سيبه زي ما هو</label>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;width:100%;padding-inline-start:80px">${TL_COLORS.map(x => `<span onclick="$('tf-col').value='${x}';$('tf-nocol').checked=false" style="width:22px;height:22px;border-radius:6px;background:${x};border:1px solid var(--line);cursor:pointer"></span>`).join('')}</div></div>
+    <div class="ph-slot"><button class="save" onclick="tlSaveInfo(${t ? `'${t.id}'` : 'null'})">${t ? 'حفظ' : '➕ ضيف النادي'}</button><button onclick="this.closest('.ph-card').parentNode.innerHTML=''">إلغاء</button>
+      <div class="st" id="tf-st"></div></div></div>`;
+}
+function tlNew() { const b = $('tlNewBox'); if (b.innerHTML) { b.innerHTML = ''; return; } tlInfoForm(null, b); }
+function tlEditInfo(id) { const b = $('tlinfo-' + id); if (!b) return; if (b.innerHTML) { b.innerHTML = ''; return; } tlInfoForm(TL.teams[id], b); }
+async function tlSaveInfo(id) {
+  const p = { id, name_en: $('tf-en').value.trim(), name_ar: $('tf-ar').value.trim(), country: $('tf-c').value.trim(), color: $('tf-nocol').checked ? '' : $('tf-col').value };
+  const st = $('tf-st');
+  if (!p.name_en) { st.textContent = 'اكتب الاسم بالإنجليزي.'; st.className = 'st err'; return; }
+  st.textContent = 'بنحفظ…'; st.className = 'st';
+  const { data, error } = await sb.rpc('mgmt_team_save', { p });
+  if (error) { const m = error.message || ''; st.textContent = m.includes('team_exists') ? 'النادي ده موجود بالفعل في نفس البلد.' : m.includes('bad_color') ? 'اللون مش مظبوط.' : m.includes('bad_name') ? 'الاسم فاضي أو طويل.' : errText(error); st.className = 'st err'; return; }
+  TL.f = null;
+  if (!id) { $('tlNewBox').innerHTML = ''; store.set('tl_country', p.country); }
+  await loadTLogos();
+  if (!id) { $('tlView').value = 'all'; $('tlQ').value = p.name_en; await loadTLogoList(); }
+  const e = $('tls-' + (id || data.id)); if (e) { e.textContent = id ? '✅ اتحفظ' : '✅ النادي اتضاف · حط الشعار والفيديو'; e.className = 'st ok'; }
+}
+function tlPlayers(id, country) {
+  store.set('ph_country', country || '');
+  navTo('ctl', 'fantasy', 'pphotos');
+  const go = () => { if (!PH.filters || !$('phTeam').querySelector(`option[value="${id}"]`)) return setTimeout(go, 150); $('phTeam').value = id; loadPPhotoList(); };
+  setTimeout(go, 150);
 }
 // في عرض الماتشات: "➕ شعار" بيفتح نفس الخانة تحت الماتش
 function tlEdit(id) {
@@ -3452,41 +3504,50 @@ function tlEdit(id) {
   if (box.innerHTML) { box.innerHTML = ''; return; }
   box.innerHTML = `<div class="ph-card" id="tlc-${id}">${tlCard(TL.teams[id])}</div>`;
 }
-function tlStatus(id, t, cls) { const e = $('tls-' + id); if (e) { e.textContent = t; e.className = 'st ' + (cls || ''); } }
-async function tlSet(id, value) {
-  const { data, error } = await sb.rpc('mgmt_team_logo_set', { p: { team_id: id, value } });
-  if (error) { const m = error.message || ''; tlStatus(id, TL_ERR[Object.keys(TL_ERR).find(x => m.includes(x))] || errText(error), 'err'); return false; }
+function tlStatus(id, t, cls, k) { const e = $((k === 'video' ? 'tlsv-' : 'tls-') + id); if (e) { e.textContent = t; e.className = 'st ' + (cls || ''); } }
+async function tlSet(id, value, k) {
+  const { data, error } = await sb.rpc('mgmt_team_logo_set', { p: { team_id: id, value, kind: k === 'video' ? 'video' : 'logo' } });
+  if (error) { const m = error.message || ''; tlStatus(id, TL_ERR[Object.keys(TL_ERR).find(x => m.includes(x))] || errText(error), 'err', k); return false; }
   if (data?.old_path) await sb.storage.from('Assets').remove([data.old_path]);   // الشعار القديم بتاع الفريق ده بس
   return true;
 }
-async function tlDone(id, msg) {
+async function tlDone(id, msg, k) {
   await loadTLogoList();
-  if ($('tlView').value !== 'all' && !TL.teams[id]?.url) tlEdit(id);
-  tlStatus(id, msg, 'ok');
+  if ($('tlView').value !== 'all' && !$('tlc-' + id)) tlEdit(id);
+  tlStatus(id, msg, 'ok', k);
 }
-async function tlSaveLink(id) {
-  const v = ($('tli-' + id).value || '').trim();
-  if (!/^https:\/\/\S+$/.test(v)) return tlStatus(id, TL_ERR.bad_link, 'err');
-  tlStatus(id, 'بنحفظ…');
-  if (await tlSet(id, v)) tlDone(id, '✅ اتحفظ');
+async function tlSaveLink(id, k) {
+  const v = ($((k === 'video' ? 'tlv-' : 'tli-') + id).value || '').trim();
+  if (!/^https:\/\/\S+$/.test(v)) return tlStatus(id, TL_ERR.bad_link, 'err', k);
+  tlStatus(id, 'بنحفظ…', '', k);
+  if (await tlSet(id, v, k)) tlDone(id, '✅ اتحفظ', k);
 }
-async function tlClear(id) {
-  if (!confirm('تشيل شعار الفريق ده؟ هيظهر مكانه الدرع بالحروف.')) return;
-  if (await tlSet(id, null)) tlDone(id, '✅ اتشال');
+async function tlClear(id, k) {
+  if (!confirm(k === 'video' ? 'تشيل فيديو النادي ده؟' : 'تشيل شعار الفريق ده؟ هيظهر مكانه الدرع بالحروف.')) return;
+  if (await tlSet(id, null, k)) tlDone(id, '✅ اتشال', k);
 }
-function tlPick(id) { TL.target = id; $('tlFile').value = ''; $('tlFile').click(); }
+function tlPick(id, k) {
+  TL.target = { id, k: k || 'logo' };
+  $('tlFile').accept = k === 'video' ? 'video/mp4' : 'image/svg+xml,image/png,image/webp,image/jpeg';
+  $('tlFile').value = ''; $('tlFile').click();
+}
 $('tlFile').onchange = async () => {
-  const f = $('tlFile').files[0], id = TL.target; if (!f || !id) return; TL.target = null;
+  const f = $('tlFile').files[0], t = TL.target; if (!f || !t) return; TL.target = null;
+  const { id, k } = t;
   let body = f, type = f.type, ext = 'svg';
   try {
-    if (f.type === 'image/svg+xml') { if (f.size > 300 * 1024) return tlStatus(id, 'الـ SVG أكبر من 300 KB.', 'err'); }
+    if (k === 'video') {
+      if (f.type !== 'video/mp4') return tlStatus(id, 'الفيديو لازم يبقى mp4.', 'err', k);
+      if (f.size > 20 * 1024 * 1024) return tlStatus(id, 'الفيديو أكبر من 20 ميجا.', 'err', k);
+      ext = 'mp4';
+    } else if (f.type === 'image/svg+xml') { if (f.size > 300 * 1024) return tlStatus(id, 'الـ SVG أكبر من 300 KB.', 'err'); }
     else { tlStatus(id, 'بنصغّر الصورة…'); const r = await phShrink(f, 256); body = r.blob; type = r.type; ext = r.ext; }
-  } catch (e) { return tlStatus(id, e.message || 'مقدرناش نقرا الملف', 'err'); }
-  const path = `football/teams/${id}/logo_${Date.now()}.${ext}`;   // اسم جديد كل مرة → الموبايلات تنزّل الجديد
-  tlStatus(id, `بنرفع… (${Math.round(body.size / 1024)} KB)`);
+  } catch (e) { return tlStatus(id, e.message || 'مقدرناش نقرا الملف', 'err', k); }
+  const path = `football/teams/${id}/${k === 'video' ? 'video' : 'logo'}_${Date.now()}.${ext}`;   // فولدر النادي بس + اسم جديد كل مرة
+  tlStatus(id, `بنرفع… (${Math.round(body.size / 1024)} KB)`, '', k);
   const up = await sb.storage.from('Assets').upload(path, body, { contentType: type, upsert: false, cacheControl: '31536000' });
-  if (up.error) return tlStatus(id, 'فشل الرفع: ' + up.error.message, 'err');
-  if (await tlSet(id, path)) tlDone(id, '✅ اترفع واتحفظ');
+  if (up.error) return tlStatus(id, 'فشل الرفع: ' + up.error.message, 'err', k);
+  if (await tlSet(id, path, k)) tlDone(id, '✅ اترفع واتحفظ', k);
   else await sb.storage.from('Assets').remove([path]);
 };
 
