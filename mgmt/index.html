@@ -920,6 +920,17 @@
       <div class="cr-sw"><label><input type="checkbox" id="crUiEv"> الأحداث (أجوان، كروت، جزاء)</label><label><input type="checkbox" id="crUiLu"> التشكيلة</label></div>
       <p class="hint">بيتطبق على طول من غير بيلد. التشكيلة مقفولة لأننا مش بندخّل لاين أب.</p></div>
   </section>
+  <!-- ═══ نقط الدرافت (كنترول, 3 Dec 2026): رقم للكل أو رقم لكل مركز ═══ -->
+  <section id="t-dpts" class="hidden">
+    <div class="card"><h3>🎯 نقط الدرافت</h3>
+      <p class="hint">كل بند: يا رقم واحد للكل، يا "حسب المركز" (حارس · دفاع · وسط · هجوم). الهجوم = الجناحين + المهاجم. بيتطبق على جولات الدرافت الجديدة (قواعد 2) لما النقط تتحسب، من غير بيلد. الجولات اللي اتقفلت قبل كده ما بتتغيرش إلا لو اتحسبت تاني.</p>
+      <div id="dpRows"><p class="hint">بنحمّل…</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn go" id="dpSave">💾 حفظ</button>
+        <button class="btn" id="dpReset">↺ رجّع الأرقام الأصلية</button>
+        <span class="hint" id="dpInfo"></span></div>
+    </div>
+  </section>
   <!-- ═══ فتح جولة (كنترول, 2 Dec 2026): مسودة → مجدولة → مفتوحة → مستنية النتايج → اتقفلت ═══ -->
   <section id="t-open" class="hidden">
     <div class="aw-head">
@@ -1732,7 +1743,7 @@ const NAV = {
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fstats', 'أرقام الجولة'], ['fnum', 'المشاركين كل جولة']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
   ctl: [
-    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'التحديات'], ['pphotos', 'صور اللعيبة'], ['tlogos', '🛡️ الأندية'], ['awards', 'صور الكسبانين']] },
+    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'التحديات'], ['dpts', '🎯 نقط الدرافت'], ['pphotos', 'صور اللعيبة'], ['tlogos', '🛡️ الأندية'], ['awards', 'صور الكسبانين']] },
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
@@ -1740,7 +1751,7 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2227,6 +2238,7 @@ function go(t) {
   if (t === 'ppicks') loadPPicks();
   if (t === 'bcup') loadBCup();
   if (t === 'bleague') { loadBLeague(); tzLoad('badger_league'); }
+  if (t === 'dpts') loadDpts();
   if (t === 'chtexts') { loadChTexts(); chLoad(); tzLoad('challenges'); }
   if (t === 'pphotos') loadPPhotos();
   if (t === 'tlogos') loadTLogos();
@@ -3053,6 +3065,58 @@ async function puSavePrices() {
   const { error } = await sb.rpc('mgmt_provider_prices_save', { p: { plans, ads } });
   if (error) return alert(errText(error));
   alert('اتحفظ ✓'); loadProvUp();
+}
+// ═══ نقط الدرافت (3 Dec 2026) ═══
+const DP_ITEMS = [['full','لعب الماتش كله (أساسي ومخرجش)'],['part','لعب جزء (اتغيّر أو نزل بديل)'],['goal','جون'],['assist','أسيست'],['cs','كلين شيت'],['pen_saved','صد ضربة جزا'],['yellow','كارت أصفر'],['red','كارت أحمر'],['own_goal','هدف في نفسه'],['pen_miss','ضربة جزا ضايعة']];
+const DP_G = [['GK','حارس'],['DEF','دفاع'],['MID','وسط'],['ATT','هجوم']];
+let DP = { items: {}, defaults: {} };
+async function loadDpts() {
+  const { data, error } = await sb.rpc('mgmt_draft_pts_get');
+  if (error) { $('dpRows').innerHTML = `<p class="hint">${esc(errText(error))}</p>`; return; }
+  DP = data; dpDraw();
+  $('dpSave').onclick = dpSave;
+  $('dpReset').onclick = async () => {
+    if (!confirm('ترجّع كل الأرقام للأصلية؟')) return;
+    const { data, error } = await sb.rpc('mgmt_draft_pts_save', { p: { reset: true } });
+    if (error) return alert(errText(error));
+    DP = data; dpDraw(); $('dpInfo').textContent = '✓ رجعت للأصلية';
+  };
+}
+function dpDraw() {
+  const box = (id, v) => `<input type="number" step="1" min="-50" max="50" id="${id}" value="${v}" style="width:64px;text-align:center">`;
+  $('dpRows').innerHTML = DP_ITEMS.map(([k, ar]) => {
+    const v = DP.items[k], per = v !== null && typeof v === 'object';
+    const d = DP.defaults[k], dTxt = typeof d === 'object' ? DP_G.map(([g, a]) => a + ' ' + d[g]).join(' · ') : 'الكل ' + d;
+    const one = per ? (v.GK ?? 0) : v;
+    return `<div class="dp-row" style="border-bottom:1px solid var(--line,#333);padding:10px 0">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;min-width:150px">${ar}</b>
+        <label style="font-size:13px"><input type="checkbox" id="dpPer_${k}" ${per ? 'checked' : ''}> حسب المركز</label></div>
+      <div id="dpOne_${k}" style="margin-top:6px;${per ? 'display:none' : ''}">الكل ${box('dp_' + k, one)}</div>
+      <div id="dpPerBox_${k}" style="margin-top:6px;display:${per ? 'flex' : 'none'};gap:10px;flex-wrap:wrap">
+        ${DP_G.map(([g, a]) => `<span>${a} ${box('dp_' + k + '_' + g, per ? (v[g] ?? 0) : v)}</span>`).join('')}</div>
+      <div class="hint" style="margin-top:4px">الأصلي: ${dTxt}</div></div>`;
+  }).join('');
+  DP_ITEMS.forEach(([k]) => {
+    $('dpPer_' + k).onchange = e => {
+      const on = e.target.checked;
+      if (on) DP_G.forEach(([g]) => $('dp_' + k + '_' + g).value = $('dp_' + k).value);
+      else $('dp_' + k).value = $('dp_' + k + '_GK').value;
+      $('dpOne_' + k).style.display = on ? 'none' : '';
+      $('dpPerBox_' + k).style.display = on ? 'flex' : 'none';
+    };
+  });
+  $('dpInfo').textContent = DP.updated_at ? 'آخر تعديل: ' + new Date(DP.updated_at).toLocaleString('ar-EG') : '';
+}
+async function dpSave() {
+  const items = {}, num = id => { const n = Number($(id).value); if (!Number.isInteger(n) || n < -50 || n > 50) throw id; return n; };
+  try {
+    DP_ITEMS.forEach(([k]) => {
+      items[k] = $('dpPer_' + k).checked ? Object.fromEntries(DP_G.map(([g]) => [g, num('dp_' + k + '_' + g)])) : num('dp_' + k);
+    });
+  } catch (e) { $(e).focus(); return alert('الأرقام لازم تكون صحيحة من -50 لـ 50'); }
+  const { data, error } = await sb.rpc('mgmt_draft_pts_save', { p: { items } });
+  if (error) return alert(errText(error));
+  DP = data; dpDraw(); $('dpInfo').textContent = '✓ اتحفظ';
 }
 async function loadChTexts() {
   const { data, error } = await sb.rpc('mgmt_challenge_texts_get');
