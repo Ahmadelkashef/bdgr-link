@@ -3067,7 +3067,7 @@ async function puSavePrices() {
   alert('اتحفظ ✓'); loadProvUp();
 }
 // ═══ نقط الدرافت (3 Dec 2026) ═══
-const DP_ITEMS = [['full','لعب الماتش كله (أساسي ومخرجش)'],['part','لعب جزء (اتغيّر أو نزل بديل)'],['goal','جون'],['assist','أسيست'],['cs','كلين شيت'],['pen_saved','صد ضربة جزا'],['yellow','كارت أصفر'],['red','كارت أحمر'],['own_goal','هدف في نفسه'],['pen_miss','ضربة جزا ضايعة']];
+const DP_ITEMS = [['full','لعب الماتش كله (أساسي ومخرجش)'],['part','لعب جزء (اتغيّر أو نزل بديل)'],['goal','جون'],['assist','أسيست'],['cs','كلين شيت'],['pen_saved','صد ضربة جزا'],['yellow','كارت أصفر'],['red','كارت أحمر'],['own_goal','هدف في نفسه'],['pen_miss','ضربة جزا ضايعة'],['captain','الكابتن (× كام) · النائب لو الكابتن ملعبش']];
 const DP_G = [['GK','حارس'],['DEF','دفاع'],['MID','وسط'],['ATT','هجوم']];
 let DP = { items: {}, defaults: {} };
 async function loadDpts() {
@@ -3108,12 +3108,12 @@ function dpDraw() {
   $('dpInfo').textContent = DP.updated_at ? 'آخر تعديل: ' + new Date(DP.updated_at).toLocaleString('ar-EG') : '';
 }
 async function dpSave() {
-  const items = {}, num = id => { const n = Number($(id).value); if (!Number.isInteger(n) || n < -50 || n > 50) throw id; return n; };
+  const items = {}, num = id => { const n = Number($(id).value); const cap = id.startsWith('dp_captain'); if (!Number.isInteger(n) || n < (cap ? 1 : -50) || n > (cap ? 5 : 50)) throw id; return n; };
   try {
     DP_ITEMS.forEach(([k]) => {
       items[k] = $('dpPer_' + k).checked ? Object.fromEntries(DP_G.map(([g]) => [g, num('dp_' + k + '_' + g)])) : num('dp_' + k);
     });
-  } catch (e) { $(e).focus(); return alert('الأرقام لازم تكون صحيحة من -50 لـ 50'); }
+  } catch (e) { $(e).focus(); return alert('الأرقام لازم تكون صحيحة من -50 لـ 50 (الكابتن من 1 لـ 5)'); }
   const { data, error } = await sb.rpc('mgmt_draft_pts_save', { p: { items } });
   if (error) return alert(errText(error));
   DP = data; dpDraw(); $('dpInfo').textContent = '✓ اتحفظ';
