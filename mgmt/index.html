@@ -503,6 +503,15 @@
   .sp-msg small{display:block;color:var(--muted);font-size:10.5px;margin-top:4px}
   .sp-info{font-size:12px;color:var(--muted);line-height:1.8}
   /* 🧑 صور اللعيبة */
+  .st-crumb{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;font-size:13px;font-weight:700}
+  .st-crumb a{color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 9px;cursor:pointer;text-decoration:none}
+  .st-row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:6px}
+  .st-row .nm{flex:1;min-width:0;cursor:pointer}
+  .st-row .nm b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
+  .st-row .nm small{color:var(--muted);font-size:11.5px}
+  .st-row button{flex:none;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:6px 8px;font-size:14px;cursor:pointer}
+  .st-u{color:#2e7d32;font-weight:800}.st-x{color:var(--muted)}
+  .st-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}.st-bar i{display:block;height:100%;background:#e53935;width:0;transition:width .3s}
   .ph-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:8px}
   .ph-top{display:flex;align-items:center;gap:10px}
   .ph-top .av{width:44px;height:44px;border-radius:50%;background:var(--card2);object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden}
@@ -1242,6 +1251,23 @@
   </section>
 
   <!-- ═══ 🛡️ شعارات الفرق (perm fantasy) ═══ -->
+  <section id="t-storage" class="hidden">
+    <div class="aw-head"><select id="stBucket" class="aw-sel" style="min-width:0;flex:1" onchange="stOpen(this.value,'')"></select>
+      <button class="btn" style="flex:none" onclick="stLoad()">↻</button></div>
+    <div id="stCrumb" class="st-crumb"></div>
+    <p class="aw-sum" id="stSum"></p>
+    <div id="stHere"></div>
+    <div id="stList"></div>
+    <div id="stRun" class="ph-card hidden"></div>
+    <p class="hint">كل فولدر بيقولك فيه كام ملف و<b>كام منهم مستخدم</b> (مربوط بلاعب / نادي / بوست…). 🧹 = فضّي اللي جوه والفولدر يفضل موجود · 🗑️ = امسح الفولدر كله · ♻️ = امسح اللي مش مستخدم بس. في <b>Assets/football</b> تقدر تمسح نسخة هاجنج فيس كمان. المسح مالوش رجوع من الستورج (هاجنج فيس بيحتفظ بالتاريخ).</p>
+  </section>
+  <section id="t-managers" class="hidden">
+    <div class="ph-card" style="text-align:center;padding:28px 14px">
+      <div style="font-size:40px">👔</div>
+      <h3 style="margin:8px 0 4px">المدربين</h3>
+      <p class="aw-sum">لسه فاضية. الفولدر جاهز في الستورج وهاجنج فيس: <b dir="ltr">Assets/football/managers/&lt;id&gt;/</b> — نفس نظام اللعيبة والأندية لما نضيف المدربين.</p>
+    </div>
+  </section>
   <section id="t-tlogos" class="hidden">
     <div class="aw-head"><select id="tlView" class="aw-sel" style="min-width:0;flex:1"></select>
       <button class="btn" style="flex:none" onclick="tlNew()">➕ نادي جديد</button></div>
@@ -1828,15 +1854,16 @@ const NAV = {
     { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('dashboard') || has('fantasy'), subs: [['fstats', 'أرقام الجولة'], ['fnum', 'المشاركين كل جولة']] },
     { k: 'comp', ar: '🏆 المسابقات', ok: () => has('dashboard'), subs: [['teams', 'الفرق']] }, { k: 'feed', ar: '📰 الفيد', soon: true } ],
   ctl: [
-    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'التحديات'], ['dpts', '🎯 نقط الدرافت'], ['pphotos', 'صور اللعيبة'], ['tlogos', '🛡️ الأندية'], ['awards', 'صور الكسبانين']] },
+    { k: 'fantasy', ar: '⚽ الفانتازي', ok: () => has('fantasy'), subs: [['open', 'فتح جولة'], ['close', 'إقفال الجولة'], ['prices', 'الأسعار'], ['ppicks', 'لعيبة الجولة'], ['bcup', 'كاس بادجر'], ['bleague', 'دوري بادجر'], ['chtexts', 'التحديات'], ['dpts', '🎯 نقط الدرافت'], ['pphotos', 'صور اللعيبة'], ['tlogos', '🛡️ الأندية'], ['managers', '👔 المدربين'], ['awards', 'صور الكسبانين']] },
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
     { k: 'ads', ar: '📣 الإعلانات', ok: () => has('ads'), subs: [['ads', 'الحملات'], ['adslots', 'الأماكن']] },
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
+    { k: 'storage', ar: '🗄️ الاستورج', ok: () => me.role === 'SUPER_ADMIN', subs: [['storage', 'الملفات']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','storage','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2327,6 +2354,7 @@ function go(t) {
   if (t === 'chtexts') { loadChTexts(); chLoad(); tzLoad('challenges'); }
   if (t === 'pphotos') loadPPhotos();
   if (t === 'tlogos') loadTLogos();
+  if (t === 'storage') stLoad();
   if (t === 'official') loadOfficial();
   if (t === 'provreq') loadProvReq();
   if (t === 'provlist') loadProvList();
@@ -3471,7 +3499,7 @@ function phStatus(id, k, t, cls) { const e = $(`phs-${id}-${k}`); if (e) { e.tex
 async function phSet(id, k, value) {
   const { data, error } = await sb.rpc('mgmt_player_asset_set', { p: { player_id: id, kind: k, value } });
   if (error) { const m = (error.message || ''); phStatus(id, k, PH_ERR[Object.keys(PH_ERR).find(x => m.includes(x))] || errText(error), 'err'); return false; }
-  if (data?.old_path) await sb.storage.from('Assets').remove([data.old_path]);   // الملف القديم بتاع اللعيب ده بس
+  if (data?.old_path) { await sb.storage.from('Assets').remove([data.old_path]); hfDel([data.old_path]); }   // الملف القديم بتاع اللعيب ده بس (الستورج + هاجنج فيس)
   await phRefresh(id);
   return true;
 }
@@ -3533,8 +3561,11 @@ $('phFile').onchange = async () => {
   phStatus(id, k, `بنرفع… (${Math.round(body.size / 1024)} KB)`);
   const up = await sb.storage.from('Assets').upload(path, body, { contentType: type, upsert: false, cacheControl: '31536000' });
   if (up.error) return phStatus(id, k, 'فشل الرفع: ' + up.error.message, 'err');
+  phStatus(id, k, 'بنرفع نسخة على هاجنج فيس…');
+  const hf = await hfSync([path]);
+  if (!hf.ok) { await sb.storage.from('Assets').remove([path]); return phStatus(id, k, 'فشل الرفع على هاجنج فيس (' + hf.err + '). جرّب تاني.', 'err'); }
   if (await phSet(id, k, path)) phStatus(id, k, '✅ اترفع واتحفظ', 'ok');
-  else await sb.storage.from('Assets').remove([path]);
+  else { await sb.storage.from('Assets').remove([path]); hfDel([path]); }
 };
 
 /* ─── 🛡️ شعارات الفرق: لينك https أو ملف في Assets/football/teams/<id>/ ─── */
@@ -3657,7 +3688,7 @@ function tlStatus(id, t, cls, k) { const e = $((k === 'video' ? 'tlsv-' : 'tls-'
 async function tlSet(id, value, k) {
   const { data, error } = await sb.rpc('mgmt_team_logo_set', { p: { team_id: id, value, kind: k === 'video' ? 'video' : 'logo' } });
   if (error) { const m = error.message || ''; tlStatus(id, TL_ERR[Object.keys(TL_ERR).find(x => m.includes(x))] || errText(error), 'err', k); return false; }
-  if (data?.old_path) await sb.storage.from('Assets').remove([data.old_path]);   // الشعار القديم بتاع الفريق ده بس
+  if (data?.old_path) { await sb.storage.from('Assets').remove([data.old_path]); hfDel([data.old_path]); }   // الشعار القديم بتاع الفريق ده بس (الستورج + هاجنج فيس)
   return true;
 }
 async function tlDone(id, msg, k) {
@@ -3696,9 +3727,115 @@ $('tlFile').onchange = async () => {
   tlStatus(id, `بنرفع… (${Math.round(body.size / 1024)} KB)`, '', k);
   const up = await sb.storage.from('Assets').upload(path, body, { contentType: type, upsert: false, cacheControl: '31536000' });
   if (up.error) return tlStatus(id, 'فشل الرفع: ' + up.error.message, 'err', k);
+  tlStatus(id, 'بنرفع نسخة على هاجنج فيس…', '', k);
+  const hf = await hfSync([path]);
+  if (!hf.ok) { await sb.storage.from('Assets').remove([path]); return tlStatus(id, 'فشل الرفع على هاجنج فيس (' + hf.err + '). جرّب تاني.', 'err', k); }
   if (await tlSet(id, path, k)) tlDone(id, '✅ اترفع واتحفظ', k);
-  else await sb.storage.from('Assets').remove([path]);
+  else { await sb.storage.from('Assets').remove([path]); hfDel([path]); }
 };
+
+/* ─── نسخة هاجنج فيس: كل ملف في Assets/football/... ليه نسخة بنفس المسار في Meekkii/IPLAY ─── */
+const HF_PATH = /^football\/(players|teams|managers|competitions)\/[0-9a-f-]{36}\/[A-Za-z0-9_.-]{1,80}$/;
+async function assetsCall(body) {
+  try {
+    const { data, error } = await sb.functions.invoke('assets-sync', { body });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error + (j.message ? ': ' + j.message : ''); } catch (_) {} return { ok: false, err: m }; }
+    return data?.ok ? { ...data, ok: true } : { ok: false, err: data?.error || 'failed' };
+  } catch (e) { return { ok: false, err: e.message || 'failed' }; }
+}
+const hfSync = paths => assetsCall({ action: 'sync', items: paths.map(p => ({ path: p })), summary: 'dashboard upload' });
+async function hfDel(paths) {
+  const ok = paths.filter(p => HF_PATH.test(p)); let n = 0;
+  for (let i = 0; i < ok.length; i += 400) { const r = await assetsCall({ action: 'hf_delete', paths: ok.slice(i, i + 400), summary: 'dashboard delete' }); if (!r.ok) return { ok: false, err: r.err, deleted: n }; n += r.deleted || 0; }
+  return { ok: true, deleted: n };
+}
+
+/* ─── 🗄️ الاستورج (سوبر أدمن): تصفّح + مسح فولدر / اللي جوه / اللي مش مستخدم ─── */
+const ST = { bucket: 'Assets', prefix: '', data: null, busy: false };
+const stKB = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB';
+async function stLoad() {
+  const { data, error } = await sb.rpc('mgmt_storage_buckets');
+  if (error) { $('stSum').textContent = errText(error); return; }
+  const cur = ST.bucket;
+  $('stBucket').innerHTML = (data || []).map(b => `<option value="${esc(b.id)}" ${b.id === cur ? 'selected' : ''}>${esc(b.id)} · ${fmt(b.files)} ملف · ${stKB(b.bytes)}</option>`).join('');
+  if (!(data || []).some(b => b.id === cur) && data?.length) ST.bucket = data[0].id;
+  stOpen(ST.bucket, ST.prefix);
+}
+async function stOpen(bucket, prefix) {
+  ST.bucket = bucket; ST.prefix = prefix || '';
+  $('stSum').textContent = 'بنحمّل…'; $('stList').innerHTML = ''; $('stHere').innerHTML = '';
+  const { data, error } = await sb.rpc('mgmt_storage_list', { p: { bucket, prefix: ST.prefix } });
+  if (error) { $('stSum').textContent = errText(error); return; }
+  ST.data = data;
+  const parts = ST.prefix ? ST.prefix.split('/') : [];
+  $('stCrumb').innerHTML = `<a onclick="stOpen('${esc(bucket)}','')">🗄️ ${esc(bucket)}</a>` +
+    parts.map((x, i) => `<a dir="ltr" onclick="stOpen('${esc(bucket)}','${esc(parts.slice(0, i + 1).join('/'))}')">${esc(x.length > 14 ? x.slice(0, 8) + '…' : x)}</a>`).join('');
+  const t = data.total || {};
+  $('stSum').innerHTML = `${fmt(t.files)} ملف · ${stKB(t.bytes)} · <span class="st-u">${fmt(t.used)} مستخدم</span> · <span class="st-x">${fmt((t.files || 0) - (t.used || 0))} مش مستخدم</span>`;
+  if (ST.prefix && t.files) $('stHere').innerHTML = `<div class="st-row" style="background:transparent"><div class="nm"><b style="direction:rtl">الفولدر ده كله</b><small>${fmt(t.files)} ملف</small></div>${stBtns(ST.prefix, t)}</div>`;
+  const fold = (data.folders || []).map(f => {
+    const p = (ST.prefix ? ST.prefix + '/' : '') + f.name;
+    return `<div class="st-row"><div class="nm" onclick="stOpen('${esc(bucket)}','${esc(p)}')"><b>📁 ${esc(f.name)}</b><small>${fmt(f.files)} ملف · ${stKB(f.bytes)} · <span class="st-u">${fmt(f.used)} مستخدم</span></small></div>${stBtns(p, f)}</div>`;
+  });
+  const files = (data.files || []).map(f => `<div class="st-row"><div class="nm"><b>${/^image/.test(f.type || '') ? '🖼️' : /^video/.test(f.type || '') ? '🎬' : '📄'} ${esc(f.name)}</b><small>${stKB(f.bytes)} · ${f.used ? '<span class="st-u">مستخدم</span>' : '<span class="st-x">مش مستخدم</span>'}</small></div><button title="امسح الملف" onclick="stDelFile('${esc(f.path)}',${!!f.used})">🗑️</button></div>`);
+  $('stList').innerHTML = fold.join('') + files.join('') + (!fold.length && !files.length ? '<p class="aw-sum">الفولدر فاضي.</p>' : '') +
+    ((data.files || []).length >= 300 ? '<p class="aw-sum">بنعرض أول 300 ملف بس.</p>' : '');
+}
+function stBtns(p, f) {
+  const unused = (f.files || 0) - (f.used || 0);
+  return `<button title="فضّي اللي جوه (الفولدر يفضل)" onclick="stAsk('${esc(p)}','inside')">🧹</button>` +
+    `<button title="امسح الفولدر كله" onclick="stAsk('${esc(p)}','all')">🗑️</button>` +
+    (unused > 0 && f.used > 0 ? `<button title="امسح اللي مش مستخدم بس" onclick="stAsk('${esc(p)}','unused')">♻️</button>` : '');
+}
+const stHfOk = p => ST.bucket === 'Assets' && /^football(\/|$)/.test(p);
+async function stAsk(prefix, mode) {
+  if (ST.busy) return;
+  const { data, error } = await sb.rpc('mgmt_storage_plan', { p: { bucket: ST.bucket, prefix, mode } });
+  if (error) return alert(errText(error));
+  if (!data.files) return alert('مفيش ملفات تتمسح هنا.');
+  const what = { inside: 'تفضّي اللي جوه (الفولدر يفضل موجود)', all: 'تمسح الفولدر كله', unused: 'تمسح اللي مش مستخدم بس' }[mode];
+  const box = $('stRun'); box.classList.remove('hidden');
+  box.innerHTML = `<b>${what}</b><div class="aw-sum" dir="ltr" style="text-align:start">${esc(ST.bucket)}/${esc(prefix)}</div>
+    <p style="margin:8px 0">${fmt(data.files)} ملف · ${stKB(data.bytes)}</p>
+    ${data.used ? `<p style="color:#e53935;font-weight:800;margin:6px 0">⚠️ ${fmt(data.used)} ملف منهم مستخدم دلوقتي (صور لعيبة / شعارات…). لو اتمسحوا هيختفوا من الأبلكيشن${stHfOk(prefix) ? ' لو المصدر بقى الستورج' : ''}.</p><div class="aw-sum" dir="ltr" style="text-align:start">${(data.used_sample || []).map(esc).join('<br>')}</div>` : ''}
+    ${stHfOk(prefix) ? `<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="stHf"> امسح نسخة هاجنج فيس كمان (${mode === 'unused' ? 'نفس الملفات' : 'كل اللي في الفولدر ده هناك'})</label>` : ''}
+    <input class="in" id="stConfirm" placeholder='اكتب "مسح" عشان تأكد' style="margin-top:6px">
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1;background:#e53935;color:#fff" onclick="stRun('${esc(prefix)}','${mode}')">امسح</button><button class="btn" style="flex:1" onclick="$('stRun').classList.add('hidden')">إلغاء</button></div>
+    <div id="stProg"></div>`;
+  ST.plan = data; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function stRun(prefix, mode) {
+  if (($('stConfirm').value || '').trim() !== 'مسح') return alert('اكتب "مسح" الأول.');
+  const plan = ST.plan, paths = plan.paths || [], hf = $('stHf')?.checked;
+  ST.busy = true;
+  const prog = $('stProg');
+  const show = (t, pct) => prog.innerHTML = `<div class="st-bar"><i style="width:${pct}%"></i></div><p class="aw-sum">${t}</p>`;
+  let n = 0;
+  for (let i = 0; i < paths.length; i += 200) {
+    const r = await assetsCall({ action: 'storage_delete', bucket: ST.bucket, paths: paths.slice(i, i + 200) });
+    if (!r.ok) { ST.busy = false; return show(`❌ وقف بعد ${fmt(n)} ملف: ${esc(r.err)}`, 100 * n / paths.length); }
+    n += r.deleted || 0; show(`بنمسح من الستورج… ${fmt(Math.min(i + 200, paths.length))} / ${fmt(paths.length)}`, 100 * Math.min(i + 200, paths.length) / paths.length);
+  }
+  if (mode !== 'all' && plan.keep_placeholder !== false) await assetsCall({ action: 'storage_placeholder', bucket: ST.bucket, prefix });
+  let hfMsg = '';
+  if (hf) {
+    show('بنمسح من هاجنج فيس…', 100);
+    let list = paths;
+    if (mode !== 'unused') { const l = await assetsCall({ action: 'hf_list', folder: 'Assets/' + prefix }); if (l.ok) list = [...new Set([...paths, ...l.files.map(x => x.path.replace(/^Assets\//, ''))])]; }
+    const r = await hfDel(list);
+    hfMsg = r.ok ? ` · هاجنج فيس: ${fmt(r.deleted)} ملف` : ` · ❌ هاجنج فيس: ${esc(r.err)}`;
+  }
+  ST.busy = false;
+  show(`✅ اتمسح ${fmt(n)} ملف من الستورج${hfMsg}`, 100);
+  setTimeout(() => { $('stRun').classList.add('hidden'); stLoad(); }, 2500);
+}
+async function stDelFile(path, used) {
+  if (!confirm((used ? '⚠️ الملف ده مستخدم دلوقتي!\n' : '') + 'تمسح الملف ده؟\n' + path)) return;
+  const r = await assetsCall({ action: 'storage_delete', bucket: ST.bucket, paths: [path] });
+  if (!r.ok) return alert(r.err);
+  if (stHfOk(path) && HF_PATH.test(path) && confirm('تمسح نسخة هاجنج فيس كمان؟')) await hfDel([path]);
+  stOpen(ST.bucket, ST.prefix);
+}
 
 /* ─── الجولات ─── */
 let rdType = 'LOCAL', rdData = null, rdTeams = null, rfEditing = null;
