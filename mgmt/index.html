@@ -1305,6 +1305,47 @@
   </section>
 
   <!-- ═══ الأدمنز (كنترول، سوبر أدمن بس) ═══ -->
+  <section id="t-texts" class="hidden">
+    <div class="aw-head">
+      <select id="txPage" class="aw-sel" style="min-width:0;flex:1" onchange="txBlocks();txRender()"></select>
+      <select id="txBlock" class="aw-sel" style="min-width:0;flex:1" onchange="txRender()"></select>
+    </div>
+    <div class="aw-head">
+      <select id="txFilter" class="aw-sel" style="min-width:0;flex:1" onchange="txRender()">
+        <option value="">كل النصوص</option><option value="missing">مش مترجم (ناقص لغة)</option>
+        <option value="unused">مش مستخدم في الكود</option><option value="edited">اتعدّل من الداشبورد</option>
+      </select>
+      <button class="btn" style="flex:none" onclick="txLoad(true)">↻</button>
+    </div>
+    <div class="aw-head"><input id="txQ" class="in" placeholder="🔍 دوّر في النص أو المفتاح" style="padding:11px 12px" oninput="txRender()"></div>
+    <p class="aw-sum" id="txSum"></p>
+    <div id="txList"></div>
+    <p class="hint">كل نص ليه مكان: <b>الصفحة › البلوك</b>. عدّل النص ودوس ✓ — بيوصل للتطبيق من غير build (أول ما اليوزر يفتح التطبيق). لو مسحت نص لغة، التطبيق بيرجع للإنجليزي ثم للنص المكتوب في الكود — الشاشة عمرها ما تفضى. <b>{name}</b> = مكان رقم أو اسم بيتملا لوحده، سيبه زي ما هو. "مش مستخدم" = اتشال من الكود، تقدر تمسحه.</p>
+  </section>
+  <section id="t-langs" class="hidden">
+    <p class="aw-sum" id="lgSum"></p>
+    <div id="lgList"></div>
+    <div class="ph-card">
+      <b>➕ لغة جديدة</b>
+      <div class="aw-head" style="margin-top:8px">
+        <input id="lgCode" class="in" placeholder="الكود (fr / es / de)" dir="ltr" maxlength="3" style="flex:1">
+        <input id="lgNative" class="in" placeholder="اسمها بلغتها (Français)" style="flex:1">
+        <input id="lgEn" class="in" placeholder="اسمها بالإنجليزي (French)" dir="ltr" style="flex:1">
+      </div>
+      <label class="hint" style="display:block;margin:8px 0"><input type="checkbox" id="lgRtl"> من اليمين للشمال (زي العربي)</label>
+      <button class="btn" onclick="lgAdd()">ضيف (مقفولة لحد ما تترجمها)</button>
+    </div>
+    <div class="ph-card">
+      <b>🎚️ السويتشات</b>
+      <div class="aw-head" style="margin-top:8px;align-items:center"><span style="flex:1">مصدر النصوص في التطبيق</span>
+        <select id="lgSource" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('app_texts_source',this.value)">
+          <option value="db">من الداشبورد (عادي)</option><option value="code">من الكود بس (طوارئ)</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">زرار اللغة فوق في الهوم</span>
+        <select id="lgHome" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('app_lang_home_button',this.value)">
+          <option value="show">ظاهر</option><option value="hide">مخفي</option></select></div>
+    </div>
+    <p class="hint">اللغة المقفولة مش بتظهر لليوزرز. الإنجليزي دايمًا شغال (هو الاحتياطي). أي لغة غير العربي بتاخد نصوص الـ _en في المحتوى (الجوايز، البوستات…). لما يبقى فيه أكتر من لغتين، زرار اللغة في التطبيق بيبقى قايمة.</p>
+  </section>
   <section id="t-admins" class="hidden">
     <div class="card form" style="margin-bottom:14px">
       <b>🔑 طريقة الدخول في التطبيق</b>
@@ -1878,9 +1919,10 @@ const NAV = {
     { k: 'ads', ar: '📣 الإعلانات', ok: () => has('ads'), subs: [['ads', 'الحملات'], ['adslots', 'الأماكن']] },
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
+    { k: 'texts', ar: '🌐 اللغات', ok: () => has('texts'), subs: [['texts', 'النصوص'], ['langs', 'اللغات والسويتشات']] },
     { k: 'storage', ar: '🗄️ الاستورج', ok: () => me.role === 'SUPER_ADMIN', subs: [['storage', 'الملفات']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','storage','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','storage','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2372,6 +2414,8 @@ function go(t) {
   if (t === 'pphotos') loadPPhotos();
   if (t === 'tlogos') loadTLogos();
   if (t === 'storage') stLoad();
+  if (t === 'texts') txLoad();
+  if (t === 'langs') txLoad(false, lgRender);
   if (t === 'official') loadOfficial();
   if (t === 'provreq') loadProvReq();
   if (t === 'provlist') loadProvList();
@@ -5930,6 +5974,137 @@ async function gHello() {
   renderDrawer();
 }
 if (dashLook === 'glass') Chart.defaults.borderColor = 'rgba(255,255,255,.07)';
+
+/* ─── 🌐 اللغات (LANGUAGE.md phase 1): نصوص التطبيق كلها من هنا، من غير build ─── */
+let TX = null, txShown = 60;
+async function txLoad(force, after) {
+  if (TX && !force) { (after || txFill)(); return; }
+  $('txSum').textContent = 'بنحمّل…'; $('lgSum').textContent = 'بنحمّل…';
+  const { data, error } = await sb.rpc('mgmt_texts_list');
+  if (error) { $('txSum').textContent = $('lgSum').textContent = errText(error); return; }
+  TX = data; (after || txFill)();
+}
+const txLangs = () => (TX?.languages || []);
+const txPageAr = { login: 'الدخول', home: 'الهوم', fantasy: 'الفانتازي', feed: 'الفيد', profile: 'البروفايل', settings: 'الإعدادات', comp: 'المسابقات' };
+function txFill() {
+  const pages = [...new Set((TX.keys || []).map(k => k.page))];
+  const cur = $('txPage').value;
+  $('txPage').innerHTML = '<option value="">كل الصفحات</option>' + pages.map(p =>
+    `<option value="${esc(p)}" ${p === cur ? 'selected' : ''}>${esc(txPageAr[p] || p)} (${(TX.keys || []).filter(k => k.page === p).length})</option>`).join('');
+  txBlocks(); txRender();
+}
+function txBlocks() {
+  const pg = $('txPage').value, cur = $('txBlock').value;
+  const blocks = [...new Set((TX.keys || []).filter(k => !pg || k.page === pg).map(k => k.block))];
+  $('txBlock').innerHTML = '<option value="">كل البلوكات</option>' + blocks.map(b => `<option value="${esc(b)}" ${b === cur ? 'selected' : ''}>${esc(b)}</option>`).join('');
+}
+function txRows() {
+  const pg = $('txPage').value, bl = $('txBlock').value, f = $('txFilter').value, q = $('txQ').value.trim().toLowerCase();
+  const on = txLangs().filter(l => l.enabled).map(l => l.code);
+  return (TX.keys || []).filter(k => (!pg || k.page === pg) && (!bl || k.block === bl)
+    && (!f || (f === 'missing' && on.some(c => !k.t[c])) || (f === 'unused' && !k.in_code) || (f === 'edited' && k.edited))
+    && (!q || k.key.includes(q) || Object.values(k.t).some(v => String(v).toLowerCase().includes(q))));
+}
+function txRender() {
+  if (!TX) return;
+  const rows = txRows(), on = txLangs().filter(l => l.enabled);
+  const miss = (TX.keys || []).filter(k => on.some(l => !k.t[l.code])).length;
+  const unused = (TX.keys || []).filter(k => !k.in_code).length;
+  $('txSum').textContent = `${fmt((TX.keys || []).length)} نص · ${on.length} لغة شغالة · ناقص ترجمة: ${fmt(miss)} · مش مستخدم: ${fmt(unused)} · النسخة ${TX.version}` + (TX.source === 'code' ? ' · ⚠️ التطبيق على نصوص الكود بس' : '');
+  let last = '';
+  $('txList').innerHTML = rows.slice(0, txShown).map(k => {
+    const head = k.page + ' › ' + k.block;
+    const sep = head !== last ? `<div class="aw-sum" style="margin:14px 2px 2px;font-weight:800">${esc(txPageAr[k.page] || k.page)} › ${esc(k.block)}</div>` : '';
+    last = head;
+    return sep + `<div class="ph-card" id="txc_${txId(k.key)}" style="${k.in_code ? '' : 'opacity:.55'}">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <code dir="ltr" style="font-size:11px;color:var(--muted);flex:1">${esc(k.key)}</code>
+        ${k.in_code ? '' : `<span class="tag">مش مستخدم</span><button class="btn" style="padding:4px 10px;font-size:12px" onclick="txDel('${esc(k.key)}')">🗑️</button>`}
+      </div>
+      ${txLangs().map(l => `<div style="margin-top:6px">
+        <div class="hint" style="margin:0 0 3px">${esc(l.name_native)}${l.enabled ? '' : ' (مقفولة)'}${k.t[l.code] ? '' : ' · <b style="color:var(--gold)">ناقص</b>'}</div>
+        <div style="display:flex;gap:6px">
+          <textarea class="in" rows="1" dir="${l.rtl ? 'rtl' : 'ltr'}" id="tx_${txId(k.key)}_${l.code}" style="padding:9px 11px;font-size:14px;resize:vertical;font-family:inherit"
+            oninput="txDirty('${esc(k.key)}','${l.code}')">${esc(k.t[l.code] || '')}</textarea>
+          <button class="btn hidden" id="txs_${txId(k.key)}_${l.code}" style="flex:none;padding:8px 12px" onclick="txSave('${esc(k.key)}','${l.code}')">✓</button>
+        </div></div>`).join('')}
+    </div>`;
+  }).join('') + (rows.length > txShown ? `<button class="btn" style="width:100%;margin-top:10px" onclick="txShown+=60;txRender()">اعرض أكتر (${fmt(rows.length - txShown)} كمان)</button>` : '')
+    + (rows.length ? '' : '<p class="aw-sum">مفيش نصوص هنا.</p>');
+}
+const txId = k => k.replace(/[^a-z0-9_]/gi, '_');
+function txDirty(key, lang) {
+  const k = TX.keys.find(x => x.key === key), v = $('tx_' + txId(key) + '_' + lang).value.trim();
+  $('txs_' + txId(key) + '_' + lang).classList.toggle('hidden', v === (k.t[lang] || ''));
+}
+async function txSave(key, lang) {
+  const k = TX.keys.find(x => x.key === key), el = $('tx_' + txId(key) + '_' + lang), v = el.value.trim();
+  const ph = s => (String(s).match(/\{[a-z0-9_]+\}/g) || []).sort().join(',');
+  const ref = k.t.en || Object.values(k.t)[0] || '';
+  if (v && ph(v) !== ph(ref) && !confirm('الأماكن اللي بين { } مختلفة عن الإنجليزي (' + (ph(ref) || 'مفيش') + '). تحفظ كده؟')) return;
+  if (!v && !confirm('تمسح النص ده؟ التطبيق هيرجع للإنجليزي / نص الكود.')) return;
+  const btn = $('txs_' + txId(key) + '_' + lang); btn.disabled = true;
+  const { data, error } = await sb.rpc('mgmt_texts_save', { p_key: key, p_lang: lang, p_text: v });
+  btn.disabled = false;
+  if (error) return alert(errText(error));
+  if (v) k.t[lang] = v; else delete k.t[lang];
+  k.edited = true; TX.version = data?.version ?? TX.version;
+  btn.classList.add('hidden');
+  el.style.borderColor = 'var(--green)'; setTimeout(() => el.style.borderColor = '', 900);
+}
+async function txDel(key) {
+  if (!confirm('تمسح المفتاح ده ونصوصه كلها؟ (مش مستخدم في الكود)')) return;
+  const { error } = await sb.rpc('mgmt_texts_key_delete', { p_key: key });
+  if (error) return alert(errText(error));
+  TX.keys = TX.keys.filter(x => x.key !== key); txFill();
+}
+function lgRender() {
+  const keys = TX.keys || [], used = keys.filter(k => k.in_code).length || 1;
+  $('lgSum').textContent = `${txLangs().length} لغة · النسخة ${TX.version}`;
+  $('lgSource').value = TX.source || 'db'; $('lgHome').value = TX.home_button || 'show';
+  $('lgList').innerHTML = txLangs().map(l => {
+    const done = keys.filter(k => k.in_code && k.t[l.code]).length;
+    return `<div class="ph-card">
+      <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(l.name_native)} <span class="hint" dir="ltr">${esc(l.code)} · ${esc(l.name_en)}</span></b>
+        <span class="tag">${Math.round(done * 100 / used)}% مترجم</span></div>
+      <div class="aw-head" style="margin-top:8px;align-items:center;flex-wrap:wrap">
+        <input id="lgN_${l.code}" class="in" value="${esc(l.name_native)}" style="flex:1;padding:9px">
+        <input id="lgE_${l.code}" class="in" value="${esc(l.name_en)}" dir="ltr" style="flex:1;padding:9px">
+        <input id="lgS_${l.code}" class="in" type="number" value="${l.sort}" title="الترتيب" style="width:70px;flex:none;padding:9px">
+      </div>
+      <label class="hint" style="margin-left:14px"><input type="checkbox" id="lgR_${l.code}" ${l.rtl ? 'checked' : ''}> يمين لشمال</label>
+      <label class="hint"><input type="checkbox" id="lgO_${l.code}" ${l.enabled ? 'checked' : ''} ${l.code === 'en' ? 'disabled' : ''}> شغالة لليوزرز</label>
+      <button class="btn" style="margin-top:8px;width:100%" onclick="lgSave('${l.code}')">احفظ</button>
+    </div>`;
+  }).join('');
+}
+async function lgSave(code) {
+  const on = $('lgO_' + code).checked;
+  const l = txLangs().find(x => x.code === code);
+  if (on && !l.enabled) {
+    const keys = TX.keys.filter(k => k.in_code), miss = keys.filter(k => !k.t[code]).length;
+    if (miss && !confirm(`${miss} نص لسه مش مترجم للغة دي (هيظهروا إنجليزي). تفتحها لليوزرز؟`)) return;
+  }
+  const { error } = await sb.rpc('mgmt_lang_save', { p_code: code, p_name_native: $('lgN_' + code).value, p_name_en: $('lgE_' + code).value,
+    p_rtl: $('lgR_' + code).checked, p_enabled: on, p_sort: +$('lgS_' + code).value || 100 });
+  if (error) return alert(errText(error));
+  await txLoad(true, lgRender); alert('اتحفظ ✓');
+}
+async function lgAdd() {
+  const code = $('lgCode').value.trim().toLowerCase();
+  if (!/^[a-z]{2,3}$/.test(code)) return alert('الكود حرفين أو 3 إنجليزي (fr, es, de…)');
+  if (txLangs().some(l => l.code === code)) return alert('اللغة دي موجودة.');
+  const { error } = await sb.rpc('mgmt_lang_save', { p_code: code, p_name_native: $('lgNative').value, p_name_en: $('lgEn').value,
+    p_rtl: $('lgRtl').checked, p_enabled: false, p_sort: 100 });
+  if (error) return alert(errText(error));
+  $('lgCode').value = $('lgNative').value = $('lgEn').value = ''; $('lgRtl').checked = false;
+  await txLoad(true, lgRender); alert('اتضافت ✓ (مقفولة). ترجم نصوصها من "النصوص" وبعدين افتحها.');
+}
+async function lgSetting(key, value) {
+  const { error } = await sb.rpc('mgmt_texts_setting', { p_key: key, p_value: value });
+  if (error) { alert(errText(error)); return txLoad(true, lgRender); }
+  if (key === 'app_texts_source') TX.source = value; else TX.home_button = value;
+}
 </script>
 <div class="drawer-shade hidden" id="drawerShade" onclick="toggleDrawer(false)"></div>
 <aside class="drawer" id="drawer"></aside>
