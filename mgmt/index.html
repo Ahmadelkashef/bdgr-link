@@ -1291,12 +1291,13 @@
     <div class="ph-card"><b>📦 أكبر الجداول (الداتابيز)</b><div id="beTables"></div></div>
     <div class="ph-card"><b>🗂️ الملفات (Storage) — كل bucket وفولدر</b><div id="beBuckets"></div></div>
     <div class="ph-card"><b>🌐 النقل (Egress) — من صفحة Supabase</b>
-      <p class="aw-sum">Supabase مش بتدّي رقم النقل من جوه الداتابيز. افتح صفحة الاستهلاك بتاعتهم، وانقل الرقم هنا عشان النسبة تتحسب.</p>
-      <div class="aw-head"><input class="in" id="beEgress" inputmode="decimal" placeholder="كام GB اتنقل الشهر ده" style="flex:1">
-        <button class="btn" style="flex:none" onclick="beSaveEgress()">احفظ</button></div>
+      <p class="aw-sum">Supabase مش بتدّي رقم النقل لأي برنامج. افتح صفحة الاستهلاك بتاعتهم، وانقل من مربع <b>Egress</b> ومربع <b>Cached Egress</b> الرقم الأول (اللي قبل /، بالـ GB).</p>
+      <div class="be-lim"><label>Egress (الرقم الأول قبل /)<input class="in" id="beEgress" inputmode="decimal" placeholder="مثلاً 0.031" dir="ltr"></label>
+        <label>Cached Egress (الرقم الأول قبل /)<input class="in" id="beCEgress" inputmode="decimal" placeholder="مثلاً 0.001" dir="ltr"></label></div>
+      <button class="btn" style="width:100%" onclick="beSaveEgress()">احفظ أرقام النقل</button>
       <p class="aw-sum"><a href="https://supabase.com/dashboard/org/fkzrqwrlxxwwcqomdkrb/usage" target="_blank" rel="noopener">افتح صفحة الاستهلاك في Supabase ↗</a> <span id="beEgNote"></span></p></div>
     <div class="ph-card"><b>⚙️ الباقة والحدود</b>
-      <p class="aw-sum">لما تطلع باقة أعلى، غيّر الأرقام هنا والنسب تتظبط لوحدها. (Free: 500 MB داتابيز · 1 GB ملفات · 5 GB نقل · 50,000 يوزر نشط. Pro: 8 GB · 100 GB · 250 GB · 100,000.)</p>
+      <p class="aw-sum">لما تطلع باقة أعلى، غيّر الأرقام هنا والنسب تتظبط لوحدها. (Free: 500 MB داتابيز · 1000 MB ملفات · 5 GB نقل + 5 GB نقل كاش · 50,000 يوزر نشط. الأرقام بنفس وحدات Supabase: 1 GB = 1000 MB.)</p>
       <div id="beLimits" class="be-lim"></div>
       <button class="btn primary" onclick="beSaveLimits()">احفظ الحدود</button><p class="msg" id="beMsg"></p></div>
     <p class="hint">الأرقام بتتحسب وقت ما تفتح الصفحة، وبتتسجل مرة كل يوم عشان الرسمة. 🟡 = عدّى نسبة التنبيه · 🔴 = عدّى نسبة الخطر (تتغير من الحدود). "يوزر نشط" هنا = سجّل دخول الشهر ده (تقريب لحساب Supabase).</p>
@@ -3877,13 +3878,14 @@ async function hfDel(paths) {
 
 /* ─── 🖥️ الباك اند (سوبر أدمن): استهلاك Supabase مقابل حدود الباقة ─── */
 const BE = { d: null };
-const beSz = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round((b || 0) / 1024) + ' KB';
+const beSz = b => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.round((b || 0) / 1e3) + ' KB'; // نفس وحدات Supabase (1 GB = 1000 MB)
 function beMetrics(d) {
-  const s = d.settings || {}, n = k => parseFloat(s[k]) || 0, eg = parseFloat(s.backend_egress_used_gb);
+  const s = d.settings || {}, n = k => parseFloat(s[k]) || 0, eg = parseFloat(s.backend_egress_used_gb), ce = parseFloat(s.backend_cached_egress_used_gb);
   return [
-    { k: 'db', t: '🗃️ الداتابيز', used: d.db_bytes, lim: n('backend_limit_db_mb') * 1048576, u: beSz(d.db_bytes), l: n('backend_limit_db_mb') + ' MB' },
-    { k: 'st', t: '🗂️ الملفات', used: d.storage_bytes, lim: n('backend_limit_storage_mb') * 1048576, u: beSz(d.storage_bytes) + ` · ${fmt(d.storage_files)} ملف`, l: n('backend_limit_storage_mb') + ' MB' },
-    { k: 'eg', t: '🌐 النقل الشهر ده', used: isNaN(eg) ? null : eg, lim: n('backend_limit_egress_gb'), u: isNaN(eg) ? 'لسه مادخلتش الرقم' : eg + ' GB', l: n('backend_limit_egress_gb') + ' GB' },
+    { k: 'db', t: '🗃️ الداتابيز', used: d.db_bytes, lim: n('backend_limit_db_mb') * 1e6, u: beSz(d.db_bytes), l: n('backend_limit_db_mb') + ' MB' },
+    { k: 'st', t: '🗂️ الملفات', used: d.storage_bytes, lim: n('backend_limit_storage_mb') * 1e6, u: beSz(d.storage_bytes) + ` · ${fmt(d.storage_files)} ملف`, l: n('backend_limit_storage_mb') + ' MB' },
+    { k: 'eg', t: '🌐 النقل (Egress) الشهر ده', used: isNaN(eg) ? null : eg, lim: n('backend_limit_egress_gb'), u: isNaN(eg) ? 'لسه مادخلتش الرقم' : eg + ' GB', l: n('backend_limit_egress_gb') + ' GB' },
+    { k: 'ce', t: '⚡ النقل من الكاش (Cached Egress)', used: isNaN(ce) ? null : ce, lim: n('backend_limit_cached_egress_gb'), u: isNaN(ce) ? 'لسه مادخلتش الرقم' : ce + ' GB', l: n('backend_limit_cached_egress_gb') + ' GB' },
     { k: 'mau', t: '👥 يوزر نشط الشهر ده', used: d.mau, lim: n('backend_limit_mau'), u: fmt(d.mau), l: fmt(n('backend_limit_mau')) } ]
     .map(m => ({ ...m, pct: m.used == null || !m.lim ? null : m.used / m.lim * 100 }));
 }
@@ -3917,16 +3919,16 @@ async function beLoad() {
     (d.cron_log_bytes > 5242880 ? `<p class="aw-sum">سجل الـ cron (cron.job_run_details) = ${beSz(d.cron_log_bytes)}، وده سجل قديم ينفع يتنضّف.</p>` : '');
   $('beBuckets').innerHTML = (d.buckets || []).map(b => `<div class="be-row"><span><b>${esc(b.id)}</b></span><span>${beSz(b.bytes)} <small>· ${fmt(b.files)} ملف</small></span></div>` +
     (b.folders || []).slice(0, 6).map(f => `<div class="be-row" style="padding-inline-start:14px"><span><small>📁 ${esc(f.path)}</small></span><span><small>${beSz(f.bytes)} · ${fmt(f.files)}</small></span></div>`).join('')).join('') || '<p class="aw-sum">مفيش ملفات.</p>';
-  const eg = s.backend_egress_used_gb;
-  $('beEgress').value = eg && eg !== '-' ? eg : '';
+  const eg = s.backend_egress_used_gb, ce = s.backend_cached_egress_used_gb;
+  $('beEgress').value = eg && eg !== '-' ? eg : ''; $('beCEgress').value = ce && ce !== '-' ? ce : '';
   $('beEgNote').textContent = s.backend_egress_noted_at ? '· آخر تحديث: ' + new Date(s.backend_egress_noted_at).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }) : '';
-  const L = [['backend_plan', 'الباقة (free / pro)'], ['backend_limit_db_mb', 'حد الداتابيز (MB)'], ['backend_limit_storage_mb', 'حد الملفات (MB)'], ['backend_limit_egress_gb', 'حد النقل (GB/شهر)'], ['backend_limit_mau', 'حد اليوزر النشط'], ['backend_warn_pct', 'تنبيه أصفر عند %'], ['backend_alert_pct', 'تنبيه أحمر عند %']];
+  const L = [['backend_plan', 'الباقة (free / pro)'], ['backend_limit_db_mb', 'حد الداتابيز (MB)'], ['backend_limit_storage_mb', 'حد الملفات (MB)'], ['backend_limit_egress_gb', 'حد النقل (GB/شهر)'], ['backend_limit_cached_egress_gb', 'حد نقل الكاش (GB/شهر)'], ['backend_limit_mau', 'حد اليوزر النشط'], ['backend_warn_pct', 'تنبيه أصفر عند %'], ['backend_alert_pct', 'تنبيه أحمر عند %']];
   $('beLimits').innerHTML = L.map(([k, t]) => `<label>${t}<input class="in" id="be_${k}" value="${esc(s[k] || '')}" dir="ltr"></label>`).join('');
 }
 function beTrend(d) {
   const h = d.history || [], s = d.settings || {};
   if (h.length < 2) { $('beTrend').innerHTML = '<b>📈 الاستهلاك بيزيد قد إيه</b><p class="aw-sum">الرسمة هتظهر بعد يومين تسجيل (بيتسجل كل يوم تفتح فيه الصفحة، ولما نشغّل التسجيل اليومي من السيرفر هيتسجل لوحده).</p>'; return; }
-  const W = 320, H = 90, dbL = (parseFloat(s.backend_limit_db_mb) || 1) * 1048576, stL = (parseFloat(s.backend_limit_storage_mb) || 1) * 1048576;
+  const W = 320, H = 90, dbL = (parseFloat(s.backend_limit_db_mb) || 1) * 1e6, stL = (parseFloat(s.backend_limit_storage_mb) || 1) * 1e6;
   const line = (f, c) => { const pts = h.map((r, i) => `${(i / (h.length - 1) * W).toFixed(1)},${(H - Math.min(100, f(r)) / 100 * H).toFixed(1)}`).join(' '); return `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2"/>`; };
   const a = h[0], z = h[h.length - 1], days = Math.max(1, (new Date(z.day) - new Date(a.day)) / 864e5), perDay = (z.db_bytes - a.db_bytes) / days;
   const left = dbL - z.db_bytes, eta = perDay > 0 ? Math.round(left / perDay) : null;
@@ -3936,13 +3938,13 @@ function beTrend(d) {
     الداتابيز بتزيد حوالي ${beSz(Math.max(0, perDay))} في اليوم${eta != null ? ` — بالسرعة دي هتوصل للحد بعد حوالي <b>${fmt(eta)} يوم</b>` : ''}.</p>`;
 }
 async function beSaveLimits() {
-  const p = {}; ['backend_plan', 'backend_limit_db_mb', 'backend_limit_storage_mb', 'backend_limit_egress_gb', 'backend_limit_mau', 'backend_warn_pct', 'backend_alert_pct'].forEach(k => p[k] = $('be_' + k).value.trim());
+  const p = {}; ['backend_plan', 'backend_limit_db_mb', 'backend_limit_storage_mb', 'backend_limit_egress_gb', 'backend_limit_cached_egress_gb', 'backend_limit_mau', 'backend_warn_pct', 'backend_alert_pct'].forEach(k => p[k] = $('be_' + k).value.trim());
   const { error } = await sb.rpc('mgmt_backend_settings_save', { p });
   $('beMsg').className = 'msg ' + (error ? 'err' : 'ok'); $('beMsg').textContent = error ? errText(error) : 'اتحفظ ✅';
   if (!error) beLoad();
 }
 async function beSaveEgress() {
-  const { error } = await sb.rpc('mgmt_backend_settings_save', { p: { backend_egress_used_gb: $('beEgress').value.trim() } });
+  const { error } = await sb.rpc('mgmt_backend_settings_save', { p: { backend_egress_used_gb: $('beEgress').value.trim(), backend_cached_egress_used_gb: $('beCEgress').value.trim() } });
   if (error) { alert(errText(error)); return; } beLoad();
 }
 
