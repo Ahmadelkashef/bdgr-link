@@ -1679,7 +1679,7 @@
     <label class="fl2">الكلام</label><textarea id="crBody" class="in" maxlength="300"></textarea>
     <label class="fl2">الصورة / الفيديو (فيديو ≤ 15 ثانية، أقل من 5 ميجا)</label>
     <input type="file" id="crFile" accept="image/png,image/jpeg,image/webp,video/mp4" class="in" style="padding:9px">
-    <input id="crMediaUrl" class="in" dir="ltr" placeholder="أو لينك ملف https://…" style="margin-top:6px">
+    <input id="crMediaUrl" class="in" dir="ltr" placeholder="أو لينك ملف من Assets/app/ads/ (سوبابيز أو هاجنج فيس)" style="margin-top:6px">
     <label class="fl2">صورة غلاف للفيديو (اختياري)</label>
     <input type="file" id="crPoster" accept="image/png,image/jpeg,image/webp" class="in" style="padding:9px">
     <div style="display:flex;gap:8px">
@@ -5673,8 +5673,21 @@ async function removeOfficialImg(kind) {
 
 /* ─── 📣 الإعلانات (perm ads) — ADS.md ─── */
 let adOv = null, adEditS = null, adEditC = null, adEditCr = null, adCrCamp = null;
-const AD_PUB = 'https://xjorftvsuztxapdnceao.supabase.co/storage/v1/object/public/ads/';
-const adUrl = k => !k ? '' : /^https?:\/\//i.test(k) ? k : AD_PUB + k;
+const AD_PUB = 'https://xjorftvsuztxapdnceao.supabase.co/storage/v1/object/public/ads/';   // القديم (فاضي)
+// ملفات الإعلانات (4 ديسمبر): Assets/app/ads/... على سوبابيز + هاجنج فيس بنفس المسار (assets-sync)
+const AD_SB = 'https://xjorftvsuztxapdnceao.supabase.co/storage/v1/object/public/Assets/';
+const AD_HF = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main/Assets/';
+const adIsAsset = k => /^app\/ads\//.test(k || '');
+const adUrl = k => !k ? '' : /^https?:\/\//i.test(k) ? k : adIsAsset(k) ? AD_HF + k : AD_PUB + k;
+// لينك ملف = لازم يبقى من مكانينا بس (Assets على سوبابيز أو هاجنج فيس) → بيتحفظ كمسار app/ads/...
+const adOurKey = u => { u = (u || '').trim(); for (const r of [AD_SB, AD_HF]) if (u.startsWith(r)) u = u.slice(r.length); return adIsAsset(u) ? u : null; };
+// مسح ملفات الإعلانات من المكانين (والقديم من bucket ads)
+async function adRemoveFiles(keys) {
+  keys = (keys || []).filter(k => k && !/^https?:/i.test(k));
+  const a = keys.filter(adIsAsset), o = keys.filter(k => !adIsAsset(k));
+  if (a.length) { await sb.storage.from('Assets').remove(a); await assetsCall({ action: 'hf_delete', paths: a, summary: 'dashboard ad delete' }); }
+  if (o.length) await sb.storage.from('ads').remove(o);
+}
 const AD_ST = { draft: ['مسودة', ''], live: ['🟢 شغالة', ''], paused: ['⏸ واقفة', 'off'], ended: ['⚪ خلصت', 'off'] };
 const AD_TPL = { title: 'برعاية', logo: 'لوجو', text: 'سطر', banner: 'بانر', native: 'كارت', video: 'فيديو', story: 'ستوري', fullscreen: 'شاشة كاملة', takeover: 'Takeover' };
 const AD_ROUND_SLOTS = ['fantasy_round_title', 'fantasy_prize', 'fantasy_lobby_banner', 'fantasy_squad_saved', 'fantasy_pitch_board'];
@@ -5744,9 +5757,11 @@ $('asLogo').onchange = () => { const f = $('asLogo').files[0]; if (f) $('asLogoP
 async function adUpload(file, folder) {
   if (file.size > 5 * 1024 * 1024) throw new Error('الملف أكبر من 5 ميجا');
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await sb.storage.from('ads').upload(path, file, { contentType: file.type, upsert: false, cacheControl: '31536000' });
+  const path = `app/ads/${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await sb.storage.from('Assets').upload(path, file, { contentType: file.type, upsert: false, cacheControl: '31536000' });
   if (error) throw error;
+  const hf = await hfSync([path]);   // نفس المسار على هاجنج فيس
+  if (!hf.ok) { await sb.storage.from('Assets').remove([path]); throw new Error('فشل الرفع على هاجنج فيس (' + hf.err + '). جرّب تاني.'); }
   return path;
 }
 $('asSave').onclick = async () => {
@@ -5759,7 +5774,7 @@ $('asSave').onclick = async () => {
     if (f) { p.logo_key = await adUpload(f, 'sponsors'); old = adEditS?.logo_key; }
     const { error } = await sb.rpc('mgmt_ad_sponsor_save', { p });
     if (error) throw error;
-    if (old && !/^https?:/i.test(old)) await sb.storage.from('ads').remove([old]);
+    if (old) await adRemoveFiles([old]);
     closeSheet('adSponsorSheet'); loadAds();
   } catch (e) { setMsg($('asMsg'), errText(e), 'err'); }
   $('asSave').disabled = false;
@@ -5831,7 +5846,7 @@ async function adDelete(kind, id, after) {
   const { data, error } = await sb.rpc('mgmt_ad_delete', { p_kind: kind, p_id: id });
   if (error) return alert(/has_campaigns/.test(error.message) ? 'الراعي ليه حملات، امسحها الأول' : errText(error));
   const keys = data?.remove_keys || [];
-  if (keys.length) await sb.storage.from('ads').remove(keys);
+  if (keys.length) await adRemoveFiles(keys);
   after && after(); loadAds();
 }
 
@@ -5843,7 +5858,7 @@ function adCrOpen(campId, crId) {
   $('crTitle').textContent = adEditCr ? 'تعديل الشكل' : 'شكل إعلان جديد';
   $('crTpl').value = r.template || 'native'; $('crLang').value = r.lang || 'any';
   $('crTitleIn').value = r.title || ''; $('crBody').value = r.body || ''; $('crCta').value = r.cta_text || '';
-  $('crMediaUrl').value = /^https?:/i.test(r.media_key || '') ? r.media_key : ''; $('crFile').value = ''; $('crPoster').value = '';
+  $('crMediaUrl').value = /^https?:/i.test(r.media_key || '') ? r.media_key : (adIsAsset(r.media_key) ? adUrl(r.media_key) : ''); $('crFile').value = ''; $('crPoster').value = '';
   $('crLinkType').value = r.link_type || 'none'; $('crLink').value = r.link || '';
   $('crBg').value = r.bg_color || ''; $('crFg').value = r.text_color || ''; $('crActive').checked = r.active !== false;
   $('crDel').classList.toggle('hidden', !adEditCr);
@@ -5903,11 +5918,15 @@ $('crSave').onclick = async () => {
     }
     const f = $('crFile').files[0], pf = $('crPoster').files[0], old = [];
     if (f) { if (f.type.startsWith('video') && f.size > 5 * 1024 * 1024) throw new Error('الفيديو أكبر من 5 ميجا'); p.media_key = await adUpload(f, 'creatives/' + adCrCamp.id); if (adEditCr?.media_key) old.push(adEditCr.media_key); }
-    else if ($('crMediaUrl').value.trim()) p.media_key = $('crMediaUrl').value.trim();
+    else if ($('crMediaUrl').value.trim()) {
+      const k = adOurKey($('crMediaUrl').value);
+      if (!k) throw new Error('اللينك لازم يبقى ملف من Assets/app/ads/ (سوبابيز أو هاجنج فيس) — أو ارفع الملف');
+      p.media_key = k;
+    }
     if (pf) { p.poster_key = await adUpload(pf, 'creatives/' + adCrCamp.id); if (adEditCr?.poster_key) old.push(adEditCr.poster_key); }
     const { error } = await sb.rpc('mgmt_ad_creative_save', { p });
     if (error) throw error;
-    const rm = old.filter(k => !/^https?:/i.test(k)); if (rm.length) await sb.storage.from('ads').remove(rm);
+    if (old.length) await adRemoveFiles(old);
     closeSheet('adCrSheet'); loadAds();
   } catch (e) { setMsg($('crMsg'), errText(e), 'err'); }
   $('crSave').disabled = false;
