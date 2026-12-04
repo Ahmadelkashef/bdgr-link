@@ -1575,6 +1575,12 @@
       <label class="fl2">كام مرة يظهر (لكل الإعلانات الكبيرة، بيتحفظ على طول)</label>
       <select id="d2Freq" class="in" onchange="demo2Freq()"><option value="session">مرة لكل مكان في كل فتحة للتطبيق</option><option value="tab">كل مرة اليوزر يدخل التاب</option></select>
     </div>
+    <div class="card">
+      <h3>البانرات</h3>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" id="d2b_competitions" checked> 🏆 بانر صفحة المسابقات <span class="hint" style="margin:0">(فوق، تحت الكارت الكبير)</span></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:8px"><input type="checkbox" id="d2b_profile" checked> 👤 بانر البروفايل <span class="hint" style="margin:0">(بروفايلي أنا بس)</span></label>
+      <p class="hint" style="margin:6px 0 0">بيتطبق لما تدوس 💾 حفظ.</p>
+    </div>
     <div class="card"><h3>الملفات — كل خانة بتملى أماكن، ولما كلها تتملى بتغطي كل الأماكن</h3><div id="d2Files"></div></div>
     <button class="btn go" id="d2Save" style="width:100%;margin-top:8px" onclick="demo2Save()">💾 حفظ تجريبي 2</button>
     <p class="hint" id="d2Msg"></p>
@@ -5909,6 +5915,8 @@ const D2_FILES = [
     where: 'الستوري في الفيد (لما يدوس على الدايرة) · إعلان الشاشة الكاملة كل كام سحبة في الفيد' },
   { k: 'takeover', name: 'الإعلان الكبير اللي بياخد الشاشة (صورة أو فيديو)', size: '1080×1800 بكسل (3 : 5) · JPG أو MP4 · أقل من 5 ميجا · الفيديو في أ بيتقطع عند المدة، وفي ب و ج بيكمّل لآخره', accept: 'image/png,image/jpeg,image/webp,video/mp4',
     where: 'الهوم · الفانتازي · الفيد · المسابقات · البروفايل — تشغيل كل مكان ووضع قفله من خانة "الإعلان الكبير" اللي فوق' },
+  { k: 'end', name: 'صورة نهاية الفيديو (اختياري)', size: '1080×1800 بكسل (3 : 5) · JPG/WebP · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
+    where: 'بتظهر لما فيديو الإعلان الكبير يخلص (في ب و ج لو "يفضل ثابت") — لو فاضية: اللوجو في النص على خلفية هادية، وزرار "اعرف أكتر" بيظهر بس لو فيه لينك' },
 ];
 let d2 = null, d2Drop = new Set();
 async function loadDemo2() {
@@ -5951,7 +5959,8 @@ async function demo2Save() {
     if (link && !/^https:\/\//i.test(link)) throw new Error('اللينك لازم يبدأ بـ https://');
     const places = d2PlacesRead();
     const base = { name: $('d2Name').value.trim(), title: $('d2Title').value.trim(), body: $('d2Body').value.trim(),
-      cta: $('d2Cta').value.trim(), link, to_mode: places.home.mode, to_secs: places.home.secs, places };
+      cta: $('d2Cta').value.trim(), link, to_mode: places.home.mode, to_secs: places.home.secs, places,
+      banners: { competitions: $('d2b_competitions').checked, profile: $('d2b_profile').checked } };
     const files = { ...(d2?.cfg?.files || {}) };
     d2Drop.forEach(k => { files[k] = ''; });
     let camp = d2?.campaign_id;
@@ -5977,7 +5986,7 @@ async function demo2Save() {
   btn.disabled = false;
 }
 // خانة المدة في أ بس، وخانة "✕ تظهر بعد" في ج بس
-const AD_MODE_HINT = { auto: 'الفيديو بيتقطع عند المدة.', x: 'الفيديو بيكمّل لآخر مدته الحقيقية ويقف على آخر لقطة، والإعلان مش بيتقفل غير بـ ✕.', x_after: 'الفيديو بيكمّل لآخر مدته الحقيقية ويقف على آخر لقطة، والإعلان مش بيتقفل غير بـ ✕.' };
+const AD_MODE_HINT = { auto: 'الشريط بيعدّ الثواني، وبعدها بيتقفل والفيديو بيتقطع.', x: 'الشريط بيمشي مع الفيديو لحد آخره. بعدها حسب "لما الفيديو يخلص".', x_after: 'الشريط بيمشي مع الفيديو لحد آخره، و✕ بتظهر بعد الثواني. بعدها حسب "لما الفيديو يخلص".' };
 // الإعلان الكبير في 5 أماكن: لكل مكان تشغيل/إيقاف + الوضع + ثوانيه (خانة المدة في أ بس، و"✕ تظهر بعد" في ج بس)
 const D2_PLACES = [['home', '🏠 الهوم', 'أول ما الهوم تفتح'], ['fantasy', '⚽ الفانتازي', 'بعد ما الأنيميشن يخلص والأرينا تفتح'],
   ['feed', '📰 الفيد', 'أول ما يتفتح'], ['competitions', '🏆 المسابقات', 'أول ما تتفتح'], ['profile', '👤 البروفايل', 'أول ما يتفتح']];
@@ -5992,16 +6001,21 @@ function d2Places(c) {
         <select id="d2p_${k}_mode" class="in" onchange="d2PlaceUI('${k}')"><option value="auto">أ) يقعد الثواني ويختفي لوحده</option><option value="x">ب) ميختفيش — يتقفل بـ ✕ بس (ظاهرة على طول)</option><option value="x_after">ج) ✕ تظهر بعد الثواني</option></select>
         <div id="d2p_${k}_dBox"><label class="fl2">مدة الظهور (2–5 ثواني) — بعدها بيتقفل والفيديو بيتقطع</label><input id="d2p_${k}_d" type="number" min="2" max="5" class="in" value="${Math.min(5, v.secs || 5)}"></div>
         <div id="d2p_${k}_xBox"><label class="fl2">✕ تظهر بعد كام ثانية (2–15)</label><input id="d2p_${k}_x" type="number" min="2" max="15" class="in" value="${v.secs || 5}"></div>
+        <div id="d2p_${k}_eBox"><label class="fl2">لما الفيديو يخلص</label><select id="d2p_${k}_end" class="in"><option value="stay">يفضل ثابت (شاشة النهاية) لحد ما اليوزر يدوس ✕</option><option value="close">يتقفل لوحده</option></select></div>
         <p class="hint" id="d2p_${k}_hint" style="margin:4px 0 0"></p>
       </div></div>`;
   }).join('');
-  D2_PLACES.forEach(([k]) => { $('d2p_' + k + '_mode').value = (pl[k] || (k === 'home' ? { mode: c.to_mode } : {})).mode || 'auto'; d2PlaceUI(k); });
+  D2_PLACES.forEach(([k]) => { $('d2p_' + k + '_mode').value = (pl[k] || (k === 'home' ? { mode: c.to_mode } : {})).mode || 'auto';
+    $('d2p_' + k + '_end').value = pl[k]?.end === 'close' ? 'close' : 'stay'; d2PlaceUI(k); });
+  const bn = c.banners || {};
+  $('d2b_competitions').checked = bn.competitions !== false; $('d2b_profile').checked = bn.profile !== false;
 }
 function d2PlaceUI(k) {
   const on = $('d2p_' + k + '_on').checked, m = $('d2p_' + k + '_mode').value;
   $('d2p_' + k + '_box').classList.toggle('hidden', !on);
   $('d2p_' + k + '_dBox').classList.toggle('hidden', m !== 'auto');
   $('d2p_' + k + '_xBox').classList.toggle('hidden', m !== 'x_after');
+  $('d2p_' + k + '_eBox').classList.toggle('hidden', m === 'auto');
   $('d2p_' + k + '_hint').textContent = AD_MODE_HINT[m] || '';
 }
 function d2PlacesRead() {
@@ -6010,7 +6024,7 @@ function d2PlacesRead() {
     const m = $('d2p_' + k + '_mode').value;
     const secs = m === 'auto' ? Math.min(5, Math.max(2, Math.round(Number($('d2p_' + k + '_d').value) || 5)))
       : m === 'x_after' ? Math.min(15, Math.max(2, Math.round(Number($('d2p_' + k + '_x').value) || 5))) : 5;
-    out[k] = { on: $('d2p_' + k + '_on').checked, mode: m, secs };
+    out[k] = { on: $('d2p_' + k + '_on').checked, mode: m, secs, end: $('d2p_' + k + '_end').value };
   }
   return out;
 }
