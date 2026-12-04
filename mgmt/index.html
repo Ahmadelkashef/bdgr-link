@@ -1535,7 +1535,8 @@
     <div class="aw-head" style="flex-wrap:wrap;gap:6px">
       <button class="btn go" onclick="adSponsorOpen()">➕ راعي</button>
       <button class="btn go" onclick="adCampOpen()">➕ حملة</button>
-      <button class="btn" id="adDemoBtn" onclick="adDemoToggle()">…</button>
+      <button class="btn" id="adDemoBtn" onclick="adDemoToggle(1)">…</button>
+      <button class="btn" id="adDemo2Btn" onclick="adDemoToggle(2)">…</button>
       <button class="btn" style="margin-inline-start:auto;padding:8px 12px;font-size:12.5px" onclick="loadAds()">↻ تحديث</button>
     </div>
     <p class="aw-sum" id="adSum"></p>
@@ -1546,6 +1547,34 @@
   <section id="t-adslots" class="hidden">
     <p class="aw-sum">أماكن الإعلانات في التطبيق. المكان المقفول مش بيظهر فيه أي إعلان حتى لو فيه حملة.</p>
     <div id="adSlots"></div>
+  </section>
+
+  <!-- ═══ 🧪 تجريبي 2: شركة واحدة، ملفاتها من هنا، بتغطي كل الأماكن ═══ -->
+  <section id="t-addemo2" class="hidden">
+    <div class="aw-head" style="flex-wrap:wrap;gap:6px">
+      <button class="btn" id="d2Toggle" onclick="demo2Toggle()">…</button>
+      <button class="btn" style="margin-inline-start:auto;padding:8px 12px;font-size:12.5px" onclick="loadDemo2()">↻ تحديث</button>
+    </div>
+    <p class="aw-sum" id="d2Sum">…</p>
+    <div class="card">
+      <h3>الشركة والكلام</h3>
+      <label class="fl2">اسم الشركة (بيظهر جنب اللوجو في كل مكان)</label><input id="d2Name" class="in" maxlength="80" placeholder="مثلاً: GORILLA">
+      <label class="fl2">العنوان (سطر واحد، على الكروت والبانر والستوري والكارت الكبير)</label><input id="d2Title" class="in" maxlength="80">
+      <label class="fl2">الكلام (سطرين تحت العنوان في الكروت والشاشة الكاملة والكارت الكبير)</label><textarea id="d2Body" class="in" maxlength="300"></textarea>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1"><label class="fl2">كلمة الزرار</label><input id="d2Cta" class="in" maxlength="30" placeholder="اعرف أكتر"></div>
+        <div style="flex:2"><label class="fl2">اللينك (https، اختياري)</label><input id="d2Link" class="in" dir="ltr" placeholder="https://…"></div>
+      </div>
+    </div>
+    <div class="card" style="border-color:var(--gold)">
+      <h3>الكارت الكبير في الهوم — إزاي بيتقفل</h3>
+      <select id="d2Mode" class="in"><option value="auto">أ) بيقعد عدد الثواني ويختفي لوحده</option><option value="x">ب) ميختفيش — اليوزر يقفله بـ ✕ (ظاهرة على طول)</option><option value="x_after">ج) ✕ تظهر بعد عدد الثواني، وبيفضل لحد ما يتقفل</option></select>
+      <label class="fl2">عدد الثواني (2–15) — لو الفيديو أطول بيقف عندها</label><input id="d2Secs" type="number" min="2" max="15" class="in" value="5">
+    </div>
+    <div class="card"><h3>الملفات — كل خانة بتملى أماكن، ولما كلها تتملى بتغطي كل الأماكن</h3><div id="d2Files"></div></div>
+    <button class="btn go" id="d2Save" style="width:100%;margin-top:8px" onclick="demo2Save()">💾 حفظ تجريبي 2</button>
+    <p class="hint" id="d2Msg"></p>
+    <p class="hint">كل إعلان مكتوب عليه "إعلان · تجريبي". الحفظ مش بيشغّله: شغّله من الزرار فوق أو من "الحملات". التغيير بيوصل للموبايل في خلال 10 دقايق (أو اقفل التطبيق وافتحه).</p>
   </section>
 
   <!-- ═══ الدعم (كنترول) ═══ -->
@@ -1670,7 +1699,9 @@
       <b style="font-size:13px">Takeover — الكارت الكبير أول ما الهوم تفتح (مرة في اليوم لكل يوزر، ومش لليوزر الجديد)، وبعد ما يتقفل بينزل مكان البانر في الهوم</b>
       <label class="fl2">الباقة</label>
       <select id="crToPkg" class="in"><option value="std">عادي — ✕ ظاهرة على طول، "اعرف أكتر" بيفتح اللينك</option><option value="prem">بريميوم — ✕ بتظهر بعد 2 ثانية + صفحة تفاصيل جوه التطبيق</option></select>
-      <label class="fl2">مدة الظهور (ثواني، 2–15)</label><input id="crDur" type="number" min="2" max="15" class="in" value="3">
+      <label class="fl2">إزاي بيتقفل</label>
+      <select id="crToMode" class="in"><option value="auto">بيقعد عدد الثواني ويختفي لوحده</option><option value="x">ميختفيش — اليوزر يقفله بـ ✕ (ظاهرة على طول)</option><option value="x_after">✕ تظهر بعد عدد الثواني، وبيفضل لحد ما يتقفل</option></select>
+      <label class="fl2">عدد الثواني (2–15) — الفيديو الأطول بيقف عندها</label><input id="crDur" type="number" min="2" max="15" class="in" value="3">
       <div id="crDetBox"><label class="fl2">صفحة التفاصيل (بريميوم)</label><textarea id="crDetails" class="in" maxlength="1500" placeholder="تفاصيل العرض اللي هتظهر في صفحة جوه التطبيق"></textarea></div>
     </div>
     <div id="crBoardBox" class="hidden"><label class="fl2">⏱️ ثواني على لوحة الملعب (LED حوالين ملعب الفانتازي، 3–600، فاضي = 8)</label>
@@ -1966,14 +1997,14 @@ const NAV = {
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
-    { k: 'ads', ar: '📣 الإعلانات', ok: () => has('ads'), subs: [['ads', 'الحملات'], ['adslots', 'الأماكن']] },
+    { k: 'ads', ar: '📣 الإعلانات', ok: () => has('ads'), subs: [['ads', 'الحملات'], ['adslots', 'الأماكن'], ['addemo2', '🧪 تجريبي 2']] },
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'texts', ar: '🌐 اللغات', ok: () => has('texts'), subs: [['texts', 'النصوص'], ['langs', 'اللغات والسويتشات']] },
     { k: 'backend', ar: '🖥️ الباك اند', ok: () => me.role === 'SUPER_ADMIN', subs: [['backend', 'الاستهلاك والحدود']] },
     { k: 'storage', ar: '🗄️ الاستورج', ok: () => me.role === 'SUPER_ADMIN', subs: [['storage', 'الملفات']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','backend','storage','awards','push','support','reports','ads','adslots','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','backend','storage','awards','push','support','reports','ads','adslots','addemo2','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2478,6 +2509,7 @@ function go(t) {
   if (t === 'teams') loadTeams();
   if (t === 'ads') loadAds();
   if (t === 'adslots') loadAdSlots();
+  if (t === 'addemo2') loadDemo2();
   if (t === 'push') loadPush();
   if (t === 'admins') { lmLoad(); setRole('ADMIN'); renderPerms(['dashboard']); $('aEmail').value = ''; setMsg($('adminMsg'), ''); openAdmins(); }
 }
@@ -5704,9 +5736,12 @@ async function loadAds() {
   const camps = data.campaigns || [];
   const live = camps.filter(c => c.status === 'live'), demos = camps.filter(c => c.is_demo);
   $('adSum').textContent = `${fmt(camps.length)} حملة · ${fmt(live.length)} شغالة · ${fmt((data.sponsors || []).length)} راعي`;
-  const demoLive = demos.some(c => c.status === 'live');
-  $('adDemoBtn').textContent = demos.length ? (demoLive ? '⏸ وقّف التجريبي' : '▶ شغّل التجريبي') : 'مفيش تجريبي';
-  $('adDemoBtn').disabled = !demos.length;
+  // تجريبي 1 (الشركات الوهمية القديمة) وتجريبي 2 (شركة واحدة، ملفاتها من صفحة 🧪 تجريبي 2) — كل واحد لوحده
+  for (const [n, id] of [[1, 'adDemoBtn'], [2, 'adDemo2Btn']]) {
+    const d = demos.filter(c => (c.demo_set || 1) === n), on = d.some(c => c.status === 'live');
+    $(id).textContent = d.length ? (on ? `⏸ وقّف تجريبي ${n}` : `▶ شغّل تجريبي ${n}`) : `تجريبي ${n}: مش متجهّز`;
+    $(id).disabled = !d.length;
+  }
   $('adSponsors').innerHTML = (data.sponsors || []).map(s => `
     <button class="btn" style="padding:6px 10px;gap:6px" onclick="adSponsorOpen('${s.id}')">
       ${s.logo_url ? `<img src="${esc(s.logo_url)}" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:cover">` : ''}
@@ -5736,9 +5771,9 @@ async function loadAds() {
   }).join('') || '<p class="hint">مفيش حملات لسه.</p>';
 }
 
-async function adDemoToggle() {
-  const on = !(adOv?.campaigns || []).some(c => c.is_demo && c.status === 'live');
-  const { error } = await sb.rpc('mgmt_ads_demo', { p_on: on });
+async function adDemoToggle(n) {
+  const on = !(adOv?.campaigns || []).some(c => c.is_demo && (c.demo_set || 1) === n && c.status === 'live');
+  const { error } = await sb.rpc('mgmt_ads_demo_set', { p_set: n, p_on: on });
   if (error) return alert(errText(error));
   loadAds();
 }
@@ -5850,6 +5885,95 @@ async function adDelete(kind, id, after) {
   after && after(); loadAds();
 }
 
+/* ─── 🧪 تجريبي 2 ─── */
+const D2_FILES = [
+  { k: 'logo', name: 'لوجو صغير (مربع)', size: '512×512 بكسل · PNG (يفضّل خلفية شفافة) · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
+    where: 'سطر "برعاية" في الهوم والفانتازي · شارة "by" على كروت الرياضات في الهوم والمسابقات · جنب جوايز الجولة · الترتيب · كل اللعيبة · إحصائياتي · كارت البادجر · شاشة الدخول · دايرة الستوري · لوحة الملعب (لو مفيش صورة LED)' },
+  { k: 'banner', name: 'صورة بانر عريضة', size: '1280×400 بكسل (3.2 : 1) · JPG/WebP · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
+    where: 'فوق صفحة المسابقات · الدوريات · إحصائياتي · بروفايلي · بعد حفظ الفريق · بانر الهوم على الكمبيوتر' },
+  { k: 'led', name: 'صورة لوحة الملعب (LED)', size: '1600×200 بكسل (8 : 1) · JPG/PNG · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
+    where: 'اللوحة على حافة ملعب الفانتازي (بناء الفريق + فريقي)' },
+  { k: 'card', name: 'صورة كارت', size: '1280×800 بكسل (16 : 10) · JPG/WebP · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
+    where: 'كارت بين بوستات الفيد · بعد حفظ الفريق · فوق صفحة المسابقات' },
+  { k: 'video', name: 'فيديو', size: '1080×1350 بكسل (4 : 5) · MP4 · 15 ثانية أو أقل · أقل من 5 ميجا · بيشتغل من غير صوت', accept: 'video/mp4',
+    where: 'كارت فيديو بين بوستات الفيد · بعد حفظ الفريق · فوق صفحة المسابقات' },
+  { k: 'poster', name: 'صورة غلاف الفيديو (اختياري)', size: 'نفس مقاس الفيديو 1080×1350 · JPG', accept: 'image/png,image/jpeg,image/webp',
+    where: 'بتظهر مكان الفيديو لحد ما يحمّل' },
+  { k: 'tall', name: 'صورة طولية', size: '1080×1920 بكسل (9 : 16) · JPG/WebP · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
+    where: 'الستوري في الفيد (لما يدوس على الدايرة) · إعلان الشاشة الكاملة كل كام سحبة في الفيد' },
+  { k: 'takeover', name: 'الكارت الكبير في الهوم (صورة أو فيديو)', size: '1080×1800 بكسل (3 : 5) · JPG أو MP4 · الفيديو 15 ثانية أو أقل · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp,video/mp4',
+    where: 'أول ما الهوم تفتح (مرة كل ما يفتح التطبيق للتجريبي) — إزاي بيتقفل من الخانة اللي فوق' },
+];
+let d2 = null, d2Drop = new Set();
+async function loadDemo2() {
+  $('d2Sum').textContent = '…';
+  const { data, error } = await sb.rpc('mgmt_ads_demo2_get');
+  if (error) { $('d2Sum').textContent = errText(error) + (/does not exist|function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_demo2.sql الأول.' : ''); return; }
+  d2 = data; d2Drop = new Set();
+  const c = data.cfg || {}, f = c.files || {};
+  $('d2Name').value = c.name || data.sponsor?.name || ''; $('d2Title').value = c.title || ''; $('d2Body').value = c.body || '';
+  $('d2Cta').value = c.cta || ''; $('d2Link').value = c.link || ''; $('d2Mode').value = c.to_mode || 'auto'; $('d2Secs').value = c.to_secs || 5;
+  const filled = D2_FILES.filter(x => f[x.k]).length;
+  $('d2Sum').textContent = !data.exists ? 'لسه متعملش. املى الخانات واضغط حفظ.' : `${data.on ? '🟢 شغال' : '⏸ واقف'} · ${filled} من ${D2_FILES.length} ملفات متحملة`;
+  $('d2Toggle').textContent = data.on ? '⏸ وقّف تجريبي 2' : '▶ شغّل تجريبي 2';
+  $('d2Toggle').disabled = !data.exists;
+  d2Render();
+}
+function d2Render() {
+  const f = d2?.cfg?.files || {}, u = d2?.urls || {};
+  $('d2Files').innerHTML = D2_FILES.map(x => {
+    const has = f[x.k] && !d2Drop.has(x.k), url = u[x.k] || '';
+    const prev = !has ? '<div class="hint" style="margin:0">— فاضية —</div>'
+      : /\.(mp4|webm|mov)$/i.test(f[x.k]) ? `<video src="${esc(url)}" muted playsinline style="max-width:150px;max-height:110px;border-radius:8px"></video>`
+      : `<img src="${esc(url)}" alt="" style="max-width:150px;max-height:110px;border-radius:8px;object-fit:contain;background:var(--card2)">`;
+    return `<div style="border-top:1px solid var(--line);padding:10px 0">
+      <b style="font-size:13.5px">${has ? '✅' : '⬜'} ${esc(x.name)}</b>
+      <div class="hint" style="margin:3px 0 0">📐 ${esc(x.size)}</div>
+      <div class="hint" style="margin:2px 0 6px">📍 بيظهر في: ${esc(x.where)}</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${prev}
+        <input type="file" id="d2f_${x.k}" accept="${x.accept}" class="in" style="padding:8px;flex:1;min-width:180px">
+        ${has ? `<button class="btn warn" style="padding:6px 10px" onclick="d2Drop.add('${x.k}');d2Render()">شيل</button>` : ''}</div></div>`;
+  }).join('');
+}
+async function demo2Save() {
+  const btn = $('d2Save'), msg = $('d2Msg');
+  btn.disabled = true; setMsg(msg, 'بنحفظ…');
+  try {
+    const link = $('d2Link').value.trim();
+    if (link && !/^https:\/\//i.test(link)) throw new Error('اللينك لازم يبدأ بـ https://');
+    const secs = Math.min(15, Math.max(2, Math.round(Number($('d2Secs').value) || 5)));
+    const base = { name: $('d2Name').value.trim(), title: $('d2Title').value.trim(), body: $('d2Body').value.trim(),
+      cta: $('d2Cta').value.trim(), link, to_mode: $('d2Mode').value, to_secs: secs };
+    const files = { ...(d2?.cfg?.files || {}) };
+    d2Drop.forEach(k => { files[k] = ''; });
+    let camp = d2?.campaign_id;
+    if (!camp) {   // أول مرة: نعمل الحملة الأول عشان الملفات تتحط في فولدرها
+      const { data, error } = await sb.rpc('mgmt_ads_demo2_save', { p: { ...base, files: {} } });
+      if (error) throw error;
+      camp = data.campaign_id;
+    }
+    for (const x of D2_FILES) {
+      const file = $('d2f_' + x.k).files[0];
+      if (!file) continue;
+      if (x.k === 'video' && !file.type.startsWith('video')) throw new Error('خانة الفيديو لازم تبقى MP4');
+      setMsg(msg, 'بنرفع: ' + x.name + '…');
+      files[x.k] = await adUpload(file, x.k === 'logo' ? 'sponsors' : 'creatives/' + camp);
+    }
+    setMsg(msg, 'بنجهّز الأماكن…');
+    const { data, error } = await sb.rpc('mgmt_ads_demo2_save', { p: { ...base, files } });
+    if (error) throw error;
+    if (data?.remove_keys?.length) await adRemoveFiles(data.remove_keys);
+    setMsg(msg, 'اتحفظ ✓ — شغّله من الزرار فوق لو لسه واقف.', 'ok');
+    await loadDemo2();
+  } catch (e) { setMsg(msg, errText(e), 'err'); }
+  btn.disabled = false;
+}
+async function demo2Toggle() {
+  const { error } = await sb.rpc('mgmt_ads_demo_set', { p_set: 2, p_on: !d2?.on });
+  if (error) return alert(errText(error));
+  loadDemo2();
+}
+
 /* شكل إعلان */
 function adCrOpen(campId, crId) {
   adCrCamp = (adOv?.campaigns || []).find(c => c.id === campId);
@@ -5863,7 +5987,7 @@ function adCrOpen(campId, crId) {
   $('crBg').value = r.bg_color || ''; $('crFg').value = r.text_color || ''; $('crActive').checked = r.active !== false;
   $('crDel').classList.toggle('hidden', !adEditCr);
   $('crToPkg').value = (r.close_after_s || 0) > 0 || r.details ? 'prem' : 'std';
-  $('crDur').value = r.duration_s || 3; $('crDetails').value = r.details || '';
+  $('crDur').value = r.duration_s || 3; $('crDetails').value = r.details || ''; $('crToMode').value = r.close_mode || 'auto';
   $('crBoard').value = r.board_s || '';
   adCrToUI();
   setMsg($('crMsg'), ''); $('adCrSheet').classList.remove('hidden'); adCrPreview();
@@ -5912,7 +6036,8 @@ $('crSave').onclick = async () => {
     if (p.template === 'takeover') {
       const prem = $('crToPkg').value === 'prem';
       p.duration_s = String(Math.min(15, Math.max(2, Number($('crDur').value) || 3)));
-      p.close_after_s = prem ? '2' : '0';
+      p.close_mode = $('crToMode').value;
+      p.close_after_s = prem && p.close_mode === 'auto' ? '2' : '0';
       p.details = prem ? $('crDetails').value.trim() : '';
       if (prem && !p.details) throw new Error('اكتب صفحة التفاصيل للبريميوم');
     }
