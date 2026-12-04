@@ -1346,6 +1346,15 @@
       <div class="aw-head" style="align-items:center"><span style="flex:1">زرار اللغة جوه الفانتازي (فانتازي بتاعي + المساعدة)</span>
         <select id="lgFantasy" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('fantasy_lang_button',this.value)">
           <option value="show">ظاهر</option><option value="hide">مخفي</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">شكل زرار اللغة في كل التطبيق</span>
+        <select id="lgStyle" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('lang_picker_style',this.value)">
+          <option value="menu">🌐 EN + قايمة (الجديد)</option><option value="toggle">EN | عربي (القديم)</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">دايرة 🌐 في هيدر الفانتازي (جنب 👤 و ؟)</span>
+        <select id="lgIcon" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('fantasy_lang_icon',this.value)">
+          <option value="show">ظاهرة</option><option value="hide">مخفية</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">زرار EN | عربي فوق الملعب في شاشة START</span>
+        <select id="lgStart" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('fantasy_start_lang',this.value)">
+          <option value="hide">مخفي</option><option value="show">ظاهر</option></select></div>
     </div>
     <p class="hint">اللغة المقفولة مش بتظهر لليوزرز. الإنجليزي دايمًا شغال (هو الاحتياطي). أي لغة غير العربي بتاخد نصوص الـ _en في المحتوى (الجوايز، البوستات…). لما يبقى فيه أكتر من لغتين، زرار اللغة في التطبيق بيبقى قايمة.</p>
   </section>
@@ -6064,7 +6073,7 @@ async function txDel(key) {
 function lgRender() {
   const keys = TX.keys || [], used = keys.filter(k => k.in_code).length || 1;
   $('lgSum').textContent = `${txLangs().length} لغة · النسخة ${TX.version}`;
-  $('lgSource').value = TX.source || 'db'; $('lgHome').value = TX.home_button || 'show'; $('lgFantasy').value = TX.fantasy_button || 'show';
+  $('lgSource').value = TX.source || 'db'; $('lgHome').value = TX.home_button || 'show'; $('lgFantasy').value = TX.fantasy_button || 'show'; $('lgStyle').value = TX.picker_style || 'menu'; $('lgIcon').value = TX.fantasy_icon || 'show'; $('lgStart').value = TX.start_lang || 'hide';
   $('lgList').innerHTML = txLangs().map(l => {
     const done = keys.filter(k => k.in_code && k.t[l.code]).length;
     return `<div class="ph-card">
@@ -6106,7 +6115,7 @@ async function lgAdd() {
 async function lgSetting(key, value) {
   const { error } = await sb.rpc('mgmt_texts_setting', { p_key: key, p_value: value });
   if (error) { alert(errText(error)); return txLoad(true, lgRender); }
-  if (key === 'app_texts_source') TX.source = value; else if (key === 'fantasy_lang_button') TX.fantasy_button = value; else TX.home_button = value;
+  if (key === 'app_texts_source') TX.source = value; else if (key === 'fantasy_lang_button') TX.fantasy_button = value; else if (key === 'lang_picker_style') TX.picker_style = value; else if (key === 'fantasy_lang_icon') TX.fantasy_icon = value; else if (key === 'fantasy_start_lang') TX.start_lang = value; else TX.home_button = value;
 }
 </script>
 <div class="drawer-shade hidden" id="drawerShade" onclick="toggleDrawer(false)"></div>
