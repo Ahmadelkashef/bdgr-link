@@ -1329,6 +1329,7 @@
       <b>➕ لغة جديدة</b>
       <div class="aw-head" style="margin-top:8px">
         <input id="lgCode" class="in" placeholder="الكود (fr / es / de)" dir="ltr" maxlength="3" style="flex:1">
+        <input id="lgFlag" class="in" placeholder="🏳️ العلم" maxlength="16" style="width:90px;flex:none;text-align:center">
         <input id="lgNative" class="in" placeholder="اسمها بلغتها (Français)" style="flex:1">
         <input id="lgEn" class="in" placeholder="اسمها بالإنجليزي (French)" dir="ltr" style="flex:1">
       </div>
@@ -1355,6 +1356,9 @@
       <div class="aw-head" style="align-items:center"><span style="flex:1">زرار EN | عربي فوق الملعب في شاشة START</span>
         <select id="lgStart" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('fantasy_start_lang',this.value)">
           <option value="hide">مخفي</option><option value="show">ظاهر</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">أعلام جنب اللغات جوه القايمة</span>
+        <select id="lgFlags" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('lang_menu_flags',this.value)">
+          <option value="show">ظاهرة</option><option value="hide">مخفية</option></select></div>
     </div>
     <p class="hint">اللغة المقفولة مش بتظهر لليوزرز. الإنجليزي دايمًا شغال (هو الاحتياطي). أي لغة غير العربي بتاخد نصوص الـ _en في المحتوى (الجوايز، البوستات…). لما يبقى فيه أكتر من لغتين، زرار اللغة في التطبيق بيبقى قايمة.</p>
   </section>
@@ -6073,16 +6077,17 @@ async function txDel(key) {
 function lgRender() {
   const keys = TX.keys || [], used = keys.filter(k => k.in_code).length || 1;
   $('lgSum').textContent = `${txLangs().length} لغة · النسخة ${TX.version}`;
-  $('lgSource').value = TX.source || 'db'; $('lgHome').value = TX.home_button || 'show'; $('lgFantasy').value = TX.fantasy_button || 'show'; $('lgStyle').value = TX.picker_style || 'menu'; $('lgIcon').value = TX.fantasy_icon || 'show'; $('lgStart').value = TX.start_lang || 'hide';
+  $('lgSource').value = TX.source || 'db'; $('lgHome').value = TX.home_button || 'show'; $('lgFantasy').value = TX.fantasy_button || 'show'; $('lgStyle').value = TX.picker_style || 'menu'; $('lgIcon').value = TX.fantasy_icon || 'show'; $('lgStart').value = TX.start_lang || 'hide'; $('lgFlags').value = TX.menu_flags || 'show';
   $('lgList').innerHTML = txLangs().map(l => {
     const done = keys.filter(k => k.in_code && k.t[l.code]).length;
     return `<div class="ph-card">
-      <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(l.name_native)} <span class="hint" dir="ltr">${esc(l.code)} · ${esc(l.name_en)}</span></b>
+      <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${l.flag ? esc(l.flag) + ' ' : ''}${esc(l.name_native)} <span class="hint" dir="ltr">${esc(l.code)} · ${esc(l.name_en)}</span></b>
         <span class="tag">${Math.round(done * 100 / used)}% مترجم</span></div>
       <div class="aw-head" style="margin-top:8px;align-items:center;flex-wrap:wrap">
         <input id="lgN_${l.code}" class="in" value="${esc(l.name_native)}" style="flex:1;padding:9px">
         <input id="lgE_${l.code}" class="in" value="${esc(l.name_en)}" dir="ltr" style="flex:1;padding:9px">
         <input id="lgS_${l.code}" class="in" type="number" value="${l.sort}" title="الترتيب" style="width:70px;flex:none;padding:9px">
+        <input id="lgF_${l.code}" class="in" value="${esc(l.flag || '')}" title="العلم (emoji) — بيظهر جوه قايمة اللغات" placeholder="🏳️ علم" maxlength="16" style="width:80px;flex:none;padding:9px;text-align:center">
       </div>
       <label class="hint" style="margin-left:14px"><input type="checkbox" id="lgR_${l.code}" ${l.rtl ? 'checked' : ''}> يمين لشمال</label>
       <label class="hint"><input type="checkbox" id="lgO_${l.code}" ${l.enabled ? 'checked' : ''} ${l.code === 'en' ? 'disabled' : ''}> شغالة لليوزرز</label>
@@ -6100,6 +6105,8 @@ async function lgSave(code) {
   const { error } = await sb.rpc('mgmt_lang_save', { p_code: code, p_name_native: $('lgN_' + code).value, p_name_en: $('lgE_' + code).value,
     p_rtl: $('lgR_' + code).checked, p_enabled: on, p_sort: +$('lgS_' + code).value || 100 });
   if (error) return alert(errText(error));
+  const flag = $('lgF_' + code).value.trim();
+  if (flag !== (l.flag || '')) { const r = await sb.rpc('mgmt_lang_flag', { p_code: code, p_flag: flag }); if (r.error) return alert(errText(r.error)); }
   await txLoad(true, lgRender); alert('اتحفظ ✓');
 }
 async function lgAdd() {
@@ -6109,13 +6116,15 @@ async function lgAdd() {
   const { error } = await sb.rpc('mgmt_lang_save', { p_code: code, p_name_native: $('lgNative').value, p_name_en: $('lgEn').value,
     p_rtl: $('lgRtl').checked, p_enabled: false, p_sort: 100 });
   if (error) return alert(errText(error));
-  $('lgCode').value = $('lgNative').value = $('lgEn').value = ''; $('lgRtl').checked = false;
+  const flag = $('lgFlag').value.trim();
+  if (flag) { const r = await sb.rpc('mgmt_lang_flag', { p_code: code, p_flag: flag }); if (r.error) alert(errText(r.error)); }
+  $('lgCode').value = $('lgNative').value = $('lgEn').value = $('lgFlag').value = ''; $('lgRtl').checked = false;
   await txLoad(true, lgRender); alert('اتضافت ✓ (مقفولة). ترجم نصوصها من "النصوص" وبعدين افتحها.');
 }
 async function lgSetting(key, value) {
   const { error } = await sb.rpc('mgmt_texts_setting', { p_key: key, p_value: value });
   if (error) { alert(errText(error)); return txLoad(true, lgRender); }
-  if (key === 'app_texts_source') TX.source = value; else if (key === 'fantasy_lang_button') TX.fantasy_button = value; else if (key === 'lang_picker_style') TX.picker_style = value; else if (key === 'fantasy_lang_icon') TX.fantasy_icon = value; else if (key === 'fantasy_start_lang') TX.start_lang = value; else TX.home_button = value;
+  if (key === 'app_texts_source') TX.source = value; else if (key === 'fantasy_lang_button') TX.fantasy_button = value; else if (key === 'lang_picker_style') TX.picker_style = value; else if (key === 'fantasy_lang_icon') TX.fantasy_icon = value; else if (key === 'fantasy_start_lang') TX.start_lang = value; else if (key === 'lang_menu_flags') TX.menu_flags = value; else TX.home_button = value;
 }
 </script>
 <div class="drawer-shade hidden" id="drawerShade" onclick="toggleDrawer(false)"></div>
