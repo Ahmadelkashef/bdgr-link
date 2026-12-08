@@ -1417,7 +1417,10 @@
     <div id="adminsList"></div>
     <div class="card form" style="border-top:1px solid var(--line)">
       <b>إضافة / تعديل أدمن</b>
-      <input id="aEmail" class="in" type="email" placeholder="email@gmail.com" dir="ltr" style="margin-top:10px">
+      <select id="aKind" class="in" style="margin-top:10px" onchange="adminKindUI()"><option value="email">بالإيميل (بيدخل الداشبورد بجوجل)</option><option value="phone">برقم الموبايل (بيدخل الأبلكيشن برقمه)</option></select>
+      <input id="aEmail" class="in" type="email" placeholder="email@gmail.com" dir="ltr" style="margin-top:8px">
+      <input id="aPhone" class="in hidden" type="tel" placeholder="01xxxxxxxxx" dir="ltr" style="margin-top:8px" autocomplete="off">
+      <p class="hint hidden" id="aPhoneHint" style="margin:4px 0 0">الرقم بيتحفظ في السيرفر بس، والقايمة بتعرض آخر 3 أرقام. للتعديل من غير ما تكتب الرقم تاني: دوس "تعديل" على الأدمن.</p>
       <div class="roles">
         <div class="opt" data-r="SUPER_ADMIN"><b>⭐ سوبر أدمن</b><small>كل حاجة + إدارة الأدمنز</small></div>
         <div class="opt on" data-r="ADMIN"><b>🛠️ أدمن</b><small>الأقسام اللي تختارها بس</small></div>
@@ -2629,7 +2632,7 @@ function go(t) {
   if (t === 'adslots') loadAdSlots();
   if (t === 'addemo2') loadDemo2();
   if (t === 'push') loadPush();
-  if (t === 'admins') { lmLoad(); setRole('ADMIN'); renderPerms(['dashboard']); $('aEmail').value = ''; setMsg($('adminMsg'), ''); openAdmins(); }
+  if (t === 'admins') { lmLoad(); setRole('ADMIN'); renderPerms(['dashboard']); $('aEmail').value = ''; $('aPhone').value = ''; aEditId = null; $('aKind').value = 'email'; adminKindUI(); setMsg($('adminMsg'), ''); openAdmins(); }
 }
 document.querySelectorAll('#chartSeg button').forEach(b => b.onclick = () => {
   mainChart = b.dataset.c; document.querySelectorAll('#chartSeg button').forEach(x => x.classList.toggle('on', x === b)); drawMain(); });
@@ -6760,20 +6763,35 @@ async function openAdmins() {
   if (error) { $('adminsList').innerHTML = `<div class="msg err">${errText(error)}</div>`; return; }
   const catAr = Object.fromEntries(me.catalog.map(c => [c.key, c.ar]));
   $('adminsList').innerHTML = (data || []).map(a => `
-    <div class="adm"><div class="who"><b>${a.email || a.phone}</b>
+    <div class="adm"><div class="who"><b dir="ltr">${esc(a.email || (a.phone ? '📱 ' + a.phone : ''))}</b>
         ${a.role === 'SUPER_ADMIN' ? '<span class="tag super">⭐ سوبر أدمن</span>' : (a.permissions || []).map(p => `<span class="tag">${catAr[p] || p}</span>`).join('')}
         ${a.active ? '' : '<span class="tag off">موقوف</span>'}${a.has_logged_in ? '' : '<span class="tag">لسه ما دخلش</span>'}</div>
       <button class="btn" onclick='editAdmin(${JSON.stringify(a)})'>تعديل</button>
       ${a.email && a.email !== me.email ? `<button class="btn" onclick="toggleAdmin('${a.email}', ${!a.active})">${a.active ? 'إيقاف' : 'تفعيل'}</button>` : ''}
+      ${!a.email && a.id ? `<button class="btn" onclick="toggleAdminId('${a.id}', ${!a.active})">${a.active ? 'إيقاف' : 'تفعيل'}</button>` : ''}
     </div>`).join('') || '<p class="hint">مفيش أدمنز.</p>';
 }
-function editAdmin(a) { $('aEmail').value = a.email || ''; setRole(a.role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'ADMIN'); renderPerms(a.permissions || []);
+let aEditId = null;
+function adminKindUI() {
+  const ph = $('aKind').value === 'phone';
+  $('aEmail').classList.toggle('hidden', ph); $('aPhone').classList.toggle('hidden', !ph); $('aPhoneHint').classList.toggle('hidden', !ph);
+}
+async function toggleAdminId(id, active) {
+  const { error } = await sb.rpc('mgmt_admin_set_active_v2', { p_id: id, p_active: active });
+  if (error) return alert(errText(error) + (/function/i.test(error.message || '') ? ' — شغّل supabase_manual/admin_phone.sql الأول.' : '')); openAdmins();
+}
+function editAdmin(a) {
+  aEditId = !a.email && a.id ? a.id : null;
+  $('aKind').value = aEditId ? 'phone' : 'email'; adminKindUI();
+  $('aPhone').value = ''; $('aPhone').placeholder = aEditId ? `${a.phone || ''} (سيبه فاضي = نفس الرقم)` : '01xxxxxxxxx';
+  $('aEmail').value = a.email || ''; setRole(a.role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'ADMIN'); renderPerms(a.permissions || []);
   $('aEmail').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 async function toggleAdmin(email, active) {
   const { error } = await sb.rpc('mgmt_admin_set_active', { p_email: email, p_active: active });
   if (error) return alert(errText(error)); openAdmins();
 }
 $('saveAdminBtn').onclick = async () => {
+  if ($('aKind').value === 'phone') return adminSavePhone();
   const email = $('aEmail').value.trim().toLowerCase();
   const perms = [...document.querySelectorAll('#permsBox input:checked')].map(i => i.value);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setMsg($('adminMsg'), 'اكتب إيميل صحيح.', 'err');
@@ -6785,6 +6803,22 @@ $('saveAdminBtn').onclick = async () => {
   if (error) return setMsg($('adminMsg'), errText(error), 'err');
   setMsg($('adminMsg'), 'اتحفظ ✓ يقدر يدخل بالإيميل ده دلوقتي.', 'ok'); openAdmins();
 };
+
+async function adminSavePhone() {
+  const raw = $('aPhone').value.trim(), digits = raw.replace(/\D/g, ''), last = digits.slice(-10);
+  const perms = [...document.querySelectorAll('#permsBox input:checked')].map(i => i.value);
+  if (raw && (!/^1[0125]\d{8}$/.test(last) || ![last, '0' + last, '20' + last, '0020' + last].includes(digits))) return setMsg($('adminMsg'), 'اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).', 'err');
+  if (!raw && !aEditId) return setMsg($('adminMsg'), 'اكتب رقم الموبايل.', 'err');
+  if (role === 'ADMIN' && !perms.length) return setMsg($('adminMsg'), 'اختار قسم واحد على الأقل.', 'err');
+  if (role === 'SUPER_ADMIN' && !confirm('الرقم ده هياخد نفس صلاحياتك بالظبط. متأكد؟')) return;
+  $('saveAdminBtn').disabled = true;
+  const p = raw ? { phone: raw, role, permissions: perms } : { id: aEditId, role, permissions: perms };
+  const { error } = await sb.rpc('mgmt_admin_save_v2', { p });
+  $('saveAdminBtn').disabled = false;
+  if (error) return setMsg($('adminMsg'), /invalid_phone/.test(error.message || '') ? 'رقم الموبايل مش صحيح.' : errText(error) + (/function/i.test(error.message || '') ? ' — شغّل supabase_manual/admin_phone.sql الأول.' : ''), 'err');
+  $('aPhone').value = ''; aEditId = null;
+  setMsg($('adminMsg'), 'اتحفظ ✓ صاحب الرقم ده بيدخل الأبلكيشن برقمه وياخد الصلاحيات دي (زي "وضع الإعلانات").', 'ok'); openAdmins();
+}
 
 boot();
 
