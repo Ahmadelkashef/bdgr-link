@@ -1760,6 +1760,32 @@
       <div style="flex:1"><label class="fl2">لون الكلام</label><input id="crFg" class="in" dir="ltr" placeholder="#FFFFFF"></div>
     </div>
     <label id="crSoundBox" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="crSound" checked> 🔊 لو الملف فيديو: يشتغل بصوت <span class="hint" style="margin:0">(مقفول = من غير صوت لكل الناس)</span></label>
+    <div id="crLayBox" class="card" style="margin-top:12px">
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="crLayOn"> <b style="font-size:13px">🧩 شكل من قطع (شكل جديد من غير بيلد)</b></label>
+      <p class="hint" style="margin:4px 0 0">بيغيّر الكلام والزراير اللي فوق الصورة/الفيديو. "إعلان" بيفضل ظاهر دايماً. أي قطعة النسخة القديمة من الأبلكيشن متعرفهاش بتتجاهل.</p>
+      <div id="crLayInner" class="hidden">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="flex:1;min-width:120px"><label class="fl2">مكان القطع</label><select id="crLayPos" class="in"><option value="bottom">تحت</option><option value="center">في النص</option><option value="top">فوق</option></select></div>
+          <div style="flex:1;min-width:120px"><label class="fl2">المحاذاة</label><select id="crLayAlign" class="in"><option value="start">على الجنب</option><option value="center">في النص</option></select></div>
+          <div style="flex:1;min-width:120px"><label class="fl2">الحركة</label><select id="crLayAnim" class="in"><option value="fade">ظهور هادي</option><option value="slide">طالع لفوق</option><option value="zoom">تكبير خفيف</option><option value="none">من غير</option></select></div>
+          <div style="flex:1;min-width:120px"><label class="fl2">الصورة / الفيديو</label><select id="crLayMedia" class="in"><option value="full">ظاهرة</option><option value="none">مفيش (لون الخلفية بس)</option></select></div>
+          <div style="flex:1;min-width:120px"><label class="fl2">لون الزرار</label><input id="crLayAccent" class="in" dir="ltr" placeholder="#FFFFFF"></div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="crLayScrim" checked> تغميق خفيف فوق الصورة (عشان الكلام يبان)</label>
+        <label class="fl2">القطع (بالترتيب)</label>
+        <div id="crBlocks"></div>
+        <select id="crBlockAdd" class="in" style="margin-top:6px"><option value="">＋ ضيف قطعة…</option></select>
+      </div>
+    </div>
+    <div id="crHtmlBox" class="card hidden" style="margin-top:10px">
+      <b style="font-size:13px">🌐 إعلان HTML5 (للحملات الخاصة)</b>
+      <p class="hint" style="margin:4px 0 6px">ملف HTML واحد (كل حاجة جواه، أقل من 1 ميجا). بيشتغل جوه صندوق معزول: مفيش بيانات يوزر، وأي لينك بيفتح برّه ويتعد ضغطة. بيظهر بس لو سويتش HTML5 شغال (صفحة الأماكن) — ولو الملف ماتحمّلش بتظهر الصورة العادية.</p>
+      <input type="file" id="crHtmlFile" accept=".html,.htm,text/html" class="in" style="padding:9px">
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="crHtmlKey" class="in" dir="ltr" placeholder="app/ads/…/game.html" style="flex:1"><button type="button" class="btn" id="crHtmlClear" style="width:auto">شيل</button></div>
+    </div>
+    <label class="fl2">أقل نسخة من الأبلكيشن (محرك الإعلانات)</label>
+    <input id="crMinApp" type="number" min="1" max="999" class="in" placeholder="فاضي = كل النسخ">
+    <p class="hint" style="margin:4px 0 0">النسخ الأقدم مش بيوصلها الشكل ده خالص. النسخة الحالية = 2 (قطع + HTML5). لو فاضي والشكل فيه قطع: النسخ القديمة بتشوف الشكل العادي (العنوان + الكلام + الزرار).</p>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="crActive" checked> شغال</label>
     <label class="fl2">معاينة</label>
     <div id="crPrev" style="background:#0B0B0F;border:1px solid var(--line);border-radius:22px;padding:14px;max-width:340px;margin:0 auto"></div>
@@ -5853,7 +5879,7 @@ $('asSave').onclick = async () => {
 $('asDel').onclick = () => adEditS && adDelete('sponsor', adEditS.id, () => closeSheet('adSponsorSheet'));
 
 /* حملة */
-const AD_GROUPS = [['🏠 الهوم', /^(home_|login_)/], ['⚽ الفانتازي', /^fantasy_/], ['📰 الفيد', /^feed_/], ['🏆 المسابقات', /^(competitions_|badger_)/], ['👤 البروفايل', /^profile_/], ['⚡ أحداث (إعلان كبير بعد حاجة اليوزر عملها)', /^event_/]];
+const AD_GROUPS = [['🏠 الهوم', /^(home_|login_)/], ['⚽ الفانتازي', /^fantasy_/], ['📰 الفيد', /^feed_/], ['🏆 المسابقات', /^(competitions_|badger_)/], ['👤 البروفايل', /^profile_/], ['⚡ أحداث (إعلان كبير بعد حاجة اليوزر عملها)', /^event_/], ['🫥 أماكن مخفية (بتتفتح لما تتباع)', /^slot_/]];
 function adGroupOf(k) { const g = AD_GROUPS.find(([, re]) => re.test(k)); return g ? g[0] : 'تاني'; }
 const AD_COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#14b8a6', '#ec4899', '#84cc16'];
 let adGeo = null;
@@ -6130,9 +6156,89 @@ function adCrOpen(campId, crId) {
   $('crDur').value = r.duration_s || 3; $('crDetails').value = r.details || ''; $('crToMode').value = r.close_mode || 'auto';
   $('crDur').value = Math.min(5, r.duration_s || 3); $('crXAfter').value = r.duration_s || 5;
   $('crBoard').value = r.board_s || '';
+  $('crMinApp').value = r.min_app_version || ''; $('crHtmlKey').value = r.html_key || ''; $('crHtmlFile').value = '';
+  adLayoutIn(r.layout || null);
   adCrToUI();
   setMsg($('crMsg'), ''); $('adCrSheet').classList.remove('hidden'); adCrPreview();
 }
+/* 🧩 المرحلة 2أ: قطع الشكل (layout) */
+const AD_BLOCKS = {
+  title: { n: 'عنوان', f: [['text', 'الكلام'], ['size', 'الحجم', ['m', 'وسط', 's', 'صغير', 'l', 'كبير']]] },
+  body: { n: 'كلام', f: [['text', 'الكلام']] },
+  cta: { n: 'زرار', f: [['text', 'كلمة الزرار'], ['link_type', 'بيفتح', ['', 'تصرف الإعلان العادي', 'url', 'لينك برّه', 'deeplink', 'صفحة جوه التطبيق']], ['link', 'اللينك'], ['style', 'الشكل', ['fill', 'مليان', 'outline', 'إطار']]] },
+  logo: { n: 'لوجو الراعي + اسمه', f: [] },
+  badge: { n: 'شارة صغيرة', f: [['text', 'الكلمة (زي: جديد)']] },
+  countdown: { n: 'عدّاد تنازلي', f: [['to', 'لحد', 'dt'], ['label', 'فوقه (زي: العرض بيخلص بعد)'], ['done', 'بعد ما يخلص (فاضي = يختفي)']] },
+  promo: { n: 'كود خصم (دوسة = نسخ)', f: [['code', 'الكود'], ['label', 'فوقه (زي: كود الخصم)']] },
+  image: { n: 'صورة صغيرة', f: [['key', 'ملف من Assets (app/ads/…)'], ['h', 'الارتفاع (20–220)']] },
+  space: { n: 'مسافة', f: [['h', 'المسافة (0–80)']] },
+  swipe: { n: 'اسحب لفوق', f: [['text', 'الكلمة (فاضي = اسحب لفوق)']] },
+};
+let adBlocks = [];
+$('crBlockAdd').innerHTML += Object.entries(AD_BLOCKS).map(([k, b]) => `<option value="${k}">${b.n}</option>`).join('');
+$('crBlockAdd').onchange = () => { const t = $('crBlockAdd').value; if (t) { adBlocks.push({ t }); adBlocksUI(); } $('crBlockAdd').value = ''; };
+function adDtLocal(iso) { const d = new Date(iso); if (isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; }
+function adBlocksUI() {
+  $('crBlocks').innerHTML = adBlocks.map((b, i) => {
+    const def = AD_BLOCKS[b.t];
+    if (!def) return `<div class="card" style="padding:8px;margin:6px 0;opacity:.6">قطعة "${esc(b.t)}" (الداشبورد مايعرفهاش — هتفضل زي ما هي) <button type="button" class="btn" style="width:auto;padding:2px 8px" onclick="adBlockMove(${i},0)">✕</button></div>`;
+    const fields = def.f.map(([k, lab, opt]) => opt === 'dt'
+      ? `<input class="in" type="datetime-local" data-bi="${i}" data-bk="${k}" value="${esc(b[k] ? adDtLocal(b[k]) : '')}" title="${esc(lab)}">`
+      : Array.isArray(opt)
+        ? `<select class="in" data-bi="${i}" data-bk="${k}" title="${esc(lab)}">${opt.reduce((a, v, j) => j % 2 ? a : a + `<option value="${v}"${(b[k] || '') === v ? ' selected' : ''}>${esc(opt[j + 1])}</option>`, '')}</select>`
+        : `<input class="in" data-bi="${i}" data-bk="${k}" placeholder="${esc(lab)}" value="${esc(b[k] ?? '')}"${k === 'link' || k === 'key' || k === 'code' ? ' dir="ltr"' : ''}>`).join('');
+    return `<div class="card" style="padding:8px;margin:6px 0"><div style="display:flex;gap:6px;align-items:center"><b style="flex:1;font-size:12.5px">${i + 1}. ${def.n}</b>
+      <button type="button" class="btn" style="width:auto;padding:2px 8px" onclick="adBlockMove(${i},-1)">↑</button><button type="button" class="btn" style="width:auto;padding:2px 8px" onclick="adBlockMove(${i},1)">↓</button><button type="button" class="btn" style="width:auto;padding:2px 8px" onclick="adBlockMove(${i},0)">✕</button></div>
+      ${fields ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px">${fields}</div>` : ''}</div>`;
+  }).join('') || '<p class="hint">مفيش قطع لسه — ضيف من القايمة.</p>';
+  $('crBlocks').querySelectorAll('[data-bi]').forEach(el => el.addEventListener('input', () => {
+    const b = adBlocks[+el.dataset.bi], k = el.dataset.bk;
+    b[k] = el.type === 'datetime-local' ? (el.value ? new Date(el.value).toISOString() : '') : el.value;
+    adCrPreview();
+  }));
+  adCrPreview();
+}
+function adBlockMove(i, d) {
+  if (d === 0) adBlocks.splice(i, 1);
+  else { const j = i + d; if (j < 0 || j >= adBlocks.length) return; [adBlocks[i], adBlocks[j]] = [adBlocks[j], adBlocks[i]]; }
+  adBlocksUI();
+}
+/* الـ layout اللي هيتحفظ (null = الشكل العادي) */
+function adLayoutOut() {
+  if (!$('crLayOn').checked) return null;
+  const blocks = adBlocks.map(b => { const o = {}; for (const [k, v] of Object.entries(b)) { if (v === '' || v == null) continue; o[k] = (k === 'h') ? Number(v) : v; } return o; });
+  const lay = { v: 1, pos: $('crLayPos').value, align: $('crLayAlign').value, anim: $('crLayAnim').value, media: $('crLayMedia').value, scrim: $('crLayScrim').checked, blocks };
+  const ac = $('crLayAccent').value.trim(); if (ac) lay.accent = ac;
+  const old = adEditCr?.layout || {};
+  for (const [k, v] of Object.entries(old)) if (!(k in lay) && !['bg', 'fg'].includes(k)) lay[k] = v;   // خانات أحدث من الداشبورد ده: تفضل
+  return lay;
+}
+function adLayoutIn(l) {
+  $('crLayOn').checked = !!l; l = l || {};
+  $('crLayPos').value = ['bottom', 'center', 'top'].includes(l.pos) ? l.pos : 'bottom';
+  $('crLayAlign').value = l.align === 'center' ? 'center' : 'start';
+  $('crLayAnim').value = ['fade', 'slide', 'zoom', 'none'].includes(l.anim) ? l.anim : 'fade';
+  $('crLayMedia').value = l.media === 'none' ? 'none' : 'full';
+  $('crLayScrim').checked = l.scrim !== false; $('crLayAccent').value = l.accent || '';
+  adBlocks = Array.isArray(l.blocks) ? l.blocks.map(b => ({ ...b })) : [];
+  $('crLayInner').classList.toggle('hidden', !$('crLayOn').checked);
+  adBlocksUI();
+}
+$('crLayOn').addEventListener('change', () => {
+  $('crLayInner').classList.toggle('hidden', !$('crLayOn').checked);
+  if ($('crLayOn').checked && !adBlocks.length) {   // بداية جاهزة من الحقول العادية
+    adBlocks = [{ t: 'logo' }];
+    if ($('crTitleIn').value.trim()) adBlocks.push({ t: 'title', text: $('crTitleIn').value.trim() });
+    if ($('crBody').value.trim()) adBlocks.push({ t: 'body', text: $('crBody').value.trim() });
+    adBlocks.push({ t: 'cta', text: $('crCta').value.trim() || 'اعرف أكتر' });
+  }
+  if ($('crLayOn').checked && !$('crMinApp').value) $('crMinApp').value = '2';
+  adBlocksUI();
+});
+['crLayPos', 'crLayAlign', 'crLayAnim', 'crLayMedia', 'crLayAccent', 'crLayScrim'].forEach(id => $(id).addEventListener('input', adCrPreview));
+$('crHtmlClear').onclick = () => { $('crHtmlKey').value = ''; $('crHtmlFile').value = ''; };
+$('crHtmlFile').addEventListener('change', () => { if ($('crHtmlFile').files[0] && !$('crMinApp').value) $('crMinApp').value = '2'; });
+
 function adCrToUI() {
   $('crTo').classList.toggle('hidden', $('crTpl').value !== 'takeover');
   $('crDetBox').classList.toggle('hidden', $('crToPkg').value !== 'prem');
@@ -6141,6 +6247,8 @@ function adCrToUI() {
   $('crModeHint').textContent = AD_MODE_HINT[m] || '';
   $('crBoardBox').classList.toggle('hidden', !['banner', 'logo'].includes($('crTpl').value));
   $('crSoundBox').classList.toggle('hidden', ['title', 'logo', 'text'].includes($('crTpl').value));
+  $('crLayBox').classList.toggle('hidden', !['takeover', 'native', 'video'].includes($('crTpl').value));
+  $('crHtmlBox').classList.toggle('hidden', !['takeover', 'native', 'video', 'banner'].includes($('crTpl').value));
 }
 ['crTpl', 'crToPkg', 'crToMode'].forEach(id => $(id).addEventListener('change', adCrToUI));
 ['crTpl', 'crLang', 'crTitleIn', 'crBody', 'crCta', 'crMediaUrl', 'crFile', 'crBg', 'crFg', 'crLinkType'].forEach(id => $(id).addEventListener('input', adCrPreview));
@@ -6162,7 +6270,32 @@ function adCrPreview() {
   else if (tpl === 'takeover') h = `<div style="background:#000b;border-radius:16px;padding:18px 10px"><div style="position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;max-width:240px;margin:auto">${m}<div style="position:absolute;top:6px;right:8px;left:8px"><div style="height:2.5px;background:#fff4;border-radius:2px"><div style="width:40%;height:100%;background:#fff"></div></div><div style="display:flex;gap:6px;align-items:center;color:#fff;margin-top:6px">${logo}<b style="font-size:12px;flex:1">${esc(sp.name || '')}</b>${lab} ✕</div></div><div style="position:absolute;bottom:10px;right:10px;left:10px;color:#fff"><b>${title}</b><div style="font-size:11px;opacity:.8">${body}</div><div style="margin-top:6px;background:#fff;color:#000;border-radius:8px;text-align:center;padding:6px;font-size:12px;font-weight:800">${cta}</div></div></div><div style="text-align:center;font-size:11px;color:#aaa;margin-top:8px">بعد القفل ← بينزل بانر في الهوم</div></div>`;
   else if (tpl === 'story' || tpl === 'fullscreen') h = `<div style="position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;max-width:220px;margin:auto">${m}<div style="position:absolute;top:8px;right:8px;left:8px;display:flex;gap:6px;align-items:center;color:#fff">${logo}<b style="font-size:12px;flex:1">${esc(sp.name || '')}</b>${lab}</div><div style="position:absolute;bottom:10px;right:10px;left:10px;color:#fff"><b>${title}</b><div style="font-size:11px;opacity:.8">${body}</div><div style="margin-top:6px;background:#fff;color:#000;border-radius:8px;text-align:center;padding:6px;font-size:12px;font-weight:800">${cta}</div></div></div>`;
   else h = `<div style="background:${bg};border-radius:16px;overflow:hidden;border:1px solid #ffffff14;color:${fg}"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px">${logo}<div style="flex:1"><b style="font-size:13px">${esc(sp.name || '')}</b><div style="font-size:10.5px;opacity:.5">إعلان</div></div>✕</div><div style="aspect-ratio:${tpl === 'video' ? '4/5' : '16/10'}">${m}</div><div style="display:flex;gap:10px;align-items:center;padding:10px 12px"><div style="flex:1"><b style="font-size:14px">${title}</b><div style="font-size:12px;opacity:.7">${body}</div></div>${$('crLinkType').value !== 'none' ? `<span style="background:#fff;color:#000;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800">${cta}</span>` : ''}</div></div>`;
+  const lay = ['takeover', 'native', 'video'].includes(tpl) ? adLayoutOut() : null;
+  if (lay) h = adLayoutPreview(tpl, lay, m, logo, lab, sp, bg, fg);
   $('crPrev').innerHTML = h;
+}
+/* معاينة تقريبية للقطع (الموبايل هو المرجع) */
+function adLayoutPreview(tpl, lay, m, logo, lab, sp, bg, fg) {
+  const ac = lay.accent || '#FFFFFF', c = lay.align === 'center' ? 'center' : 'start';
+  const parts = lay.blocks.map(b => {
+    switch (b.t) {
+      case 'title': return b.text ? `<b style="display:block;font-size:${b.size === 'l' ? 19 : b.size === 's' ? 13 : 16}px">${esc(b.text)}</b>` : '';
+      case 'body': return b.text ? `<div style="font-size:11px;opacity:.8">${esc(b.text)}</div>` : '';
+      case 'badge': return b.text ? `<span style="display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;background:${esc(ac)}44">${esc(b.text)}</span>` : '';
+      case 'logo': return `<div style="display:flex;gap:6px;align-items:center;justify-content:${c}">${logo}<b style="font-size:12px">${esc(sp.name || '')}</b></div>`;
+      case 'cta': return b.text ? `<div style="border-radius:8px;text-align:center;padding:6px;font-size:12px;font-weight:800;${b.style === 'outline' ? `border:1.4px solid ${esc(ac)};color:${esc(ac)}` : `background:${esc(ac)};color:#000`}">${esc(b.text)}</div>` : '';
+      case 'countdown': return b.to ? `<div style="font-size:10px;opacity:.75">${esc(b.label || '')}</div><b style="font-size:17px;direction:ltr;display:block">2 : 03 : 12 : 45</b>` : '';
+      case 'promo': return b.code ? `<div style="border:1.3px solid ${esc(ac)};border-radius:10px;padding:5px 10px;display:flex;justify-content:space-between;gap:8px"><span><span style="font-size:10px;opacity:.75">${esc(b.label || '')}</span><b style="display:block;letter-spacing:1px">${esc(b.code)}</b></span><span style="font-size:10px">دوس للنسخ</span></div>` : '';
+      case 'image': return b.key ? `<img src="${esc(adUrl(b.key))}" style="height:${Math.min(220, Math.max(20, Number(b.h) || 60)) / 2}px;max-width:100%;object-fit:contain">` : '';
+      case 'space': return `<div style="height:${Math.min(80, Number(b.h) || 12) / 2}px"></div>`;
+      case 'swipe': return `<div style="text-align:center;font-size:11px">⌃<br>${esc(b.text || 'اسحب لفوق')}</div>`;
+      default: return '';
+    }
+  }).filter(Boolean).join('<div style="height:6px"></div>');
+  const media = lay.media === 'none' ? `<div style="width:100%;height:100%;background:${esc(bg)}"></div>` : m;
+  if (tpl !== 'takeover') return `<div style="background:${esc(bg)};border-radius:16px;overflow:hidden;border:1px solid #ffffff14;color:${esc(fg)}">${lay.media === 'none' ? `<div style="text-align:end;padding:8px">${lab}</div>` : `<div style="position:relative;aspect-ratio:16/9">${m}<div style="position:absolute;top:8px;left:8px">${lab}</div></div>`}<div style="padding:10px 12px;text-align:${c}">${parts}</div></div>`;
+  const pos = lay.pos === 'top' ? 'top:46px' : lay.pos === 'center' ? 'top:50%;transform:translateY(-50%)' : 'bottom:10px';
+  return `<div style="background:#000b;border-radius:16px;padding:18px 10px"><div style="position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;max-width:240px;margin:auto;color:${esc(fg)}">${media}${lay.scrim ? '<div style="position:absolute;inset:0;background:linear-gradient(#0009,#0000 20%,#0000 55%,#000d)"></div>' : ''}<div style="position:absolute;top:6px;right:8px;left:8px"><div style="height:2.5px;background:#fff4;border-radius:2px"><div style="width:40%;height:100%;background:#fff"></div></div><div style="display:flex;gap:6px;align-items:center;color:#fff;margin-top:6px">${logo}<b style="font-size:12px;flex:1">${esc(sp.name || '')}</b>${lab} ✕</div></div><div style="position:absolute;right:10px;left:10px;${pos};text-align:${c}">${parts}</div></div></div>`;
 }
 $('crSave').onclick = async () => {
   const lt = $('crLinkType').value, link = $('crLink').value.trim();
@@ -6186,6 +6319,33 @@ $('crSave').onclick = async () => {
       p.close_after_s = prem && p.close_mode === 'auto' ? '2' : '0';
       p.details = prem ? $('crDetails').value.trim() : '';
       if (prem && !p.details) throw new Error('اكتب صفحة التفاصيل للبريميوم');
+    }
+    // 🧩 قطع + HTML5 + أقل نسخة
+    const lay = ['takeover', 'native', 'video'].includes(p.template) ? adLayoutOut() : null;
+    if (lay) {
+      if (!lay.blocks.length) throw new Error('ضيف قطعة واحدة على الأقل (أو شيل علامة "شكل من قطع")');
+      if (lay.accent && !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(lay.accent)) throw new Error('لون الزرار لازم يبقى زي #FFCC00');
+      const need = { title: 'text', body: 'text', badge: 'text', cta: 'text', promo: 'code', countdown: 'to', image: 'key' };
+      for (const b of lay.blocks) {
+        if (need[b.t] && !b[need[b.t]]) throw new Error(`قطعة "${AD_BLOCKS[b.t].n}" ناقصة (${AD_BLOCKS[b.t].f[0][1]})`);
+        if (b.t === 'cta' && b.link_type && !b.link) throw new Error('زرار فيه "بيفتح" من غير لينك');
+        if (b.t === 'image' && b.key && !/^app\//.test(b.key)) throw new Error('الصورة الصغيرة لازم تبقى ملف من Assets (app/…)');
+      }
+      if (JSON.stringify(lay).length > 11000) throw new Error('القطع كتير/طويلة أوي');
+    }
+    p.layout = lay;
+    const mv = $('crMinApp').value.trim();
+    if (mv && !(Number(mv) >= 1 && Number(mv) <= 999)) throw new Error('أقل نسخة رقم من 1 لـ 999');
+    p.min_app_version = mv ? String(Math.round(Number(mv))) : '';
+    const hf0 = $('crHtmlFile').files[0];
+    if (hf0) {
+      if (!/\.html?$/i.test(hf0.name)) throw new Error('ملف HTML5 لازم يبقى .html');
+      if (hf0.size > 1024 * 1024) throw new Error('ملف HTML5 أكبر من 1 ميجا');
+      p.html_key = await adUpload(new File([hf0], hf0.name.replace(/\.htm$/i, '.html'), { type: 'text/html' }), 'creatives/' + adCrCamp.id);
+    } else {
+      const hk = $('crHtmlKey').value.trim();
+      if (hk && !/^app\/[A-Za-z0-9_.\/-]+\.html?$/i.test(hk)) throw new Error('ملف HTML5 لازم يبقى مسار من Assets زي app/ads/…/x.html');
+      p.html_key = ['takeover', 'native', 'video', 'banner'].includes(p.template) ? hk : '';
     }
     const f = $('crFile').files[0], pf = $('crPoster').files[0], old = [];
     if (f) { if (f.type.startsWith('video') && f.size > 5 * 1024 * 1024) throw new Error('الفيديو أكبر من 5 ميجا'); p.media_key = await adUpload(f, 'creatives/' + adCrCamp.id); if (adEditCr?.media_key) old.push(adEditCr.media_key); }
@@ -6228,7 +6388,10 @@ async function loadAdSlots() {
   if (!adOv) await loadAds();
   const counts = {};
   (adOv?.campaigns || []).filter(c => c.status === 'live').forEach(c => (c.targets || []).forEach(t => counts[t.placement_key] = (counts[t.placement_key] || 0) + 1));
-  $('adSlots').innerHTML = (adOv?.placements || []).map(p => `
+  const h5 = await sb.rpc('mgmt_ads_html5_set', { p_value: null }).then(r => r.error ? null : r.data, () => null);
+  $('adSlots').innerHTML = (h5 ? `<div class="card" style="margin-top:8px"><h3><span>🌐 إعلانات HTML5 (للحملات الخاصة)</span>
+      <select class="in" style="width:auto" onchange="adHtml5Set(this)"><option value="off" ${h5 !== 'on' ? 'selected' : ''}>مقفولة</option><option value="on" ${h5 === 'on' ? 'selected' : ''}>شغالة</option></select></h3>
+      <div class="hint" style="margin:0">مقفولة = أي شكل فيه ملف HTML5 مش بيوصل لحد (والنسخ القديمة من الأبلكيشن عمرها ما بتاخده). ✕ الإعلان الكبير دايماً ≤ 15 ثانية (قاعدة جوجل بلاي، مقفولة في الجدول).</div></div>` : '') + (adOv?.placements || []).map(p => `
     <div class="card" style="margin-top:8px" data-slot="${p.key}">
       <h3><span>${esc(p.notes || p.key)}</span>
         <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="adSlotSave('${p.key}',{enabled:this.checked})"> ${p.enabled ? 'مفتوح' : 'مقفول'}</label></h3>
@@ -6275,6 +6438,10 @@ function adSlotRulesUI(p) {
     <select class="in" data-mode onchange="adSlotPreview('${p.key}')">${Object.entries(AD_MODE_NAME).map(([k, v]) => `<option value="${k}" ${k === mode ? 'selected' : ''}>${v}</option>`).join('')}</select>
     ${big ? `<label class="fl2">أقل وقت بين إعلانين كبار (ثواني، فاضي = من غير)</label><input class="in" data-gap type="number" min="0" max="86400" value="${p.gap_s ?? ''}" placeholder="—">
       <p class="hint" style="margin:4px 0 0">${mode === 'order' ? 'الترتيب: كل مرة الإعلان الكبير يظهر هنا بييجي اللي عليه الدور.' : 'كل مرة الإعلان الكبير يظهر هنا بيتختار واحد حسب القاعدة.'}</p>`
+      + `<div style="display:flex;gap:8px;margin-top:2px">
+        <div style="flex:1"><label class="fl2">أقصى عدد لليوزر في اليوم (فاضي = من غير)</label><input class="in" data-mpd type="number" min="1" max="100" value="${p.max_per_day ?? ''}" placeholder="—"></div>
+        <div style="flex:1"><label class="fl2">كام إعلان كبير ورا بعض</label><select class="in" data-pod><option value="1" ${(p.pod_size || 1) === 1 ? 'selected' : ''}>واحد</option><option value="2" ${p.pod_size === 2 ? 'selected' : ''}>اتنين ورا بعض (كل واحد بـ ✕ بتاعته)</option></select></div>
+      </div><p class="hint" style="margin:4px 0 0">الحد اليومي بيتعد على موبايل اليوزر · "اتنين" = لو فيه حملتين، يظهروا ورا بعض في نفس المرة (أقصى 2 — قاعدة جوجل بلاي).</p>`
       : `<label class="fl2">كل إعلان يقعد كام ثانية قبل اللي بعده (3–600، فاضي = ثابت طول فتحة الأبلكيشن)</label><input class="in" data-pstay type="number" min="3" max="600" value="${p.stay_s ?? ''}" placeholder="ثابت" oninput="adSlotPreview('${p.key}')">`}
     ${rows.length ? `<div style="margin-top:8px">${rows.map(({ c, t }) => `<div data-tid="${t.id}" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12.5px">
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.sponsor_name || '')} · ${esc(c.name)} ${c.status === 'live' ? '🟢' : '⏸'}</span>
@@ -6294,6 +6461,9 @@ function adSlotRead(key) {
   const st = box.querySelector('[data-pstay]'), gp = box.querySelector('[data-gap]');
   if (st) patch.stay_s = num(st.value);
   if (gp) patch.gap_s = num(gp.value);
+  const mpd = box.querySelector('[data-mpd]'), pod = box.querySelector('[data-pod]');
+  if (mpd) patch.max_per_day = num(mpd.value);
+  if (pod) patch.pod = pod.value;
   return patch;
 }
 function adSlotPreview(key) {
@@ -6310,10 +6480,15 @@ async function adSlotRulesSave(key) {
   if (bad(patch.stay_s, 3, 600) || patch.items.some(i => bad(i.stay_s, 3, 600))) return alert('الثواني من 3 لـ 600');
   if (patch.items.some(i => bad(i.share_pct, 0, 100))) return alert('النسبة من 0 لـ 100');
   if (bad(patch.gap_s, 0, 86400)) return alert('الوقت بين الإعلانات الكبار من 0 لـ 86400 ثانية');
+  if (bad(patch.max_per_day, 1, 100)) return alert('الحد اليومي من 1 لـ 100');
   if (patch.mode === 'share') { const tot = patch.items.reduce((a, i) => a + (Number(i.share_pct) || 0), 0); if (patch.items.length && tot !== 100 && !confirm(`مجموع النسب ${tot}% مش 100%. الأبلكيشن هيقسم بالنسبة بينهم برضه. تحفظ؟`)) return; }
   const { error } = await sb.rpc('mgmt_ad_placement_save', { p: patch });
-  if (error) return alert(errText(error) + (/column|function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_phase1.sql الأول.' : ''));
+  if (error) return alert(errText(error) + (/column|function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_phase2a.sql الأول.' : ''));
   await loadAds(); loadAdSlots();
+}
+async function adHtml5Set(el) {
+  const { error } = await sb.rpc('mgmt_ads_html5_set', { p_value: el.value });
+  if (error) { alert(errText(error)); el.value = el.value === 'on' ? 'off' : 'on'; }
 }
 async function adSlotSave(key, patch) {
   const { error } = await sb.rpc('mgmt_ad_placement_save', { p: { key, ...patch } });
