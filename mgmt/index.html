@@ -1843,6 +1843,14 @@
       <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-hero="pill"> بادج "Presented by" + اللوجو فوق في الركن</label>
       <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-hero="strip"> شريط الراعي فوق زرار "العب دلوقتي"</label>
       <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-hero="color"> لون البراند (إطار + توهج + خط فوق)</label>
+      <div id="crHeroCornerBox" class="hidden" style="margin-top:8px">
+        <label class="fl2" style="margin-top:0">البادج</label>
+        <select id="crHeroCorner" class="in"><option value="logo_top">اللوجو فوق والكلام تحت</option><option value="text_top">الكلام فوق واللوجو تحت</option><option value="logo_only">اللوجو بس</option></select>
+        <input id="crHeroTxCorner" class="in" maxlength="24" placeholder="كلام البادج (فاضي = مستخبي)" style="margin-top:6px">
+      </div>
+      <input id="crHeroTxStrip" class="in hidden" maxlength="24" placeholder="كلام الشريط (فاضي = مستخبي)" style="margin-top:8px">
+      <input id="crHeroTxLine" class="in hidden" maxlength="24" placeholder="كلام السطر (فاضي = مستخبي)" style="margin-top:8px">
+      <p class="hint" style="margin:4px 0 0">الكلام: لو سبته زي الافتراضي بيتغير مع لغة اليوزر. "إعلان" بيفضل ظاهر صغير.</p>
       <div id="crHeroColorBox" class="hidden" style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
         <input id="crHeroBrand" class="in" dir="ltr" placeholder="#FF1A1A" style="width:130px">
         <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" id="crHeroWm"> لوجو كبير باهت</label>
@@ -6488,17 +6496,40 @@ $('crHtmlClear').onclick = () => { $('crHtmlKey').value = ''; $('crHtmlFile').va
 $('crHtmlFile').addEventListener('change', () => { if ($('crHtmlFile').files[0] && !$('crMinApp').value) $('crMinApp').value = '2'; });
 
 /* 🏠 شكل راعي الهيرو (layout.hero على شكل "برعاية") */
+const AD_HERO_DEF = { corner: ['برعاية', 'Presented by'], strip: ['الشريك الرسمي', 'OFFICIAL PARTNER'], line: ['برعاية', 'Presented by'] };
 function adHeroIn(l) {
   const on = Array.isArray(l?.hero) ? l.hero : ['line'];
   document.querySelectorAll('#crHeroBox [data-hero]').forEach(x => x.checked = on.includes(x.dataset.hero));
-  $('crHeroBrand').value = l?.brand || ''; $('crHeroWm').checked = !!l?.watermark; adHeroUI();
+  $('crHeroBrand').value = l?.brand || ''; $('crHeroWm').checked = !!l?.watermark;
+  $('crHeroCorner').value = ['logo_top', 'text_top', 'logo_only'].includes(l?.corner) ? l.corner : 'logo_top';
+  const tx = l?.texts || {};
+  $('crHeroTxCorner').value = 'corner' in tx ? tx.corner : AD_HERO_DEF.corner[0];
+  $('crHeroTxStrip').value = 'strip' in tx ? tx.strip : AD_HERO_DEF.strip[0];
+  $('crHeroTxLine').value = 'line' in tx ? tx.line : ($('crTitleIn').value.trim() || AD_HERO_DEF.line[0]);
+  adHeroUI();
 }
-function adHeroUI() { $('crHeroColorBox').classList.toggle('hidden', !document.querySelector('#crHeroBox [data-hero="color"]').checked); }
+function adHeroUI() {
+  const on = k => document.querySelector(`#crHeroBox [data-hero="${k}"]`).checked;
+  $('crHeroColorBox').classList.toggle('hidden', !on('color'));
+  $('crHeroCornerBox').classList.toggle('hidden', !on('pill'));
+  $('crHeroTxCorner').classList.toggle('hidden', $('crHeroCorner').value === 'logo_only');
+  $('crHeroTxStrip').classList.toggle('hidden', !on('strip'));
+  $('crHeroTxLine').classList.toggle('hidden', !on('line'));
+}
+$('crHeroCorner').addEventListener('change', adHeroUI);
 document.querySelectorAll('#crHeroBox [data-hero]').forEach(x => x.addEventListener('change', adHeroUI));
 function adHeroOut() {
   const hero = [...document.querySelectorAll('#crHeroBox [data-hero]:checked')].map(x => x.dataset.hero);
   const o = { blocks: [], hero }, b = $('crHeroBrand').value.trim();
   if (b) o.brand = b; if ($('crHeroWm').checked) o.watermark = true;
+  if ($('crHeroCorner').value !== 'logo_top') o.corner = $('crHeroCorner').value;
+  // الكلام: زي الافتراضي = مش بيتحفظ (بيتغير مع اللغة) · فاضي = مستخبي
+  const texts = {}, title = $('crTitleIn').value.trim();
+  for (const [k, id] of [['corner', 'crHeroTxCorner'], ['strip', 'crHeroTxStrip'], ['line', 'crHeroTxLine']]) {
+    const v = $(id).value.trim().slice(0, 24);
+    if (!(AD_HERO_DEF[k].includes(v) || (k === 'line' && title && v === title))) texts[k] = v;
+  }
+  if (Object.keys(texts).length) o.texts = texts;
   return o;
 }
 function adCrToUI() {
