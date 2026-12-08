@@ -1581,6 +1581,12 @@
       <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:8px"><input type="checkbox" id="d2b_profile" checked> 👤 بانر البروفايل <span class="hint" style="margin:0">(بروفايلي أنا بس)</span></label>
       <p class="hint" style="margin:6px 0 0">بيتطبق لما تدوس 💾 حفظ.</p>
     </div>
+    <div class="card">
+      <h3>🔊 صوت الفيديو</h3>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" id="d2Sound" checked> فيديوهات تجريبي 2 بتشتغل بصوت <span class="hint" style="margin:0">(مقفول = من غير صوت لكل الناس — بيتطبق لما تدوس 💾 حفظ)</span></label>
+      <label class="fl2">زرار كتم لليوزر (لكل إعلانات الفيديو، بيتحفظ على طول)</label>
+      <select id="d2UserMute" class="in" onchange="demo2UserMute()"><option value="off">مقفول — اليوزر مالوش تحكم في الصوت</option><option value="on">شغال — أيقونة 🔇/🔊 صغيرة على الفيديو</option></select>
+    </div>
     <div class="card"><h3>الملفات — كل خانة بتملى أماكن، ولما كلها تتملى بتغطي كل الأماكن</h3><div id="d2Files"></div></div>
     <button class="btn go" id="d2Save" style="width:100%;margin-top:8px" onclick="demo2Save()">💾 حفظ تجريبي 2</button>
     <p class="hint" id="d2Msg"></p>
@@ -1736,6 +1742,7 @@
       <div style="flex:1"><label class="fl2">لون الخلفية</label><input id="crBg" class="in" dir="ltr" placeholder="#101014"></div>
       <div style="flex:1"><label class="fl2">لون الكلام</label><input id="crFg" class="in" dir="ltr" placeholder="#FFFFFF"></div>
     </div>
+    <label id="crSoundBox" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="crSound" checked> 🔊 لو الملف فيديو: يشتغل بصوت <span class="hint" style="margin:0">(مقفول = من غير صوت لكل الناس)</span></label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="crActive" checked> شغال</label>
     <label class="fl2">معاينة</label>
     <div id="crPrev" style="background:#0B0B0F;border:1px solid var(--line);border-radius:22px;padding:14px;max-width:340px;margin:0 auto"></div>
@@ -5928,6 +5935,7 @@ async function loadDemo2() {
   $('d2Name').value = c.name || data.sponsor?.name || ''; $('d2Title').value = c.title || ''; $('d2Body').value = c.body || '';
   $('d2Cta').value = c.cta || ''; $('d2Link').value = c.link || '';
   $('d2Freq').value = data.freq || 'session';
+  $('d2UserMute').value = data.user_mute === 'on' ? 'on' : 'off'; $('d2Sound').checked = c.sound !== false;
   d2Places(c);
   const filled = D2_FILES.filter(x => f[x.k]).length;
   $('d2Sum').textContent = !data.exists ? 'لسه متعملش. املى الخانات واضغط حفظ.' : `${data.on ? '🟢 شغال' : '⏸ واقف'} · ${filled} من ${D2_FILES.length} ملفات متحملة`;
@@ -5960,7 +5968,7 @@ async function demo2Save() {
     const places = d2PlacesRead();
     const base = { name: $('d2Name').value.trim(), title: $('d2Title').value.trim(), body: $('d2Body').value.trim(),
       cta: $('d2Cta').value.trim(), link, to_mode: places.home.mode, to_secs: places.home.secs, places,
-      banners: { competitions: $('d2b_competitions').checked, profile: $('d2b_profile').checked } };
+      banners: { competitions: $('d2b_competitions').checked, profile: $('d2b_profile').checked }, sound: $('d2Sound').checked };
     const files = { ...(d2?.cfg?.files || {}) };
     d2Drop.forEach(k => { files[k] = ''; });
     let camp = d2?.campaign_id;
@@ -6032,6 +6040,10 @@ async function demo2Freq() {
   const { error } = await sb.rpc('mgmt_ads_takeover_freq_set', { p_value: $('d2Freq').value });
   setMsg($('d2Msg'), error ? errText(error) : 'اتحفظ ✓ — بيوصل للموبايل في خلال 10 دقايق (أو اقفل التطبيق وافتحه).', error ? 'err' : 'ok');
 }
+async function demo2UserMute() {
+  const { error } = await sb.rpc('mgmt_ads_user_mute_set', { p_value: $('d2UserMute').value });
+  setMsg($('d2Msg'), error ? errText(error) + (/function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_video_sound.sql الأول.' : '') : 'اتحفظ ✓ — بيوصل للموبايل في خلال 10 دقايق (أو اقفل التطبيق وافتحه).', error ? 'err' : 'ok');
+}
 async function demo2Toggle() {
   const { error } = await sb.rpc('mgmt_ads_demo_set', { p_set: 2, p_on: !d2?.on });
   if (error) return alert(errText(error));
@@ -6048,7 +6060,7 @@ function adCrOpen(campId, crId) {
   $('crTitleIn').value = r.title || ''; $('crBody').value = r.body || ''; $('crCta').value = r.cta_text || '';
   $('crMediaUrl').value = /^https?:/i.test(r.media_key || '') ? r.media_key : (adIsAsset(r.media_key) ? adUrl(r.media_key) : ''); $('crFile').value = ''; $('crPoster').value = '';
   $('crLinkType').value = r.link_type || 'none'; $('crLink').value = r.link || '';
-  $('crBg').value = r.bg_color || ''; $('crFg').value = r.text_color || ''; $('crActive').checked = r.active !== false;
+  $('crBg').value = r.bg_color || ''; $('crFg').value = r.text_color || ''; $('crActive').checked = r.active !== false; $('crSound').checked = r.sound !== false;
   $('crDel').classList.toggle('hidden', !adEditCr);
   $('crToPkg').value = (r.close_after_s || 0) > 0 || r.details ? 'prem' : 'std';
   $('crDur').value = r.duration_s || 3; $('crDetails').value = r.details || ''; $('crToMode').value = r.close_mode || 'auto';
@@ -6064,6 +6076,7 @@ function adCrToUI() {
   $('crDurBox').classList.toggle('hidden', m !== 'auto'); $('crXBox').classList.toggle('hidden', m !== 'x_after');
   $('crModeHint').textContent = AD_MODE_HINT[m] || '';
   $('crBoardBox').classList.toggle('hidden', !['banner', 'logo'].includes($('crTpl').value));
+  $('crSoundBox').classList.toggle('hidden', ['title', 'logo', 'text'].includes($('crTpl').value));
 }
 ['crTpl', 'crToPkg', 'crToMode'].forEach(id => $(id).addEventListener('change', adCrToUI));
 ['crTpl', 'crLang', 'crTitleIn', 'crBody', 'crCta', 'crMediaUrl', 'crFile', 'crBg', 'crFg', 'crLinkType'].forEach(id => $(id).addEventListener('input', adCrPreview));
@@ -6095,7 +6108,7 @@ $('crSave').onclick = async () => {
   try {
     const p = { id: adEditCr?.id || '', campaign_id: adCrCamp.id, template: $('crTpl').value, lang: $('crLang').value, title: $('crTitleIn').value.trim(),
       body: $('crBody').value.trim(), cta_text: $('crCta').value.trim(), link_type: lt, link: lt === 'none' ? '' : link,
-      bg_color: $('crBg').value.trim(), text_color: $('crFg').value.trim(), active: $('crActive').checked };
+      bg_color: $('crBg').value.trim(), text_color: $('crFg').value.trim(), active: $('crActive').checked, sound: $('crSound').checked };
     if (['banner', 'logo'].includes(p.template)) {
       const b = $('crBoard').value.trim();
       if (b && (!(Number(b) >= 3) || Number(b) > 600)) throw new Error('ثواني اللوحة من 3 لـ 600');
