@@ -640,6 +640,10 @@
   .pk-row .nm small{color:var(--muted);font-size:11.5px}
   .pk-row .ps{flex:none;font-size:11px;font-weight:900;padding:3px 7px;border-radius:7px;background:var(--card2);direction:ltr}
   .pk-row .mv{flex:none;font-size:12px;font-weight:800;color:var(--muted);direction:ltr;min-width:48px;text-align:end}
+.ad-dd{padding:0}.ad-dd>summary{padding:10px 12px;cursor:pointer;list-style:none}.ad-dd>summary::-webkit-details-marker{display:none}
+.ad-dd>summary::after{content:'▾';float:left;opacity:.6}.ad-dd-list{max-height:220px;overflow:auto;padding:4px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.ad-dd-list label{display:flex;gap:8px;align-items:center;font-size:13px}.ad-dd-list small{opacity:.6;margin-inline-start:auto}
+.ad-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(127,127,127,.2);margin-top:8px}.ad-bar>i{display:block;height:100%}
 </style>
 <style id="glassSkin">
   /* ✨ GLASS look (3 Dec 2026). Only under html.glass; switch app_settings.dashboard_look = glass | classic. Remove the class = old look. */
@@ -1686,16 +1690,29 @@
       <div style="flex:1"><label class="fl2">حد المشاهدات كله</label><input id="acTotal" type="number" min="1" class="in" placeholder="من غير حد"></div>
     </div>
     <div style="display:flex;gap:8px">
-      <div style="flex:1"><label class="fl2">أقل سن</label><input id="acAge" type="number" min="0" max="21" class="in" value="0"></div>
+      <div style="flex:1"><label class="fl2">أقل سن للحملة كلها (حسب النوع)</label><input id="acAge" type="number" min="0" max="21" class="in" value="0"></div>
       <div style="flex:1"><label class="fl2">النوع</label><select id="acCat" class="in">
         <option value="">—</option><option value="sportswear">ملابس رياضية</option><option value="drinks">مشروبات</option><option value="food">أكل</option>
         <option value="telecom">اتصالات</option><option value="sports_venue">ملاعب/أكاديميات</option><option value="club">أندية</option><option value="tech">تكنولوجيا</option><option value="other">تاني</option></select></div>
     </div>
     <p class="hint">ممنوع: مراهنات، كحول، دخان/فيب، محتوى للكبار، كريبتو، مكملات مش مرخصة.</p>
     <label class="fl2">ملاحظة السعر (للأدمن بس)</label><input id="acBudget" class="in" maxlength="200">
-    <label class="fl2">الإعلان يظهر فين؟</label>
+    <label class="fl2">الإعلان يظهر فين؟ <span class="hint" style="margin:0">(علّم الأماكن · % = نصيبه في المكان لو المكان على "النسبة")</span></label>
     <div id="acTargets"></div>
-    <label class="fl2">المحافظات (اختياري، افصل بفاصلة — فاضي = الكل)</label><input id="acGovs" class="in" placeholder="Cairo, Giza" dir="ltr">
+    <div class="card" style="margin-top:10px">
+      <b style="font-size:13.5px">مين يشوفه؟</b> <span class="hint" style="margin:0">كله اختياري — من غير فلتر = الكل</span>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1"><label class="fl2">السن من</label><input id="acAgeFrom" type="number" min="0" max="120" class="in" placeholder="أي سن"></div>
+        <div style="flex:1"><label class="fl2">لحد</label><input id="acAgeTo" type="number" min="1" max="120" class="in" placeholder="أي سن"></div>
+      </div>
+      <label class="fl2">المحافظات</label>
+      <details class="in ad-dd" id="acGovBox"><summary id="acGovSum">كل المحافظات</summary><div id="acGovList" class="ad-dd-list"></div></details>
+      <label class="fl2">المدن</label>
+      <details class="in ad-dd" id="acCityBox"><summary id="acCitySum">كل المدن</summary><div id="acCityList" class="ad-dd-list"></div></details>
+      <label class="fl2">لغة الأبلكيشن</label>
+      <details class="in ad-dd" id="acLangBox"><summary id="acLangSum">كل اللغات</summary><div id="acLangList" class="ad-dd-list"></div></details>
+      <p class="hint" style="margin:6px 0 0">الفلاتر بتتطبق على كل الأماكن اللي علّمتها. اليوزر اللي ماكتبش سنه مش بيشوف إعلان ليه "لحد سن". الأرقام جنب المحافظات = عدد اليوزرز.</p>
+    </div>
     <button class="btn primary" id="acSave">حفظ</button>
     <div id="acMsg" class="msg"></div>
   </div>
@@ -5836,10 +5853,46 @@ $('asSave').onclick = async () => {
 $('asDel').onclick = () => adEditS && adDelete('sponsor', adEditS.id, () => closeSheet('adSponsorSheet'));
 
 /* حملة */
+const AD_GROUPS = [['🏠 الهوم', /^(home_|login_)/], ['⚽ الفانتازي', /^fantasy_/], ['📰 الفيد', /^feed_/], ['🏆 المسابقات', /^(competitions_|badger_)/], ['👤 البروفايل', /^profile_/], ['⚡ أحداث (إعلان كبير بعد حاجة اليوزر عملها)', /^event_/]];
+function adGroupOf(k) { const g = AD_GROUPS.find(([, re]) => re.test(k)); return g ? g[0] : 'تاني'; }
+const AD_COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#14b8a6', '#ec4899', '#84cc16'];
+let adGeo = null;
+async function adGeoLoad() {
+  if (adGeo) return adGeo;
+  const { data, error } = await sb.rpc('mgmt_ads_geo');
+  if (error) { adGeo = { govs: [], langs: [], err: errText(error) + (/function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_phase1.sql الأول.' : '') }; return adGeo; }
+  adGeo = data || { govs: [], langs: [] }; return adGeo;
+}
+function adDdSum(listId, sumId, all) {
+  const on = [...document.querySelectorAll('#' + listId + ' input:checked')].map(x => x.dataset.label || x.value);
+  $(sumId).textContent = !on.length ? all : on.length <= 3 ? on.join('، ') : on.slice(0, 3).join('، ') + ` +${on.length - 3}`;
+}
+function adCitiesUI(sel) {
+  const govs = [...document.querySelectorAll('#acGovList input:checked')].map(x => x.value);
+  const keep = new Set(sel || [...document.querySelectorAll('#acCityList input:checked')].map(x => x.value));
+  const list = (adGeo?.govs || []).filter(g => govs.includes(g.gov)).flatMap(g => g.cities.map(c => ({ ...c, gov: g.gov })));
+  $('acCityList').innerHTML = !govs.length ? '<p class="hint" style="margin:0">اختار محافظة الأول (من غير مدينة = المحافظة كلها)</p>'
+    : list.map(c => `<label><input type="checkbox" value="${esc(c.city)}" ${keep.has(c.city) ? 'checked' : ''} onchange="adDdSum('acCityList','acCitySum','كل المدن')">${esc(c.city)}<small>${esc(c.gov)} · ${fmt(c.n)}</small></label>`).join('') || '<p class="hint" style="margin:0">مفيش مدن متسجلة للمحافظات دي</p>';
+  adDdSum('acCityList', 'acCitySum', 'كل المدن');
+}
+async function adFiltersUI(t) {
+  t = t || {};
+  $('acAgeFrom').value = t.min_age ?? ''; $('acAgeTo').value = t.max_age ?? '';
+  const g = await adGeoLoad();
+  const govSel = new Set(t.governorates || []), langSel = new Set(t.langs || []);
+  $('acGovList').innerHTML = g.err ? `<p class="hint" style="margin:0">${esc(g.err)}</p>` : g.govs.map(x => `<label><input type="checkbox" value="${esc(x.gov)}" ${govSel.has(x.gov) ? 'checked' : ''} onchange="adDdSum('acGovList','acGovSum','كل المحافظات');adCitiesUI()">${esc(x.gov)}<small>${fmt(x.n)}</small></label>`).join('');
+  [...govSel].filter(x => !g.govs.some(y => y.gov === x)).forEach(x => $('acGovList').insertAdjacentHTML('beforeend', `<label><input type="checkbox" value="${esc(x)}" checked onchange="adDdSum('acGovList','acGovSum','كل المحافظات');adCitiesUI()">${esc(x)}<small>0</small></label>`));
+  $('acLangList').innerHTML = (g.langs || []).map(l => `<label><input type="checkbox" value="${esc(l.code)}" data-label="${esc(l.name || l.code)}" ${langSel.has(l.code) ? 'checked' : ''} onchange="adDdSum('acLangList','acLangSum','كل اللغات')">${esc(l.flag || '')} ${esc(l.name || l.code)}<small dir="ltr">${esc(l.code)}</small></label>`).join('');
+  adDdSum('acGovList', 'acGovSum', 'كل المحافظات'); adDdSum('acLangList', 'acLangSum', 'كل اللغات');
+  adCitiesUI(t.cities || []);
+}
 function adTargetsUI(targets) {
   const byKey = Object.fromEntries((targets || []).map(t => [t.placement_key, t]));
   const rounds = adOv?.rounds || [], sports = adOv?.sports || [];
-  $('acTargets').innerHTML = (adOv?.placements || []).map(p => {
+  let lastGroup = '';
+  $('acTargets').innerHTML = [...(adOv?.placements || [])].sort((a, b) => AD_GROUPS.findIndex(([n]) => n === adGroupOf(a.key)) - AD_GROUPS.findIndex(([n]) => n === adGroupOf(b.key))).map(p => {
+    const grp = adGroupOf(p.key), head = grp !== lastGroup ? `<div style="font-weight:800;font-size:13px;margin:12px 2px 2px">${esc(grp)}</div>` : '';
+    lastGroup = grp;
     const t = byKey[p.key];
     const extra = AD_ROUND_SLOTS.includes(p.key) ? `
       <div style="display:flex;gap:6px;margin-top:6px">
@@ -5848,9 +5901,11 @@ function adTargetsUI(targets) {
       </div>` : AD_SPORT_SLOTS.includes(p.key) ? `
       <div class="poolbox" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${sports.map(s => `<label style="padding:4px 8px;font-size:11.5px"><input type="checkbox" data-sport value="${s.id}" ${(t?.sports || []).includes(s.id) ? 'checked' : ''}>${esc(s.name_ar)}</label>`).join('')}</div>
       <p class="hint" style="margin:2px">من غير اختيار = كل الرياضات</p>` : '';
-    return `<div class="card" data-pl="${p.key}" style="padding:9px;margin-top:6px">
-      <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-on ${t ? 'checked' : ''}>
-        <span><b style="font-size:13px">${esc(p.notes || p.key)}</b><br><small class="hint" style="margin:0">${(p.template_allowed || []).map(x => AD_TPL[x] || x).join(' · ')}${p.enabled ? '' : ' · <b style="color:var(--red)">المكان مقفول</b>'}</small></span></label>
+    return head + `<div class="card" data-pl="${p.key}" style="padding:9px;margin-top:6px">
+      <div style="display:flex;gap:8px;align-items:flex-start">
+      <label style="display:flex;gap:8px;align-items:flex-start;flex:1"><input type="checkbox" data-on ${t ? 'checked' : ''}>
+        <span><b style="font-size:13px">${esc(p.notes || p.key)}</b><br><small class="hint" style="margin:0">${(p.template_allowed || []).map(x => AD_TPL[x] || x).join(' · ')}${p.enabled ? '' : ' · <b style="color:var(--red)">المكان مقفول</b>'}${p.mode === 'share' ? ' · المكان على النسبة' : p.mode === 'order' ? ' · المكان على الترتيب' : ''}</small></span></label>
+      <input data-share type="number" min="0" max="100" class="in" style="width:70px;padding:6px 8px;font-size:13px" placeholder="%" title="نصيبه في المكان %" value="${t?.share_pct ?? ''}"></div>
       ${extra}
       <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px"><input type="checkbox" data-fp ${t?.fantasy_players_only ? 'checked' : ''}> لاعيبة الفانتازي بس</label>
     </div>`;
@@ -5867,28 +5922,37 @@ function adCampOpen(id) {
   $('acStatus').value = c.status || 'draft'; $('acPrio').value = c.priority ?? 0; $('acWeight').value = c.weight ?? 1;
   $('acDaily').value = c.daily_cap ?? ''; $('acTotal').value = c.total_cap ?? ''; $('acAge').value = c.min_age ?? 0;
   $('acCat').value = c.category || ''; $('acBudget').value = c.budget_note || '';
-  $('acGovs').value = ((c.targets || [])[0]?.governorates || []).join(', ');
   adTargetsUI(c.targets);
+  adFiltersUI((c.targets || [])[0]);
   setMsg($('acMsg'), ''); $('adCampSheet').classList.remove('hidden');
 }
 $('acSave').onclick = async () => {
   const name = $('acName').value.trim(); if (!name) return setMsg($('acMsg'), 'اكتب اسم الحملة', 'err');
   const s = $('acStart').value, e = $('acEnd').value;
   if (!s || !e || new Date(e) <= new Date(s)) return setMsg($('acMsg'), 'تاريخ النهاية لازم يبقى بعد البداية', 'err');
-  const govs = $('acGovs').value.split(',').map(x => x.trim()).filter(Boolean);
-  const targets = [...document.querySelectorAll('#acTargets [data-pl]')].filter(d => d.querySelector('[data-on]').checked).map(d => ({
-    placement_key: d.dataset.pl, governorates: govs,
+  const govs = [...document.querySelectorAll('#acGovList input:checked')].map(x => x.value);
+  const cities = [...document.querySelectorAll('#acCityList input:checked')].map(x => x.value);
+  const langs = [...document.querySelectorAll('#acLangList input:checked')].map(x => x.value);
+  const aFrom = $('acAgeFrom').value.trim(), aTo = $('acAgeTo').value.trim();
+  if (aFrom && aTo && Number(aFrom) > Number(aTo)) return setMsg($('acMsg'), 'السن "من" لازم يبقى أقل من "لحد"', 'err');
+  let badShare = false;
+  const targets = [...document.querySelectorAll('#acTargets [data-pl]')].filter(d => d.querySelector('[data-on]').checked).map(d => {
+    const sh = d.querySelector('[data-share]').value.trim();
+    if (sh && !(Number(sh) >= 0 && Number(sh) <= 100)) badShare = true;
+    return {
+    placement_key: d.dataset.pl, governorates: govs, cities, langs, min_age: aFrom, max_age: aTo, share_pct: sh ? String(Math.round(Number(sh))) : '',
     round_id: d.querySelector('[data-round]')?.value || '', arena: d.querySelector('[data-arena]')?.value || '',
     sports: [...d.querySelectorAll('[data-sport]:checked')].map(x => x.value),
-    fantasy_players_only: d.querySelector('[data-fp]').checked }));
+    fantasy_players_only: d.querySelector('[data-fp]').checked }; });
   if (!targets.length) return setMsg($('acMsg'), 'اختار مكان واحد على الأقل', 'err');
+  if (badShare) return setMsg($('acMsg'), 'النسبة من 0 لـ 100', 'err');
   const p = { id: adEditC?.id || '', sponsor_id: $('acSponsor').value, name, starts_at: new Date(s).toISOString(), ends_at: new Date(e).toISOString(),
     status: $('acStatus').value, priority: $('acPrio').value || '0', weight: $('acWeight').value || '1', daily_cap: $('acDaily').value, total_cap: $('acTotal').value,
     min_age: $('acAge').value || '0', category: $('acCat').value, budget_note: $('acBudget').value.trim(), targets };
   $('acSave').disabled = true; setMsg($('acMsg'), 'بنحفظ…');
   const { error } = await sb.rpc('mgmt_ad_campaign_save', { p });
   $('acSave').disabled = false;
-  if (error) return setMsg($('acMsg'), /banned_category/.test(error.message) ? 'النوع ده ممنوع' : errText(error), 'err');
+  if (error) return setMsg($('acMsg'), /banned_category/.test(error.message) ? 'النوع ده ممنوع' : /age_range/.test(error.message) ? 'السن "من" لازم يبقى أقل من "لحد"' : errText(error), 'err');
   closeSheet('adCampSheet'); loadAds();
 };
 async function adCampStatus(id, status) {
@@ -6165,7 +6229,7 @@ async function loadAdSlots() {
   const counts = {};
   (adOv?.campaigns || []).filter(c => c.status === 'live').forEach(c => (c.targets || []).forEach(t => counts[t.placement_key] = (counts[t.placement_key] || 0) + 1));
   $('adSlots').innerHTML = (adOv?.placements || []).map(p => `
-    <div class="card" style="margin-top:8px">
+    <div class="card" style="margin-top:8px" data-slot="${p.key}">
       <h3><span>${esc(p.notes || p.key)}</span>
         <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="adSlotSave('${p.key}',{enabled:this.checked})"> ${p.enabled ? 'مفتوح' : 'مقفول'}</label></h3>
       <div class="hint" style="margin:0"><bdi dir="ltr">${esc(p.key)}</bdi> · القوالب: ${(p.template_allowed || []).map(x => AD_TPL[x] || x).join(' · ')} · ${fmt(counts[p.key] || 0)} حملة شغالة</div>
@@ -6173,7 +6237,83 @@ async function loadAdSlots() {
         <label style="flex:1;font-size:12px">أول إعلان بعد<input class="in" type="number" min="1" value="${p.first_after ?? ''}" onchange="adSlotSave('${p.key}',{first_after:this.value})"></label>
         <label style="flex:1;font-size:12px">وبعدها كل<input class="in" type="number" min="2" value="${p.every_n ?? ''}" onchange="adSlotSave('${p.key}',{every_n:this.value})"></label>
         <label style="flex:1;font-size:12px">أقصى عدد/جلسة<input class="in" type="number" min="1" value="${p.max_per_session ?? ''}" placeholder="—" onchange="adSlotSave('${p.key}',{max_per_session:this.value})"></label></div>` : ''}
+      ${adSlotRulesUI(p)}
     </div>`).join('');
+}
+const AD_MODE_NAME = { priority: 'بالأولوية (الأعلى الأول، والمتساويين بالوزن)', share: 'بالنسبة % (زي 50/30/20)', order: 'بالترتيب (1 الأول، 2 بعده…)' };
+const adIsBig = k => /_takeover$|^event_/.test(k);
+function adSlotRows(key) {
+  return (adOv?.campaigns || []).filter(c => !c.is_demo && c.status !== 'ended').flatMap(c => (c.targets || []).filter(t => t.placement_key === key).map(t => ({ c, t })));
+}
+function adSlotShares(p, rows) {
+  const live = rows.filter(r => r.c.status === 'live');
+  if (!live.length) return [];
+  const mode = p.mode || 'priority';
+  let w;
+  if (mode === 'share') w = live.map(r => r.t.share_pct ?? 0);
+  else if (mode === 'order') {
+    const st = live.map(r => r.t.stay_s || p.stay_s || 0);
+    if (!adIsBig(p.key) && !p.stay_s && !live.some(r => r.t.stay_s)) { const first = [...live].sort((a, b) => (a.t.order_no ?? 999) - (b.t.order_no ?? 999))[0]; w = live.map(r => r === first ? 1 : 0); }
+    else w = adIsBig(p.key) ? live.map(() => 1) : st;
+  } else {
+    const top = Math.max(...live.map(r => r.c.priority || 0));
+    w = live.map(r => (r.c.priority || 0) === top ? Math.max(1, r.c.weight || 1) : 0);
+  }
+  const sum = w.reduce((a, b) => a + b, 0) || 1;
+  return live.map((r, i) => ({ name: (r.c.sponsor_name || '') + ' · ' + r.c.name, pct: Math.round(100 * w[i] / sum) }));
+}
+function adSlotBar(p, rows) {
+  const sh = adSlotShares(p, rows);
+  if (!sh.length) return '<p class="hint" style="margin:6px 0 0">مفيش حملات شغالة هنا دلوقتي.</p>';
+  return `<div class="ad-bar">${sh.map((x, i) => x.pct ? `<i style="width:${x.pct}%;background:${AD_COLORS[i % AD_COLORS.length]}"></i>` : '').join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px">${sh.map((x, i) => `<span><b style="color:${AD_COLORS[i % AD_COLORS.length]}">●</b> ${esc(x.name)} — ${x.pct}%</span>`).join('')}</div>`;
+}
+function adSlotRulesUI(p) {
+  const rows = adSlotRows(p.key), big = adIsBig(p.key), mode = p.mode || 'priority';
+  return `<div class="card" style="margin:8px 0 0;padding:9px">
+    <label class="fl2" style="margin-top:0">لو فيه أكتر من إعلان هنا</label>
+    <select class="in" data-mode onchange="adSlotPreview('${p.key}')">${Object.entries(AD_MODE_NAME).map(([k, v]) => `<option value="${k}" ${k === mode ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    ${big ? `<label class="fl2">أقل وقت بين إعلانين كبار (ثواني، فاضي = من غير)</label><input class="in" data-gap type="number" min="0" max="86400" value="${p.gap_s ?? ''}" placeholder="—">
+      <p class="hint" style="margin:4px 0 0">${mode === 'order' ? 'الترتيب: كل مرة الإعلان الكبير يظهر هنا بييجي اللي عليه الدور.' : 'كل مرة الإعلان الكبير يظهر هنا بيتختار واحد حسب القاعدة.'}</p>`
+      : `<label class="fl2">كل إعلان يقعد كام ثانية قبل اللي بعده (3–600، فاضي = ثابت طول فتحة الأبلكيشن)</label><input class="in" data-pstay type="number" min="3" max="600" value="${p.stay_s ?? ''}" placeholder="ثابت" oninput="adSlotPreview('${p.key}')">`}
+    ${rows.length ? `<div style="margin-top:8px">${rows.map(({ c, t }) => `<div data-tid="${t.id}" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12.5px">
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.sponsor_name || '')} · ${esc(c.name)} ${c.status === 'live' ? '🟢' : '⏸'}</span>
+        <input class="in" data-order type="number" min="1" style="width:58px;padding:6px" title="الترتيب" placeholder="#" value="${t.order_no ?? ''}" oninput="adSlotPreview('${p.key}')">
+        <input class="in" data-share type="number" min="0" max="100" style="width:58px;padding:6px" title="النسبة %" placeholder="%" value="${t.share_pct ?? ''}" oninput="adSlotPreview('${p.key}')">
+        ${big ? '' : `<input class="in" data-stay type="number" min="3" max="600" style="width:62px;padding:6px" title="ثوانيه (فاضي = زي المكان)" placeholder="ث" value="${t.stay_s ?? ''}" oninput="adSlotPreview('${p.key}')">`}
+      </div>`).join('')}<p class="hint" style="margin:4px 0 0"># = الترتيب · % = النسبة${big ? '' : ' · ث = ثواني الإعلان ده (فاضي = زي المكان)'}</p></div>` : ''}
+    <div data-bar>${adSlotBar(p, rows)}</div>
+    <button class="btn" style="width:100%;margin-top:8px" onclick="adSlotRulesSave('${p.key}')">💾 حفظ قاعدة المكان</button>
+  </div>`;
+}
+function adSlotRead(key) {
+  const box = document.querySelector(`[data-slot="${key}"]`), num = v => (v ?? '').trim();
+  const items = [...box.querySelectorAll('[data-tid]')].map(r => ({ target_id: r.dataset.tid, order_no: num(r.querySelector('[data-order]').value),
+    share_pct: num(r.querySelector('[data-share]').value), ...(r.querySelector('[data-stay]') ? { stay_s: num(r.querySelector('[data-stay]').value) } : {}) }));
+  const patch = { key, mode: box.querySelector('[data-mode]').value, items };
+  const st = box.querySelector('[data-pstay]'), gp = box.querySelector('[data-gap]');
+  if (st) patch.stay_s = num(st.value);
+  if (gp) patch.gap_s = num(gp.value);
+  return patch;
+}
+function adSlotPreview(key) {
+  const p = (adOv?.placements || []).find(x => x.key === key); if (!p) return;
+  const r = adSlotRead(key);
+  const fake = { ...p, mode: r.mode, stay_s: r.stay_s ? Number(r.stay_s) : (r.stay_s === '' ? null : p.stay_s) };
+  const rows = adSlotRows(key).map(({ c, t }) => { const it = r.items.find(i => i.target_id === t.id) || {};
+    return { c, t: { ...t, order_no: it.order_no ? Number(it.order_no) : null, share_pct: it.share_pct ? Number(it.share_pct) : null, stay_s: it.stay_s ? Number(it.stay_s) : (it.stay_s === '' ? null : t.stay_s) } }; });
+  document.querySelector(`[data-slot="${key}"] [data-bar]`).innerHTML = adSlotBar(fake, rows);
+}
+async function adSlotRulesSave(key) {
+  const patch = adSlotRead(key);
+  const bad = (v, lo, hi) => v !== '' && v !== undefined && !(Number(v) >= lo && Number(v) <= hi);
+  if (bad(patch.stay_s, 3, 600) || patch.items.some(i => bad(i.stay_s, 3, 600))) return alert('الثواني من 3 لـ 600');
+  if (patch.items.some(i => bad(i.share_pct, 0, 100))) return alert('النسبة من 0 لـ 100');
+  if (bad(patch.gap_s, 0, 86400)) return alert('الوقت بين الإعلانات الكبار من 0 لـ 86400 ثانية');
+  if (patch.mode === 'share') { const tot = patch.items.reduce((a, i) => a + (Number(i.share_pct) || 0), 0); if (patch.items.length && tot !== 100 && !confirm(`مجموع النسب ${tot}% مش 100%. الأبلكيشن هيقسم بالنسبة بينهم برضه. تحفظ؟`)) return; }
+  const { error } = await sb.rpc('mgmt_ad_placement_save', { p: patch });
+  if (error) return alert(errText(error) + (/column|function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_phase1.sql الأول.' : ''));
+  await loadAds(); loadAdSlots();
 }
 async function adSlotSave(key, patch) {
   const { error } = await sb.rpc('mgmt_ad_placement_save', { p: { key, ...patch } });
