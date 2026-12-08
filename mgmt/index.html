@@ -1536,6 +1536,20 @@
 
   <!-- ═══ 📣 الإعلانات (perm ads) ═══ -->
   <section id="t-ads" class="hidden">
+    <!-- الشكل البسيط (الأونر 8 ديسمبر): حملة جديدة بخطوات + كارت لكل حملة. القديم مستخبي ورا سويتش ads_dash_classic -->
+    <div id="adSimple">
+      <div class="aw-head" style="gap:8px">
+        <button class="btn go" style="flex:1;padding:12px;font-size:15px" onclick="adWizOpen()">＋ حملة جديدة</button>
+        <button class="btn" style="padding:8px 12px;font-size:12.5px" onclick="loadAds()">↻</button>
+      </div>
+      <p class="aw-sum" id="adSimpleSum"></p>
+      <div id="adSimpleCamps"></div>
+      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">🧪 حملات تجريبية</summary><div id="adSimpleDemo"></div></details>
+      <p class="hint" style="margin-top:12px">المسودة مش بتظهر لأي يوزر. "انشر" = تبقى شغالة وتوصل للموبايلات في خلال 10 دقايق. علامة "إعلان" ظاهرة دايماً.</p>
+      <button class="btn" style="width:100%;margin-top:6px;font-size:12px;opacity:.75" onclick="adClassicSet(true)">الشاشة القديمة (كل الإعدادات)</button>
+    </div>
+    <div id="adClassic" class="hidden">
+    <button class="btn" style="width:100%;margin-bottom:8px;font-size:12px" onclick="adClassicSet(false)">← الشاشة البسيطة</button>
     <div class="aw-head" style="flex-wrap:wrap;gap:6px">
       <button class="btn go" onclick="adSponsorOpen()">➕ راعي</button>
       <button class="btn go" onclick="adCampOpen()">➕ حملة</button>
@@ -1547,6 +1561,7 @@
     <div class="card"><h3>الرعاة</h3><div id="adSponsors" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
     <div id="adCamps"></div>
     <p class="hint">كل إعلان مكتوب عليه "إعلان" في التطبيق. الحملة بتظهر لما تبقى "شغالة" والنهارده بين البداية والنهاية. التغيير بيوصل للموبايلات في خلال 10 دقايق، من غير بيلد. "تجريبي" = حملات وهمية لعرض الأماكن بس.</p>
+    </div>
   </section>
   <section id="t-adslots" class="hidden">
     <p class="aw-sum">أماكن الإعلانات في التطبيق. المكان المقفول مش بيظهر فيه أي إعلان حتى لو فيه حملة.</p>
@@ -1653,6 +1668,47 @@
 </main>
 
 <!-- 📣 راعي -->
+<div id="adWizSheet" class="overlay hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="awzTitle">حملة جديدة</h2><button class="icon-btn" onclick="closeSheet('adWizSheet')">✕</button></div>
+    <div id="awzSteps" style="display:flex;gap:6px;margin-bottom:10px"></div>
+    <div data-step="1">
+      <label class="fl2">الراعي</label>
+      <select id="awzSponsor" class="in"></select>
+      <div id="awzNewSp" class="card hidden" style="margin-top:8px">
+        <label class="fl2" style="margin-top:0">اسم الراعي</label><input id="awzSpName" class="in" maxlength="80">
+        <label class="fl2">اللوجو (مربع، صورة)</label><input type="file" id="awzSpLogo" accept="image/png,image/jpeg,image/webp" class="in" style="padding:9px">
+      </div>
+    </div>
+    <div data-step="2" class="hidden">
+      <label class="fl2">الصورة أو الفيديو (فيديو ≤ 15 ثانية، أقل من 5 ميجا)</label>
+      <input type="file" id="awzFile" accept="image/png,image/jpeg,image/webp,video/mp4" class="in" style="padding:9px">
+      <label class="fl2">العنوان (اختياري)</label><input id="awzTitleIn" class="in" maxlength="80">
+      <label class="fl2">كلام قصير (اختياري)</label><input id="awzBody" class="in" maxlength="140">
+      <div style="display:flex;gap:8px">
+        <div style="flex:1"><label class="fl2">الزرار بيفتح</label><select id="awzLinkType" class="in"><option value="none">مفيش</option><option value="url">لينك برّه</option><option value="deeplink">صفحة جوه التطبيق</option></select></div>
+        <div style="flex:1"><label class="fl2">اللينك</label><input id="awzLink" class="in" dir="ltr" placeholder="https://…"></div>
+      </div>
+      <label class="fl2">معاينة على الموبايل</label>
+      <div id="awzPrev" style="background:#0B0B0F;border:1px solid var(--line);border-radius:22px;padding:14px;max-width:300px;margin:0 auto"></div>
+    </div>
+    <div data-step="3" class="hidden">
+      <label class="fl2">من</label><input id="awzStart" type="datetime-local" class="in">
+      <label class="fl2">لحد</label><input id="awzEnd" type="datetime-local" class="in">
+      <label class="fl2">يظهر فين؟ (اختياري — ممكن تختار من الموبايل بعدين)</label>
+      <details class="ad-dd" id="awzPlacesDd"><summary class="in" id="awzPlacesSum">ولا مكان لسه</summary><div id="awzPlaces" style="max-height:260px;overflow:auto;padding:6px"></div></details>
+      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">متقدم</summary>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="awzAdv"> افتح كل الإعدادات بعد الحفظ (السن، المحافظات، النسبة، الحد…)</label>
+      </details>
+      <p class="hint">بتتحفظ <b>مسودة</b>: مفيش يوزر بيشوفها لحد ما تدوس "انشر".</p>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" id="awzBack" style="flex:1">رجوع</button>
+      <button class="btn primary" id="awzNext" style="flex:2">التالي</button>
+    </div>
+    <div id="awzMsg" class="msg"></div>
+  </div>
+</div>
 <div id="adSponsorSheet" class="overlay hidden">
   <div class="sheet">
     <div class="sheet-head"><h2 id="asTitle">راعي</h2><button class="icon-btn" onclick="closeSheet('adSponsorSheet')">✕</button></div>
@@ -5831,7 +5887,184 @@ async function loadAds() {
         <button class="btn warn" onclick="adDelete('campaign','${c.id}')">🗑</button>
       </div></div>`;
   }).join('') || '<p class="hint">مفيش حملات لسه.</p>';
+  adSimpleRender();
 }
+
+/* ═══ الشكل البسيط (الأونر 8 ديسمبر) ═══ */
+let adClassic = false, adClassicLoaded = false;
+async function adClassicLoad() {
+  if (adClassicLoaded) return;
+  adClassicLoaded = true;
+  try { const { data, error } = await sb.rpc('mgmt_ads_dash_classic_set', { p_value: null }); if (!error) adClassic = data === 'on'; } catch (_) {}
+  adModeUI();
+}
+function adModeUI() {
+  $('adSimple').classList.toggle('hidden', adClassic); $('adClassic').classList.toggle('hidden', !adClassic);
+  if ($('adSlots')?.innerHTML) loadAdSlots();
+}
+async function adClassicSet(on) {
+  adClassic = on; adModeUI();
+  try { await sb.rpc('mgmt_ads_dash_classic_set', { p_value: on ? 'on' : 'off' }); } catch (_) {}
+}
+function adSimpleCard(c) {
+  const t = c.totals || {}, st = AD_ST[c.status] || [c.status, ''];
+  const cr = (c.creatives || [])[0], img = cr ? (cr.template === 'video' ? cr.poster_url : cr.media_url) || cr.media_url : '';
+  const sp = (adOv?.sponsors || []).find(x => x.id === c.sponsor_id) || {};
+  const pls = [...new Set((c.targets || []).map(x => adPlName(x.placement_key)))];
+  const isVid = /\.(mp4|webm|mov)(\?|$)/i.test(img || '');
+  const thumb = img ? (isVid ? `<video src="${esc(img)}" muted playsinline style="width:64px;height:64px;object-fit:cover;border-radius:12px"></video>` : `<img src="${esc(img)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`)
+    : `<div style="width:64px;height:64px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center">${sp.logo_url ? `<img src="${esc(sp.logo_url)}" style="width:40px;height:40px;border-radius:8px;object-fit:cover">` : '📣'}</div>`;
+  const on = c.status === 'live';
+  return `<div class="card" style="margin-top:8px;padding:12px">
+    <div style="display:flex;gap:12px;align-items:center">
+      ${thumb}
+      <div style="flex:1;min-width:0">
+        <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sp.name || c.sponsor_name || '')}</b>
+        <div class="hint" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)} · ${fmtD(c.starts_at)} ← ${fmtD(c.ends_at)}</div>
+        <div class="hint" style="margin:2px 0 0">👁 ${fmt(t.impressions)} · 👆 ${fmt(t.clicks)}</div>
+      </div>
+      ${c.status === 'draft' ? `<button class="btn go" style="width:auto" onclick="adPublish('${c.id}')">انشر</button>`
+        : c.status === 'ended' ? `<span class="tag off">${st[0]}</span>`
+        : `<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;white-space:nowrap"><input type="checkbox" ${on ? 'checked' : ''} onchange="adCampStatus('${c.id}', this.checked ? 'live' : 'paused')"> ${on ? 'شغالة' : 'واقفة'}</label>`}
+    </div>
+    <div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap">${pls.map(n => `<span class="tag">${n}</span>`).join('') || '<span class="hint" style="margin:0">لسه مالهاش مكان</span>'}${c.status === 'draft' ? ' <span class="tag">مسودة</span>' : ''}</div>
+    <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">تعديل</summary>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn" onclick="adCampOpen('${c.id}')">الأماكن والإعدادات</button>
+        ${(c.creatives || []).map(x => `<button class="btn" onclick="adCrOpen('${c.id}','${x.id}')">✏️ ${esc(AD_TPL[x.template] || x.template)}</button>`).join('')}
+        <button class="btn" onclick="adCrOpen('${c.id}')">＋ شكل</button>
+        <button class="btn" onclick="adReport('${c.id}')">📊 تقرير</button>
+        <button class="btn warn" onclick="adDelete('campaign','${c.id}')">🗑</button>
+      </div></details>
+  </div>`;
+}
+function fmtD(v) { try { const d = new Date(v); return `${d.getDate()}/${d.getMonth() + 1}`; } catch (_) { return ''; } }
+function adSimpleRender() {
+  adClassicLoad();
+  const camps = adOv?.campaigns || [];
+  const real = camps.filter(c => !c.is_demo), demo = camps.filter(c => c.is_demo);
+  const rank = { draft: 0, live: 1, paused: 2, ended: 3 };
+  real.sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9));
+  $('adSimpleSum').textContent = `${fmt(real.filter(c => c.status === 'live').length)} شغالة · ${fmt(real.filter(c => c.status === 'draft').length)} مسودة · ${fmt(real.length)} حملة`;
+  $('adSimpleCamps').innerHTML = real.map(adSimpleCard).join('') || '<p class="hint" style="text-align:center;margin:24px 0">مفيش حملات لسه — دوس "＋ حملة جديدة".</p>';
+  $('adSimpleDemo').innerHTML = `<div style="display:flex;gap:6px;margin-top:8px"><button class="btn" onclick="adDemoToggle(1)">${esc($('adDemoBtn').textContent)}</button><button class="btn" onclick="adDemoToggle(2)">${esc($('adDemo2Btn').textContent)}</button></div>` + demo.map(adSimpleCard).join('');
+}
+async function adPublish(id) {
+  const c = (adOv?.campaigns || []).find(x => x.id === id);
+  if (c && !(c.targets || []).length) return alert('اختار مكان للحملة الأول (تعديل ← الأماكن والإعدادات، أو من الموبايل في وضع الإعلانات).');
+  if (c && !(c.creatives || []).length) return alert('الحملة مالهاش شكل لسه (تعديل ← ＋ شكل).');
+  if (!confirm('تنشرها؟ هتظهر لليوزرز في الأماكن اللي اخترتها.')) return;
+  adCampStatus(id, 'live');
+}
+
+/* ＋ حملة جديدة: الراعي ← الإعلان ← المدة (مسودة) */
+let awzStep = 1;
+function adWizOpen() {
+  const sps = (adOv?.sponsors || []).filter(s => s.notes !== 'DEMO');
+  $('awzSponsor').innerHTML = sps.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('') + '<option value="__new">＋ راعي جديد</option>';
+  if (!sps.length) $('awzSponsor').value = '__new';
+  ['awzSpName', 'awzTitleIn', 'awzBody', 'awzLink'].forEach(id => $(id).value = '');
+  ['awzSpLogo', 'awzFile'].forEach(id => $(id).value = '');
+  $('awzLinkType').value = 'none'; $('awzAdv').checked = false;
+  const z = n => String(n).padStart(2, '0'), d0 = new Date(), d1 = new Date(Date.now() + 30 * 864e5);
+  const dl = d => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+  $('awzStart').value = dl(d0); $('awzEnd').value = dl(d1);
+  $('awzPlaces').innerHTML = AD_GROUPS.map(([g]) => {
+    const ps = (adOv?.placements || []).filter(p => adGroupOf(p.key) === g);
+    return ps.length ? `<div class="hint" style="margin:8px 0 4px">${g}</div>` + ps.map(p => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px"><input type="checkbox" value="${p.key}" onchange="adWizPlacesSum()"> ${adPlName(p.key)}${p.enabled ? '' : ' <span class="tag off">مقفول</span>'}</label>`).join('') : '';
+  }).join('');
+  adWizPlacesSum();
+  awzStep = 1; adWizUI(); setMsg($('awzMsg'), ''); $('adWizSheet').classList.remove('hidden');
+}
+function adWizPlacesSum() {
+  const n = [...document.querySelectorAll('#awzPlaces input:checked')].map(x => adPlName(x.value));
+  $('awzPlacesSum').textContent = n.length ? (n.length > 2 ? `${n.slice(0, 2).join('، ')} +${n.length - 2}` : n.join('، ')) : 'ولا مكان لسه';
+}
+function adWizUI() {
+  document.querySelectorAll('#adWizSheet [data-step]').forEach(d => d.classList.toggle('hidden', +d.dataset.step !== awzStep));
+  $('awzNewSp').classList.toggle('hidden', $('awzSponsor').value !== '__new');
+  $('awzSteps').innerHTML = ['الراعي', 'الإعلان', 'المدة'].map((n, i) => `<div style="flex:1;text-align:center;font-size:12px;padding:6px;border-radius:10px;${i + 1 === awzStep ? 'background:var(--card2);font-weight:800' : 'opacity:.55'}">${i + 1}. ${n}</div>`).join('');
+  $('awzBack').style.visibility = awzStep > 1 ? 'visible' : 'hidden';
+  $('awzNext').textContent = awzStep < 3 ? 'التالي' : '💾 احفظ مسودة';
+  if (awzStep === 2) adWizPreview();
+}
+$('awzSponsor').onchange = adWizUI;
+$('awzBack').onclick = () => { if (awzStep > 1) { awzStep--; adWizUI(); } };
+['awzFile', 'awzTitleIn', 'awzBody', 'awzLinkType'].forEach(id => $(id).addEventListener('input', adWizPreview));
+$('awzFile').addEventListener('change', adWizPreview);
+function adWizPreview() {
+  const f = $('awzFile').files[0], url = f ? URL.createObjectURL(f) : '';
+  const sid = $('awzSponsor').value, sp = (adOv?.sponsors || []).find(s => s.id === sid) || { name: $('awzSpName').value };
+  const lf = $('awzSpLogo').files[0], logoUrl = sid === '__new' ? (lf ? URL.createObjectURL(lf) : '') : sp.logo_url;
+  const m = !f ? '<div style="width:100%;height:100%;background:#1B1B22"></div>' : f.type.startsWith('video') ? `<video src="${url}" muted autoplay loop playsinline style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${url}" style="width:100%;height:100%;object-fit:cover">`;
+  const logo = logoUrl ? `<img src="${esc(logoUrl)}" style="width:22px;height:22px;border-radius:6px;object-fit:cover">` : '';
+  $('awzPrev').innerHTML = `<div style="background:#121217;border-radius:16px;overflow:hidden;border:1px solid #ffffff14;color:#fff">
+    <div style="display:flex;gap:8px;align-items:center;padding:10px 12px">${logo}<b style="font-size:13px;flex:1">${esc(sp.name || 'الراعي')}</b><span style="font-size:9.5px;padding:2px 6px;border-radius:6px;background:#0008;border:1px solid #fff3;color:#ddd">إعلان</span></div>
+    <div style="aspect-ratio:16/10">${m}</div>
+    <div style="padding:10px 12px"><b style="font-size:14px">${esc($('awzTitleIn').value)}</b><div style="font-size:12px;opacity:.7">${esc($('awzBody').value)}</div></div></div>`;
+}
+/* الشكل المناسب لكل مكان: أول قالب المكان بيقبله ويناسب الملف */
+function adWizTemplateFor(p, hasFile, isVid) {
+  const allowed = p.template_allowed || [];
+  const pref = hasFile ? (isVid ? ['takeover', 'video', 'native', 'fullscreen', 'story', 'banner'] : ['takeover', 'banner', 'native', 'fullscreen', 'story']) : [];
+  const order = [...pref, 'logo', 'title', 'text'];
+  return order.find(t => !allowed.length || allowed.includes(t)) || null;
+}
+$('awzNext').onclick = async () => {
+  setMsg($('awzMsg'), '');
+  if (awzStep === 1) {
+    if ($('awzSponsor').value === '__new' && !$('awzSpName').value.trim()) return setMsg($('awzMsg'), 'اكتب اسم الراعي', 'err');
+    awzStep = 2; return adWizUI();
+  }
+  if (awzStep === 2) {
+    const f = $('awzFile').files[0];
+    if (f && f.type.startsWith('video') && f.size > 5 * 1024 * 1024) return setMsg($('awzMsg'), 'الفيديو أكبر من 5 ميجا', 'err');
+    if ($('awzLinkType').value !== 'none' && !$('awzLink').value.trim()) return setMsg($('awzMsg'), 'اكتب اللينك', 'err');
+    if (!f && !$('awzTitleIn').value.trim() && !$('awzBody').value.trim()) return setMsg($('awzMsg'), 'ارفع صورة/فيديو أو اكتب كلام', 'err');
+    awzStep = 3; return adWizUI();
+  }
+  const s = $('awzStart').value, e = $('awzEnd').value;
+  if (!s || !e || new Date(e) <= new Date(s)) return setMsg($('awzMsg'), 'تاريخ النهاية لازم يبقى بعد البداية', 'err');
+  { const f0 = $('awzFile').files[0];
+    const miss = [...document.querySelectorAll('#awzPlaces input:checked')].map(x => (adOv?.placements || []).find(p => p.key === x.value) || {})
+      .filter(p => !adWizTemplateFor(p, !!f0, !!f0 && f0.type.startsWith('video')));
+    if (miss.length) return setMsg($('awzMsg'), `${miss.map(p => adPlName(p.key)).join('، ')}: محتاج صورة أو فيديو — ارجع ارفع ملف أو شيل المكان ده`, 'err'); }
+  $('awzNext').disabled = true; setMsg($('awzMsg'), 'بنحفظ…');
+  try {
+    // 1) الراعي
+    let spId = $('awzSponsor').value, spName = '';
+    if (spId === '__new') {
+      spName = $('awzSpName').value.trim();
+      const p = { id: '', name: spName, active: true };
+      const lf = $('awzSpLogo').files[0];
+      if (lf) p.logo_key = await adUpload(lf, 'sponsors');
+      const { data, error } = await sb.rpc('mgmt_ad_sponsor_save', { p }); if (error) throw error;
+      spId = data;
+    } else spName = ((adOv?.sponsors || []).find(x => x.id === spId) || {}).name || '';
+    // 2) الحملة (مسودة) + أماكنها
+    const keys = [...document.querySelectorAll('#awzPlaces input:checked')].map(x => x.value);
+    const title = $('awzTitleIn').value.trim();
+    const name = `${spName}${title ? ' · ' + title : ''} · ${fmtD(new Date(s))}`.slice(0, 120);
+    const { data: cid, error: ce } = await sb.rpc('mgmt_ad_campaign_save', { p: { id: '', sponsor_id: spId, name, status: 'draft',
+      starts_at: new Date(s).toISOString(), ends_at: new Date(e).toISOString(), targets: keys.map(k => ({ placement_key: k })) } });
+    if (ce) throw ce;
+    // 3) الأشكال: شكل لكل قالب محتاجينه (نفس الملف والكلام)
+    const f = $('awzFile').files[0], isVid = !!f && f.type.startsWith('video');
+    const media = f ? await adUpload(f, 'creatives/' + cid) : '';
+    const tpls = new Set(keys.map(k => adWizTemplateFor((adOv?.placements || []).find(p => p.key === k) || {}, !!f, isVid)).filter(Boolean));
+    if (!tpls.size) tpls.add(f ? (isVid ? 'video' : 'native') : 'text');
+    const lt = $('awzLinkType').value;
+    for (const t of tpls) {
+      const p = { id: '', campaign_id: cid, template: t, lang: 'any', title, body: $('awzBody').value.trim(), link_type: lt, link: lt === 'none' ? '' : $('awzLink').value.trim(), active: true, sound: true };
+      if (media && !['logo', 'title', 'text'].includes(t)) p.media_key = media;
+      if (t === 'takeover') { p.close_mode = 'x_after'; p.duration_s = '5'; p.close_after_s = '0'; }
+      const { error } = await sb.rpc('mgmt_ad_creative_save', { p }); if (error) throw error;
+    }
+    closeSheet('adWizSheet'); await loadAds();
+    if ($('awzAdv').checked) adCampOpen(cid);
+  } catch (err) { setMsg($('awzMsg'), errText(err), 'err'); }
+  $('awzNext').disabled = false;
+};
 
 async function adDemoToggle(n) {
   const on = !(adOv?.campaigns || []).some(c => c.is_demo && (c.demo_set || 1) === n && c.status === 'live');
@@ -6389,7 +6622,25 @@ async function loadAdSlots() {
   const counts = {};
   (adOv?.campaigns || []).filter(c => c.status === 'live').forEach(c => (c.targets || []).forEach(t => counts[t.placement_key] = (counts[t.placement_key] || 0) + 1));
   const h5 = await sb.rpc('mgmt_ads_html5_set', { p_value: null }).then(r => r.error ? null : r.data, () => null);
-  $('adSlots').innerHTML = (h5 ? `<div class="card" style="margin-top:8px"><h3><span>🌐 إعلانات HTML5 (للحملات الخاصة)</span>
+  if (!adClassic) {
+    // الشكل البسيط: سطر لكل مكان (الاسم + مفتوح/مقفول)، الإعدادات بتتفتح لما تدوس
+    $('adSlots').innerHTML = AD_GROUPS.map(([g]) => {
+      const ps = (adOv?.placements || []).filter(p => adGroupOf(p.key) === g);
+      return ps.length ? `<div class="hint" style="margin:14px 4px 4px">${g}</div>` + ps.map(p => `<details class="card" style="margin-top:6px;padding:10px 12px" data-slot="${p.key}">
+        <summary style="display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none">
+          <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13.5px">${adPlName(p.key)}</span>
+          <span class="hint" style="margin:0">${fmt(counts[p.key] || 0)} حملة</span>
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px" onclick="event.stopPropagation()"><input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="adSlotSave('${p.key}',{enabled:this.checked})"> ${p.enabled ? 'مفتوح' : 'مقفول'}</label>
+        </summary>
+        <div class="hint" style="margin:6px 0 0">${esc(p.notes || '')} · <bdi dir="ltr">${esc(p.key)}</bdi> · ${(p.template_allowed || []).map(x => AD_TPL[x] || x).join(' · ')}</div>
+        ${adSlotRulesUI(p)}
+      </details>`).join('') : '';
+    }).join('') + (h5 ? `<details class="card" style="margin-top:14px;padding:10px 12px"><summary style="cursor:pointer;font-size:13px">⚙️ إعدادات عامة</summary>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span style="flex:1;font-size:13px">🌐 إعلانات HTML5</span><select class="in" style="width:auto" onchange="adHtml5Set(this)"><option value="off" ${h5 !== 'on' ? 'selected' : ''}>مقفولة</option><option value="on" ${h5 === 'on' ? 'selected' : ''}>شغالة</option></select></div></details>` : '')
+      + `<button class="btn" style="width:100%;margin-top:10px;font-size:12px;opacity:.75" onclick="adClassicSet(true)">الشاشة القديمة</button>`;
+    return;
+  }
+  $('adSlots').innerHTML = `<button class="btn" style="width:100%;margin-top:8px;font-size:12px" onclick="adClassicSet(false)">← الشاشة البسيطة</button>` + (h5 ? `<div class="card" style="margin-top:8px"><h3><span>🌐 إعلانات HTML5 (للحملات الخاصة)</span>
       <select class="in" style="width:auto" onchange="adHtml5Set(this)"><option value="off" ${h5 !== 'on' ? 'selected' : ''}>مقفولة</option><option value="on" ${h5 === 'on' ? 'selected' : ''}>شغالة</option></select></h3>
       <div class="hint" style="margin:0">مقفولة = أي شكل فيه ملف HTML5 مش بيوصل لحد (والنسخ القديمة من الأبلكيشن عمرها ما بتاخده). ✕ الإعلان الكبير دايماً ≤ 15 ثانية (قاعدة جوجل بلاي، مقفولة في الجدول).</div></div>` : '') + (adOv?.placements || []).map(p => `
     <div class="card" style="margin-top:8px" data-slot="${p.key}">
