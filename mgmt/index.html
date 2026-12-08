@@ -1836,6 +1836,18 @@
         <select id="crBlockAdd" class="in" style="margin-top:6px"><option value="">＋ ضيف قطعة…</option></select>
       </div>
     </div>
+    <div id="crHeroBox" class="card hidden" style="margin-top:12px">
+      <b style="font-size:13px">🏠 شكل الراعي على كارت الهيرو (الهوم)</b>
+      <p class="hint" style="margin:4px 0 6px">أي تركيبة. "إعلان" ظاهر في كل الأشكال. النسخ القديمة من الأبلكيشن بتعرض السطر الصغير بس.</p>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" data-hero="line" checked> سطر صغير "برعاية" (زي دلوقتي)</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-hero="pill"> بادج "Presented by" + اللوجو فوق في الركن</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-hero="strip"> شريط الراعي فوق زرار "العب دلوقتي"</label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-hero="color"> لون البراند (إطار + توهج + خط فوق)</label>
+      <div id="crHeroColorBox" class="hidden" style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <input id="crHeroBrand" class="in" dir="ltr" placeholder="#FF1A1A" style="width:130px">
+        <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" id="crHeroWm"> لوجو كبير باهت</label>
+      </div>
+    </div>
     <div id="crHtmlBox" class="card hidden" style="margin-top:10px">
       <b style="font-size:13px">🌐 إعلان HTML5 (للحملات الخاصة)</b>
       <p class="hint" style="margin:4px 0 6px">ملف HTML واحد (كل حاجة جواه، أقل من 1 ميجا). بيشتغل جوه صندوق معزول: مفيش بيانات يوزر، وأي لينك بيفتح برّه ويتعد ضغطة. بيظهر بس لو سويتش HTML5 شغال (صفحة الأماكن) — ولو الملف ماتحمّلش بتظهر الصورة العادية.</p>
@@ -6393,7 +6405,7 @@ function adCrOpen(campId, crId) {
   $('crDur').value = Math.min(5, r.duration_s || 3); $('crXAfter').value = r.duration_s || 5;
   $('crBoard').value = r.board_s || '';
   $('crMinApp').value = r.min_app_version || ''; $('crHtmlKey').value = r.html_key || ''; $('crHtmlFile').value = '';
-  adLayoutIn(r.layout || null);
+  adLayoutIn(r.layout && Array.isArray(r.layout.blocks) && r.layout.blocks.length ? r.layout : null); adHeroIn(r.layout || null);
   adCrToUI();
   setMsg($('crMsg'), ''); $('adCrSheet').classList.remove('hidden'); adCrPreview();
 }
@@ -6475,6 +6487,20 @@ $('crLayOn').addEventListener('change', () => {
 $('crHtmlClear').onclick = () => { $('crHtmlKey').value = ''; $('crHtmlFile').value = ''; };
 $('crHtmlFile').addEventListener('change', () => { if ($('crHtmlFile').files[0] && !$('crMinApp').value) $('crMinApp').value = '2'; });
 
+/* 🏠 شكل راعي الهيرو (layout.hero على شكل "برعاية") */
+function adHeroIn(l) {
+  const on = Array.isArray(l?.hero) ? l.hero : ['line'];
+  document.querySelectorAll('#crHeroBox [data-hero]').forEach(x => x.checked = on.includes(x.dataset.hero));
+  $('crHeroBrand').value = l?.brand || ''; $('crHeroWm').checked = !!l?.watermark; adHeroUI();
+}
+function adHeroUI() { $('crHeroColorBox').classList.toggle('hidden', !document.querySelector('#crHeroBox [data-hero="color"]').checked); }
+document.querySelectorAll('#crHeroBox [data-hero]').forEach(x => x.addEventListener('change', adHeroUI));
+function adHeroOut() {
+  const hero = [...document.querySelectorAll('#crHeroBox [data-hero]:checked')].map(x => x.dataset.hero);
+  const o = { blocks: [], hero }, b = $('crHeroBrand').value.trim();
+  if (b) o.brand = b; if ($('crHeroWm').checked) o.watermark = true;
+  return o;
+}
 function adCrToUI() {
   $('crTo').classList.toggle('hidden', $('crTpl').value !== 'takeover');
   $('crDetBox').classList.toggle('hidden', $('crToPkg').value !== 'prem');
@@ -6484,6 +6510,7 @@ function adCrToUI() {
   $('crBoardBox').classList.toggle('hidden', !['banner', 'logo'].includes($('crTpl').value));
   $('crSoundBox').classList.toggle('hidden', ['title', 'logo', 'text'].includes($('crTpl').value));
   $('crLayBox').classList.toggle('hidden', !['takeover', 'native', 'video'].includes($('crTpl').value));
+  $('crHeroBox').classList.toggle('hidden', $('crTpl').value !== 'title');
   $('crHtmlBox').classList.toggle('hidden', !['takeover', 'native', 'video', 'banner'].includes($('crTpl').value));
 }
 ['crTpl', 'crToPkg', 'crToMode'].forEach(id => $(id).addEventListener('change', adCrToUI));
@@ -6570,6 +6597,12 @@ $('crSave').onclick = async () => {
       if (JSON.stringify(lay).length > 11000) throw new Error('القطع كتير/طويلة أوي');
     }
     p.layout = lay;
+    if (p.template === 'title') {
+      const h = adHeroOut();
+      if (h.brand && !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(h.brand)) throw new Error('لون البراند لازم يبقى زي #FF1A1A');
+      if (h.hero.includes('color') && !h.brand && !$('crBg').value.trim()) throw new Error('اختار لون البراند (أو لون الخلفية)');
+      p.layout = h;
+    }
     const mv = $('crMinApp').value.trim();
     if (mv && !(Number(mv) >= 1 && Number(mv) <= 999)) throw new Error('أقل نسخة رقم من 1 لـ 999');
     p.min_app_version = mv ? String(Math.round(Number(mv))) : '';
