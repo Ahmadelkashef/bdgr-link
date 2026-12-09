@@ -145,9 +145,19 @@ html[lang=ar] .more{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
 .tk .rw .nm{flex:1;font-weight:800;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tk .ic{width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;font-size:15px}
 .tk .x{transition:opacity .2s}
-.tk .pc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px}
-.tk .pc .t{font-weight:900;font-size:20px}
-.tk .pc .cta{position:absolute;left:16px;right:16px;bottom:16px;height:46px;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;font-weight:800}
+.tk .tpl{position:absolute;inset:0;background:#000;overflow:hidden}
+/* BDGR x sponsor template (owner 9 Dec): two green circles bottom-left (BDGR identity, never the sponsor colour) */
+.tpl .c1,.tpl .c2{position:absolute;border-radius:50%}
+.tpl .c1{width:650px;height:650px;left:-444px;top:165px;background:linear-gradient(180deg,rgba(20,12,6,0) 8%,#3a2a14 30%,#5a5a2c 58%,#5aa04e 82%,#6cc062 100%)}
+.tpl .c2{width:507px;height:507px;left:-396px;top:95px;background:linear-gradient(180deg,rgba(20,12,6,0) 10%,#3d2b15 35%,#5e6a34 65%,#66b85b 100%)}
+.tpl .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px;text-align:center}
+.tpl .lo{display:flex;align-items:center;justify-content:center;gap:21px;direction:ltr}
+.tpl .lo img{width:87px}
+.tpl .dv{width:1.5px;height:79px;background:rgba(255,255,255,.85)}
+.tpl .tg{margin-top:35px;font:700 10px Inter;letter-spacing:3.2px;color:rgba(255,255,255,.85);white-space:nowrap}
+html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;letter-spacing:.5px}
+.tpl .tg i{font-style:normal;color:#6cc062;margin:0 9px}
+.tpl .ln{margin-top:32px;font-size:14.3px;line-height:1.45;font-weight:300;color:#fff}
 
 </style>
 </head>
@@ -196,7 +206,7 @@ html[lang=ar] .more{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
           <button type="button" class="btn" id="vidShow"><span class="ar">شوف</span><span class="en">Preview</span></button>
         </div>
         <p class="small" id="vidInfo" style="margin:6px 0 0"></p>
-        <p class="small" style="margin:6px 0 0"><span class="ar">بيظهر مرة واحدة في اليوم بالكتير لكل يوزر.</span><span class="en">Shown at most once a day to each user.</span></p>
+        <p class="small" style="margin:6px 0 0"><span class="ar">بيظهر مرة واحدة في اليوم بالكتير لكل يوزر. بيبدأ صامت (اليوزر يقدر يشغّل الصوت)، ✕ بعد 3 ثواني، وأقصى مدة 15 ثانية. لو مفيش فيديو ولا صورة: بنعمله شاشة "BDGR × البراند".</span><span class="en">Shown at most once a day to each user. Starts muted (the user can turn sound on), ✕ after 3 s, 15 s max. No video or image: we show a "BDGR × your brand" screen.</span></p>
       </div></div>
 
       <div class="msg" id="stPlaces"><span class="av">5</span><div class="bub">
@@ -375,29 +385,30 @@ $('logoIn').addEventListener('change', e => {
   render();
 });
 // app-open ad preview. Today's app look: card + bar + logo/name + Ad + X. Demo = owner's wish: starts muted with 🔊, X after 3 s.
-let tkTimer = null;
-function closeTk() { clearTimeout(tkTimer); const v = $('tko').querySelector('video'); if (v) v.pause(); $('tko').classList.add('hidden'); $('tko').innerHTML = ''; }
+let tkTimer = null, tkKill = null;
+function closeTk() { clearTimeout(tkTimer); clearTimeout(tkKill); const v = $('tko').querySelector('video'); if (v) v.pause(); $('tko').classList.add('hidden'); $('tko').innerHTML = ''; }
 function showTk() {
   closeTk(); S.screen = 'home'; render();
   const isV = S.media && S.mediaType === 'video', isI = S.media && S.mediaType === 'image';
   const media = isV ? `<video class="m" src="${S.media}" muted autoplay playsinline></video>` : isI ? `<img class="m" src="${S.media}" alt="">` :
-    `<div class="pc" style="background:linear-gradient(${S.color}55,#0d0e12)">${logo(96, false)}<div class="t">BDGR × ${esc(name())}</div><span class="adl">${T('شريك', 'Partner')}</span><div class="cta">${T('يلا نلعب', "Let's play")}</div></div>`;
-  $('tko').innerHTML = `<div class="tk">${media}${isV || isI ? '<div class="scrim"></div>' : ''}<div class="tkt"><div class="bar"><i></i></div><div class="rw">${logo(28)}<span class="nm">${esc(name())}</span>${isV ? `<button type="button" class="ic" id="tkMute" aria-label="Sound">🔇</button>` : ''}${adLbl()}<button type="button" class="ic x" id="tkX" style="opacity:0;pointer-events:none" aria-label="${T('قفل', 'Close')}">✕</button></div></div></div>`;
+    `<div class="tpl"><div class="c1"></div><div class="c2"></div><div class="in"><div class="lo"><img src="../../logo.png" alt="BDGR"><span class="dv"></span>${logo(66)}</div>` +
+    `<div class="tg">${T('العب', 'PLAY')}<i>·</i>${T('نافس', 'COMPETE')}<i>·</i>${T('اكسب', 'WIN')}</div>` +
+    `<div class="ln">${esc(T('متحمسين نعلن عن شراكتنا الرسمية مع ', 'We are excited to announce our official partnership with ') + name())}</div></div></div>`;
+  $('tko').innerHTML = `<div class="tk">${media}${isV || isI ? '<div class="scrim"></div>' : ''}<div class="tkt"><div class="bar"><i></i></div><div class="rw">${isV || isI ? `${logo(28)}<span class="nm">${esc(name())}</span>` : '<span class="nm"></span>'}${isV ? `<button type="button" class="ic" id="tkMute" aria-label="Sound">🔇</button>` : ''}${adLbl()}<button type="button" class="ic x" id="tkX" style="opacity:0;pointer-events:none" aria-label="${T('قفل', 'Close')}">✕</button></div></div></div>`;
   $('tko').dir = ar() ? 'rtl' : 'ltr';
   $('tko').classList.remove('hidden'); fit();
   const bar = $('tko').querySelector('.bar i'), x = $('tkX'), t0 = performance.now();
   const showX = () => { x.style.opacity = 1; x.style.pointerEvents = 'auto'; };
   tkTimer = setTimeout(showX, 3000);
+  tkKill = setTimeout(closeTk, 15000);   // أقصى مدة 15 ثانية وبعدها بيتقفل (زي التطبيق)
   x.onclick = closeTk;
+  const step = () => { if ($('tko').classList.contains('hidden')) return; const f = Math.min(1, (performance.now() - t0) / 15000); bar.style.width = f * 100 + '%'; if (f < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
   if (isV) {
     const v = $('tko').querySelector('video');
-    v.ontimeupdate = () => { if (v.duration) bar.style.width = (100 * v.currentTime / v.duration) + '%'; };
-    v.onended = () => { bar.style.width = '100%'; showX(); };
+    v.onended = () => showX();
     $('tkMute').onclick = () => { v.muted = !v.muted; $('tkMute').textContent = v.muted ? '🔇' : '🔊'; if (!v.muted) v.play().catch(() => {}); };
     v.play().catch(() => {});
-  } else {
-    const step = () => { const f = Math.min(1, (performance.now() - t0) / 3000); bar.style.width = f * 100 + '%'; if (f < 1 && !$('tko').classList.contains('hidden')) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
   }
 }
 $('vidIn').addEventListener('change', e => {
