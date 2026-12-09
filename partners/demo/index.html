@@ -133,6 +133,22 @@ html[lang=ar] .more{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
 .nav .on span.c{width:44px;height:44px;border-radius:50%;background:#ff1a1a;display:grid;place-items:center;margin-top:-26px;box-shadow:0 0 0 5px #121214}
 .ph-off{opacity:.25}
 @media(prefers-reduced-motion:reduce){.hero video{display:none}}
+/* app-open ad (as ad_takeover.dart: card 88% x 68%, radius 24, bar + logo + name + Ad + X on top) */
+.tko{background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:5}
+.tk{position:relative;width:317px;height:517px;border-radius:24px;overflow:hidden;background:#1b1c24}
+.tk video,.tk img.m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tk .scrim{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.6) 0%,transparent 20%,transparent 55%,rgba(0,0,0,.87) 100%)}
+.tk .tkt{position:absolute;left:12px;right:12px;top:10px}
+.tk .bar{height:2.5px;border-radius:2px;background:rgba(255,255,255,.24);overflow:hidden}
+.tk .bar i{display:block;height:100%;width:0;background:#fff}
+.tk .rw{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tk .rw .nm{flex:1;font-weight:800;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk .ic{width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;font-size:15px}
+.tk .x{transition:opacity .2s}
+.tk .pc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px}
+.tk .pc .t{font-weight:900;font-size:20px}
+.tk .pc .cta{position:absolute;left:16px;right:16px;bottom:16px;height:46px;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -171,7 +187,19 @@ html[lang=ar] .more{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
         <p class="small" style="margin:6px 0 0"><span id="lineN">0</span>/24</p>
       </div></div>
 
-      <div class="msg" id="stPlaces"><span class="av">4</span><div class="bub">
+      <div class="msg"><span class="av">4</span><div class="bub">
+        <b><span class="ar">فيديو (اختياري)</span><span class="en">Video (optional)</span></b>
+        <p class="q"><span class="ar">فيديو أو صورة لإعلان فتح التطبيق (شاشة كاملة). بيفضل في المتصفح بس، لحد 50 ميجا.</span><span class="en">A video or an image for the app-open ad (full screen). It stays in your browser only, up to 50 MB.</span></p>
+        <div class="row">
+          <label class="btn o" for="vidIn"><span class="ar">اختار فيديو أو صورة</span><span class="en">Choose video or image</span></label>
+          <input id="vidIn" type="file" accept="video/*,image/*" class="hidden">
+          <button type="button" class="btn" id="vidShow"><span class="ar">شوف</span><span class="en">Preview</span></button>
+        </div>
+        <p class="small" id="vidInfo" style="margin:6px 0 0"></p>
+        <p class="small" style="margin:6px 0 0"><span class="ar">بيظهر مرة واحدة في اليوم بالكتير لكل يوزر.</span><span class="en">Shown at most once a day to each user.</span></p>
+      </div></div>
+
+      <div class="msg" id="stPlaces"><span class="av">5</span><div class="bub">
         <b><span class="ar">الأماكن وشكل الهيرو</span><span class="en">Places and hero look</span></b>
         <div id="heroPick">
           <p class="q"><span class="ar">كارت الهيرو في الصفحة الرئيسية، اختار شكل:</span><span class="en">Home hero card: pick a look:</span></p>
@@ -180,7 +208,7 @@ html[lang=ar] .more{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
         <div id="otherPl" style="margin-top:8px"></div>
       </div></div>
 
-      <div class="msg"><span class="av">5</span><div class="bub">
+      <div class="msg"><span class="av">6</span><div class="bub">
         <b><span class="ar">ابعت طلبك</span><span class="en">Send your request</span></b>
         <p class="q"><span class="ar">هيتفتح الإيميل جاهز باختياراتك. ابعت اللوجو مع الإيميل وهنرد عليك بالتفاصيل والسعر.</span><span class="en">Your email opens ready with your choices. Attach your logo and we'll reply with details and price.</span></p>
         <ul class="sum" id="sum"></ul>
@@ -193,7 +221,7 @@ html[lang=ar] .more{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
         <button type="button" data-s="login" id="tabLogin"><span class="ar">شاشة الدخول</span><span class="en">Login</span></button>
         <button type="button" data-s="home" id="tabHome"><span class="ar">الرئيسية</span><span class="en">Home</span></button>
       </div>
-      <div class="phone"><div class="vp" id="vp"><div class="scr" id="scr"></div></div></div>
+      <div class="phone"><div class="vp" id="vp"><div class="scr" id="scr"></div><div class="scr tko hidden" id="tko"></div></div></div>
       <p class="cap"><span class="ar">معاينة توضيحية من شاشات التطبيق. الأرقام للعرض بس.</span><span class="en">Illustrative preview of the app's screens. Numbers are for display only.</span></p>
     </div>
   </div>
@@ -206,7 +234,7 @@ const HF = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main/Assets/',
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ALL = { login_partner: true, hero_line: true, hero_corner: true, hero_strip: true, home_sports: true };
-const S = { places: { ...ALL }, logo: null, name: '', color: '#2563eb', line: '', look: 'hero_line', login: true, sports: true, screen: 'home' };
+const S = { places: { ...ALL }, logo: null, name: '', color: '#2563eb', line: '', look: 'hero_line', login: true, sports: true, screen: 'home', media: null, mediaType: '', mediaName: '' };
 const SW = ['#2563eb', '#e4002b', '#00a651', '#ff7a00', '#7c3aed', '#facc15', '#0ea5e9', '#ffffff'];
 const ar = () => document.documentElement.lang === 'ar';
 const T = (a, e) => ar() ? a : e;
@@ -290,6 +318,7 @@ function bgAsset(path, el) {
 }
 let vidEl = null;
 function render() {
+  closeTk();
   const scr = $('scr');
   const keep = S.screen === 'home' && vidEl && vidEl.src ? vidEl : null;
   scr.innerHTML = S.screen === 'login' ? loginScreen() : homeScreen();
@@ -304,7 +333,7 @@ function render() {
   $('tabHome').setAttribute('aria-pressed', S.screen === 'home');
   fit(); controls();
 }
-function fit() { $('scr').style.transform = `scale(${$('vp').clientWidth / 360})`; }
+function fit() { const t = `scale(${$('vp').clientWidth / 360})`; $('scr').style.transform = t; $('tko').style.transform = t; }
 new ResizeObserver(fit).observe($('vp'));
 
 function controls() {
@@ -324,10 +353,10 @@ function controls() {
   const chosen = [look ? T('كارت الهيرو', 'Hero card') + ' (' + T(look[1], look[2]) + ')' : null,
     P.login_partner && S.login ? T('شاشة الدخول', 'Login screen') : null,
     P.home_sports && S.sports ? T('كروت الرياضات', 'Sport cards') : null].filter(Boolean);
-  const rows = [[T('الباقة', 'Package'), T('حصري (راعي واحد)', 'Exclusive (one sponsor)')], [T('البراند', 'Brand'), name()], [T('اللون', 'Colour'), S.color], [T('الجملة', 'Line'), S.line.trim() || '—'], [T('الأماكن', 'Places'), chosen.join(' · ') || '—']];
+  const rows = [[T('الباقة', 'Package'), T('حصري (راعي واحد)', 'Exclusive (one sponsor)')], [T('البراند', 'Brand'), name()], [T('اللون', 'Colour'), S.color], [T('الجملة', 'Line'), S.line.trim() || '—'], [T('الأماكن', 'Places'), chosen.join(' · ') || '—'], [T('فيديو إعلان الفتح', 'App-open video'), S.media ? T('آه', 'Yes') + (S.mediaType === 'image' ? T(' (صورة)', ' (image)') : '') : T('لأ', 'No')]];
   $('sum').innerHTML = rows.map(([k, v]) => `<li><span>${esc(k)}:</span> <span>${esc(v)}</span></li>`).join('');
   const subj = T('طلب باقة حصرية · ', 'Exclusive package request · ') + name();
-  const body = rows.map(([k, v]) => k + ': ' + v).join('\n') + '\n\n' + T('(اللوجو مرفق)', '(logo attached)');
+  const body = rows.map(([k, v]) => k + ': ' + v).join('\n') + '\n\n' + (S.media ? T('(اللوجو والفيديو مرفقين)', '(logo and video attached)') : T('(اللوجو مرفق)', '(logo attached)'));
   $('send').href = 'mailto:BDGRchampions@gmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
 }
 
@@ -345,11 +374,47 @@ $('logoIn').addEventListener('change', e => {
   $('logoPrev').style.backgroundImage = `url('${S.logo}')`;
   render();
 });
+// app-open ad preview. Today's app look: card + bar + logo/name + Ad + X. Demo = owner's wish: starts muted with 🔊, X after 3 s.
+let tkTimer = null;
+function closeTk() { clearTimeout(tkTimer); const v = $('tko').querySelector('video'); if (v) v.pause(); $('tko').classList.add('hidden'); $('tko').innerHTML = ''; }
+function showTk() {
+  closeTk(); S.screen = 'home'; render();
+  const isV = S.media && S.mediaType === 'video', isI = S.media && S.mediaType === 'image';
+  const media = isV ? `<video class="m" src="${S.media}" muted autoplay playsinline></video>` : isI ? `<img class="m" src="${S.media}" alt="">` :
+    `<div class="pc" style="background:linear-gradient(${S.color}55,#0d0e12)">${logo(96, false)}<div class="t">BDGR × ${esc(name())}</div><span class="adl">${T('شريك', 'Partner')}</span><div class="cta">${T('يلا نلعب', "Let's play")}</div></div>`;
+  $('tko').innerHTML = `<div class="tk">${media}${isV || isI ? '<div class="scrim"></div>' : ''}<div class="tkt"><div class="bar"><i></i></div><div class="rw">${logo(28)}<span class="nm">${esc(name())}</span>${isV ? `<button type="button" class="ic" id="tkMute" aria-label="Sound">🔇</button>` : ''}${adLbl()}<button type="button" class="ic x" id="tkX" style="opacity:0;pointer-events:none" aria-label="${T('قفل', 'Close')}">✕</button></div></div></div>`;
+  $('tko').dir = ar() ? 'rtl' : 'ltr';
+  $('tko').classList.remove('hidden'); fit();
+  const bar = $('tko').querySelector('.bar i'), x = $('tkX'), t0 = performance.now();
+  const showX = () => { x.style.opacity = 1; x.style.pointerEvents = 'auto'; };
+  tkTimer = setTimeout(showX, 3000);
+  x.onclick = closeTk;
+  if (isV) {
+    const v = $('tko').querySelector('video');
+    v.ontimeupdate = () => { if (v.duration) bar.style.width = (100 * v.currentTime / v.duration) + '%'; };
+    v.onended = () => { bar.style.width = '100%'; showX(); };
+    $('tkMute').onclick = () => { v.muted = !v.muted; $('tkMute').textContent = v.muted ? '🔇' : '🔊'; if (!v.muted) v.play().catch(() => {}); };
+    v.play().catch(() => {});
+  } else {
+    const step = () => { const f = Math.min(1, (performance.now() - t0) / 3000); bar.style.width = f * 100 + '%'; if (f < 1 && !$('tko').classList.contains('hidden')) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+}
+$('vidIn').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  const kind = f && (/^video\//.test(f.type) ? 'video' : /^image\//.test(f.type) ? 'image' : '');
+  if (!f || !kind || f.size > 50 * 1024 * 1024) { e.target.value = ''; $('vidInfo').textContent = f ? T('لازم فيديو أو صورة، لحد 50 ميجا.', 'Must be a video or an image, up to 50 MB.') : ''; return; }
+  if (S.media) URL.revokeObjectURL(S.media);
+  S.media = URL.createObjectURL(f); S.mediaType = kind; S.mediaName = f.name;
+  $('vidInfo').textContent = f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB';
+  controls(); showTk();
+});
+$('vidShow').addEventListener('click', showTk);
 $('nameIn').addEventListener('input', e => { S.name = e.target.value; render(); });
 $('lineIn').addEventListener('input', e => { S.line = e.target.value.slice(0, 24); $('lineN').textContent = [...S.line].length; render(); });
 $('looks').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (b) { S.look = b.dataset.look; S.screen = 'home'; render(); } });
 $('otherPl').addEventListener('change', e => { const k = e.target.dataset.pl; if (!k) return; S[k] = e.target.checked; S.screen = k === 'login' ? 'login' : 'home'; render(); });
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { S.screen = b.dataset.s; render(); } });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { closeTk(); S.screen = b.dataset.s; render(); } });
 
 const L = document.documentElement;
 const setLang = l => { L.lang = l; L.dir = l === 'ar' ? 'rtl' : 'ltr'; document.title = l === 'ar' ? 'BDGR · جرّب باقتك' : 'BDGR · Try your package'; try { localStorage.setItem('kit_lang', l); } catch (_) {} render(); };
