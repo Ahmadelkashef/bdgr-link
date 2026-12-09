@@ -59,6 +59,19 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-rad
 .sum li span:first-child{color:var(--mut)}
 .mail{font:600 16px Inter;direction:ltr;unicode-bidi:isolate}
 .hidden{display:none!important}
+/* request mode (private link ?t=…): .rq only there, .pub only on the public demo */
+html:not(.rqm) .rq{display:none!important}html.rqm .pub{display:none!important}
+.chip{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;background:#26262b}
+.chip.sent{background:color-mix(in srgb,var(--green) 18%,transparent);color:#7ee2a1}.chip.changes{background:color-mix(in srgb,#e9b949 18%,transparent);color:#e9b949}
+.note{border:1px solid #e9b94966;background:#e9b9491a;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14.5px}
+.fl{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.sel{width:100%;background:#0f0f12;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;min-height:44px}
+.durs{display:grid;gap:6px}.durs label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:15px}
+.durs label small{color:var(--mut);font-size:13px;margin-inline-start:auto}
+.req{color:#ff8080}
+.pol{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mut)}.pol li::before{content:"• ";color:var(--ink)}
+.rqmsg{font-size:14.5px;margin-top:8px;min-height:1.4em}.rqmsg.err{color:#ff8080}.rqmsg.ok{color:#7ee2a1}
+html.rqlock .chat input,html.rqlock .chat select,html.rqlock .chat textarea,html.rqlock .chat .seg button,html.rqlock .chat label.btn,html.rqlock .chat .sw,html.rqlock #rqSave,html.rqlock #rqSend{pointer-events:none;opacity:.55}
 /* stage */
 .tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
@@ -275,19 +288,33 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
   </div>
   <span class="pill"><span class="ar">باقة حصرية: راعي واحد بس</span><span class="en">Exclusive package: one sponsor only</span></span>
   <h1><span class="ar">جرّب باقتك ببراندك</span><span class="en">Try your package with your brand</span></h1>
-  <p class="lead"><span class="ar">ارفع اللوجو واختار اللون، وشوف البراند بتاعك على شاشات التطبيق زي ما هي النهارده. الملفات بتفضل في المتصفح بتاعك بس، مش بتترفع ومش بتتحفظ.</span><span class="en">Add your logo and colour, and see your brand on the app's screens as they are today. Your files stay in your browser only: nothing is uploaded or saved.</span></p>
+  <p class="lead rq" id="rqLead"></p>
+  <p class="lead pub"><span class="ar">ارفع اللوجو واختار اللون، وشوف البراند بتاعك على شاشات التطبيق زي ما هي النهارده. الملفات بتفضل في المتصفح بتاعك بس، مش بتترفع ومش بتتحفظ.</span><span class="en">Add your logo and colour, and see your brand on the app's screens as they are today. Your files stay in your browser only: nothing is uploaded or saved.</span></p>
 
   <div class="grid">
     <div class="chat">
+      <div class="msg rq"><span class="av">★</span><div class="bub">
+        <b><span class="ar">طلبك</span><span class="en">Your request</span> <span class="chip" id="rqChip"></span></b>
+        <div class="note hidden" id="rqNote"></div>
+        <label class="fl" for="rqPkg"><span class="ar">الباقة</span><span class="en">Package</span> <span class="req">✱</span></label>
+        <select class="sel" id="rqPkg"></select>
+        <span class="fl"><span class="ar">المدة</span><span class="en">Length</span> <span class="req">✱</span></span>
+        <div class="durs" id="rqDur" role="radiogroup"></div>
+      </div></div>
+
       <div class="msg"><span class="av">1</span><div class="bub">
         <b><span class="ar">اللوجو واسم البراند</span><span class="en">Logo and brand name</span></b>
-        <p class="q"><span class="ar">لوجو مربع أحسن (PNG أو JPG).</span><span class="en">A square logo works best (PNG or JPG).</span></p>
+        <p class="q pub"><span class="ar">لوجو مربع أحسن (PNG أو JPG).</span><span class="en">A square logo works best (PNG or JPG).</span></p>
+        <p class="q rq"><span class="req">✱</span> <span class="ar">لوجو مربع، 512×512 على الأقل، PNG أو JPG أو WebP. بنصغّره لوحده لحد 1 ميجا.</span><span class="en">Square logo, at least 512×512, PNG, JPG or WebP. We shrink it to 1 MB automatically.</span></p>
         <div class="row">
           <span class="logoPrev" id="logoPrev"></span>
           <label class="btn o" for="logoIn"><span class="ar">اختار اللوجو</span><span class="en">Choose logo</span></label>
           <input id="logoIn" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
         </div>
         <div class="row" style="margin-top:8px"><input class="inp" id="nameIn" maxlength="22" autocomplete="organization" placeholder="Your Brand" aria-label="Brand name"></div>
+        <p class="small rq" id="logoMsg" style="margin:6px 0 0"></p>
+        <label class="fl rq" for="rqCat"><span class="ar">مجال البراند</span><span class="en">Brand category</span> <span class="req">✱</span> <small class="ar">(مفيش منافس من نفس المجال في نفس الوقت)</small><small class="en">(no competitor from the same category at the same time)</small></label>
+        <select class="sel rq" id="rqCat"></select>
       </div></div>
 
       <div class="msg"><span class="av">2</span><div class="bub">
@@ -305,13 +332,16 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
 
       <div class="msg"><span class="av">4</span><div class="bub">
         <b><span class="ar">فيديو (اختياري)</span><span class="en">Video (optional)</span></b>
-        <p class="q"><span class="ar">فيديو أو صورة لإعلان فتح التطبيق (شاشة كاملة). بيفضل في المتصفح بس، لحد 50 ميجا.</span><span class="en">A video or an image for the app-open ad (full screen). It stays in your browser only, up to 50 MB.</span></p>
+        <p class="q rq" id="openHint"></p>
+        <p class="q pub"><span class="ar">فيديو أو صورة لإعلان فتح التطبيق (شاشة كاملة). بيفضل في المتصفح بس، لحد 50 ميجا.</span><span class="en">A video or an image for the app-open ad (full screen). It stays in your browser only, up to 50 MB.</span></p>
         <div class="row">
           <label class="btn o" for="vidIn"><span class="ar">اختار فيديو أو صورة</span><span class="en">Choose video or image</span></label>
           <input id="vidIn" type="file" accept="video/*,image/*" class="hidden">
           <button type="button" class="btn" id="vidShow"><span class="ar">شوف</span><span class="en">Preview</span></button>
         </div>
         <p class="small" id="vidInfo" style="margin:6px 0 0"></p>
+        <label class="fl rq" for="rqHead"><span class="ar">عنوان إعلان الشراكة (اختياري، لحد 40)</span><span class="en">Partnership card headline (optional, up to 40)</span></label>
+        <input class="inp rq" id="rqHead" maxlength="40" style="width:100%" placeholder="BDGR × …">
         <p class="small" style="margin:6px 0 0"><span class="ar">بيظهر مرة واحدة في اليوم بالكتير لكل يوزر. بيبدأ صامت (اليوزر يقدر يشغّل الصوت)، ✕ بعد 3 ثواني، وأقصى مدة 15 ثانية. لو مفيش فيديو ولا صورة: بنعمله شاشة "BDGR × البراند".</span><span class="en">Shown at most once a day to each user. Starts muted (the user can turn sound on), ✕ after 3 s, 15 s max. No video or image: we show a "BDGR × your brand" screen.</span></p>
       </div></div>
 
@@ -324,12 +354,41 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
         <div id="otherPl" style="margin-top:8px"></div>
       </div></div>
 
-      <div class="msg"><span class="av">6</span><div class="bub">
+      <div class="msg rq"><span class="av">6</span><div class="bub">
+        <b><span class="ar">بياناتك</span><span class="en">Your details</span></b>
+        <p class="q"><span class="ar">بتوصلنا إحنا بس، مش بتظهر في أي حتة.</span><span class="en">Only we see these; never shown anywhere.</span></p>
+        <label class="fl" for="cName"><span class="ar">اسم المسؤول</span><span class="en">Contact name</span> <span class="req">✱</span></label>
+        <input class="inp" id="cName" maxlength="60" autocomplete="name" style="width:100%">
+        <label class="fl" for="cEmail"><span class="ar">الإيميل</span><span class="en">Email</span></label>
+        <input class="inp" id="cEmail" type="email" maxlength="120" autocomplete="email" style="width:100%" dir="ltr">
+        <label class="fl" for="cPhone"><span class="ar">الموبايل (إيميل أو موبايل على الأقل)</span><span class="en">Phone (email or phone at least)</span></label>
+        <input class="inp" id="cPhone" type="tel" maxlength="20" autocomplete="tel" style="width:100%" dir="ltr">
+        <label class="fl" for="rqLink"><span class="ar">لينك (اختياري): موقعكم أو صفحة التطبيق</span><span class="en">Link (optional): your website or app page</span></label>
+        <input class="inp" id="rqLink" type="url" maxlength="200" style="width:100%" dir="ltr" placeholder="https://">
+      </div></div>
+
+      <div class="msg rq"><span class="av">7</span><div class="bub">
+        <b><span class="ar">عايز حاجة زيادة؟ (طلب)</span><span class="en">Want something extra? (request)</span></b>
+        <p class="q"><span class="ar">ده طلب بس، مش زيادة في الباقة. بنرد عليك لو ينفع.</span><span class="en">A request only, not an add-on. We reply if it's possible.</span></p>
+        <div id="rqExtras"></div>
+        <textarea class="inp" id="rqExtraText" maxlength="500" rows="3" style="width:100%;margin-top:8px" aria-label="Ideas"></textarea>
+        <b style="margin-top:12px"><span class="ar">قواعدنا (ثابتة)</span><span class="en">Our rules (fixed)</span></b>
+        <ul class="pol">
+          <li><span class="ar">إعلان واحد بالشاشة كلها في اليوم بالكتير لكل مشترك: وقت فتح التطبيق، بيبدأ صامت، ✕ بعد 3 ثواني، لحد 15 ثانية.</span><span class="en">At most one full-screen ad a day per player: at app open, starts muted, ✕ after 3 s, up to 15 s.</span></li>
+          <li><span class="ar">مفيش إعلانات في شاشة الدخول ولا في البروفايل.</span><span class="en">No ads on the login screen or on the profile.</span></li>
+          <li><span class="ar">الراعي مش بيظهر جوه فيديو الترحيب.</span><span class="en">Sponsors never appear inside the welcome video.</span></li>
+          <li><span class="ar">عندك فكرة؟ اكتبها فوق وهنرد عليك لو ينفع.</span><span class="en">Have an idea? Write it above and we'll reply if possible.</span></li>
+        </ul>
+      </div></div>
+
+      <div class="msg"><span class="av" id="lastAv">6</span><div class="bub">
         <b><span class="ar">ابعت طلبك</span><span class="en">Send your request</span></b>
-        <p class="q"><span class="ar">هيتفتح الإيميل جاهز باختياراتك. ابعت اللوجو مع الإيميل وهنرد عليك بالتفاصيل والسعر.</span><span class="en">Your email opens ready with your choices. Attach your logo and we'll reply with details and price.</span></p>
+        <p class="q pub"><span class="ar">هيتفتح الإيميل جاهز باختياراتك. ابعت اللوجو مع الإيميل وهنرد عليك بالتفاصيل والسعر.</span><span class="en">Your email opens ready with your choices. Attach your logo and we'll reply with details and price.</span></p>
         <ul class="sum" id="sum"></ul>
         <div class="row" style="margin-bottom:10px"><button type="button" class="btn o pvOpen"><span class="ar">جرّب التطبيق ▶</span><span class="en">Try the app ▶</span></button></div>
-        <div class="row"><a class="btn" id="send" href="#"><span class="ar">ابعت طلب</span><span class="en">Send request</span></a><span class="mail">BDGRchampions@gmail.com</span></div>
+        <div class="row rq"><button type="button" class="btn o" id="rqSave"><span class="ar">حفظ</span><span class="en">Save</span></button><button type="button" class="btn" id="rqSend"><span class="ar">ابعت الطلب</span><span class="en">Send the request</span></button></div>
+        <p class="rqmsg rq" id="rqMsg" role="status"></p>
+        <div class="row pub"><a class="btn" id="send" href="#"><span class="ar">ابعت طلب</span><span class="en">Send request</span></a><span class="mail">BDGRchampions@gmail.com</span></div>
       </div></div>
     </div>
 
@@ -617,7 +676,8 @@ render();
 // dashboard switches: places that are OFF don't show at all (default: all on if the call fails)
 fetch(SB + '/rest/v1/rpc/ads_demo_places', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' })
   .then(r => r.ok ? r.json() : null)
-  .then(j => { if (j && typeof j === 'object') { for (const k in ALL) S.places[k] = j[k] !== false; if (!S.places.login_partner && S.screen === 'login') S.screen = 'home'; for (const [k, tab] of FANT) if (!S.places[k] && S.screen === tab) S.screen = 'home'; render(); } })
+  .then(j => { if (document.documentElement.classList.contains('rqm')) return;   // request mode: places come from the package
+    if (j && typeof j === 'object') { for (const k in ALL) S.places[k] = j[k] !== false; if (!S.places.login_partner && S.screen === 'login') S.screen = 'home'; for (const [k, tab] of FANT) if (!S.places[k] && S.screen === tab) S.screen = 'home'; render(); } })
   .catch(() => {});
 
 // ══ interactive preview: start → (new = home | login = app-open ad → home) → fantasy screens ══
@@ -714,6 +774,157 @@ $('pvClose').onclick = () => pvHide();
 $('pvRestart').onclick = () => pvGo('start');
 addEventListener('keydown', e => { if (e.key === 'Escape') pvHide(); });
 addEventListener('popstate', () => pvHide(true));
+
+// ══ request mode: private link ?t=<token> (sponsor self-serve, 9 Dec). The public demo above is unchanged without a token ══
+const TOKEN = (new URLSearchParams(location.search).get('t') || '').toLowerCase();
+const CATS = [['drinks', 'مشروبات', 'Drinks'], ['telecom', 'اتصالات', 'Telecom'], ['banks', 'بنوك وفلوس', 'Banks & finance'], ['food', 'أكل', 'Food'], ['sportswear', 'ملابس رياضية', 'Sportswear'], ['sports_venue', 'ملاعب وأكاديميات', 'Sports venues'], ['tech', 'موبايلات وتكنولوجيا', 'Phones & tech'], ['cars', 'عربيات', 'Cars'], ['other', 'تانية', 'Other']];
+const PKG_N = { official: ['الشريك الرسمي (حصري)', 'Official partner (exclusive)'], fantasy: ['راعي الفانتازي', 'Fantasy sponsor'], competition: ['راعي مسابقة', 'Competition sponsor'] };
+const PLACE_N = { feed_inline: ['كارت في الفيد', 'Feed card'], feed_story: ['دايرة ستوري في الفيد', 'Feed story circle'], feed_partner: ['شراكة في الفيد', 'Feed partnership'] };
+const ERR = { closed: ['الطلبات مقفولة دلوقتي.', 'Requests are closed right now.'], bad_link: ['اللينك ده مش شغال. اطلب لينك جديد.', 'This link does not work. Ask for a new one.'], expired: ['اللينك خلص. اطلب لينك جديد.', 'This link has expired. Ask for a new one.'], rate_limited: ['محاولات كتير. استنى شوية وجرّب تاني.', 'Too many tries. Wait a bit and try again.'], locked: ['الطلب اتبعت ومستني ردنا.', 'The request was sent and is waiting for our reply.'], too_big: ['الملف كبير.', 'The file is too big.'], bad_type: ['نوع الملف مش مقبول.', 'This file type is not accepted.'], bad_email: ['الإيميل مش صح.', 'The email is not valid.'], bad_phone: ['رقم الموبايل مش صح.', 'The phone number is not valid.'], bad_link_url: ['اللينك لازم يبدأ بـ https://', 'The link must start with https://'], failed: ['حصلت مشكلة. جرّب تاني.', 'Something went wrong. Try again.'] };
+const MISS = { package: ['الباقة', 'package'], duration: ['المدة', 'length'], name: ['اسم البراند', 'brand name'], category: ['مجال البراند', 'brand category'], look: ['شكل الهيرو', 'hero look'], contact: ['بياناتك (الاسم + إيميل أو موبايل)', 'your details (name + email or phone)'], logo: ['اللوجو', 'logo'] };
+const RQ = { info: null, files: {}, pkgPlaces: [] };
+const errText = e => { const m = String((e && (e.message || e.error)) || e); if (m.startsWith('missing')) return T('ناقص: ', 'Missing: ') + m.replace('missing', '').trim().split(',').map(k => MISS[k] ? T(...MISS[k]) : k).join(T('، ', ', ')); const k = (m.match(/^[a-z_]+/) || ['failed'])[0]; return ERR[k] ? T(...ERR[k]) : T(...ERR.failed); };
+async function rpc(name, args) {
+  const r = await fetch(SB + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && j.message) || 'failed');
+  return j;
+}
+async function edge(body) {
+  const r = await fetch(SB + '/functions/v1/ads-request', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: TOKEN, ...body }) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || j.error) throw new Error((j && j.error) || 'failed');
+  return j;
+}
+const rqMsg = (t, cls) => { const el = $('rqMsg'); el.textContent = t || ''; el.className = 'rqmsg rq' + (cls ? ' ' + cls : ''); };
+// image → WebP, scaled to fit (w × h) and ≤ maxBytes
+async function shrinkImage(file, maxW, maxH, maxBytes) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, maxW / bmp.width, maxH / bmp.height);
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  for (const q of [0.92, 0.85, 0.75, 0.65, 0.55]) {
+    const b = await new Promise(res => c.toBlob(res, 'image/webp', q));
+    if (b && b.size <= maxBytes) return { blob: b, w: bmp.width, h: bmp.height };
+  }
+  throw new Error('too_big');
+}
+const videoSeconds = f => new Promise(res => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { res(v.duration); URL.revokeObjectURL(v.src); }; v.onerror = () => res(NaN); v.src = URL.createObjectURL(f); });
+async function rqUpload(kind, blob, mime) {
+  const up = await edge({ action: 'upload', kind, mime, size: blob.size });
+  const r = await fetch(up.url, { method: 'PUT', headers: { 'Content-Type': mime, 'x-upsert': 'false' }, body: blob });
+  if (!r.ok) throw new Error('failed');
+  RQ.files[kind] = { mime, size: blob.size };
+}
+function rqCollect() {
+  const P = S.places;
+  const places = RQ.pkgPlaces.filter(k => k === 'home_sports' ? S.sports : (k in S.fx ? S.fx[k] : true));
+  const dur = (document.querySelector('#rqDur input:checked') || {}).value || '';
+  return {
+    package: $('rqPkg').value, duration: dur, name: $('nameIn').value.trim(), category: $('rqCat').value, line: $('lineIn').value.trim(),
+    look: RQ.pkgPlaces.includes('home_hero') ? S.look : '', headline: $('rqHead').value.trim(), color: S.color, link: $('rqLink').value.trim(),
+    contact: { name: $('cName').value.trim(), email: $('cEmail').value.trim(), phone: $('cPhone').value.trim() },
+    extras: [...document.querySelectorAll('#rqExtras input:checked')].map(x => x.value), extra_text: $('rqExtraText').value.trim(), places,
+  };
+}
+function rqPkgUI() {
+  const i = RQ.info, pk = (i.packages.find(p => p.key === $('rqPkg').value) || i.packages[0]);
+  RQ.pkgPlaces = pk ? pk.places : [];
+  const has = k => RQ.pkgPlaces.includes(k);
+  for (const k in S.places) S.places[k] = false;
+  if (has('home_hero')) { S.places.hero_line = S.places.hero_corner = S.places.hero_strip = true; }
+  for (const k of ['home_sports', 'fantasy_title', 'fantasy_leaderboard', 'fantasy_pitch_board', 'fantasy_recap_card']) S.places[k] = has(k);
+  const lm = i.limits || {};
+  $('openHint').innerHTML = has('event_app_open') ? T(`اختياري: فيديو MP4 طولي 9:16 لحد ${lm.video_s || 15} ثانية و${lm.video_mb || 8} ميجا، أو صورة 1080×1920 (بنصغّرها لحد 1 ميجا). لو مفيش: بنعمل شاشة "BDGR × البراند".`, `Optional: a vertical 9:16 MP4 video up to ${lm.video_s || 15} s and ${lm.video_mb || 8} MB, or a 1080×1920 image (we shrink it to 1 MB). None: we show a "BDGR × your brand" screen.`) : T('الباقة دي مفيهاش إعلان فتح.', 'This package has no app-open ad.');
+  $('rqExtras').innerHTML = (i.extras || []).map(k => `<label class="tg"><input type="checkbox" value="${esc(k)}"> ${esc(PLACE_N[k] ? T(...PLACE_N[k]) : k)}</label>`).join('') || `<p class="small">${T('مفيش أماكن زيادة متاحة دلوقتي.', 'No extra places available right now.')}</p>`;
+  render();
+}
+function rqFill() {
+  const i = RQ.info, d = i.data || {};
+  $('rqLead').textContent = T(`أهلاً ${i.sponsor}. جهّز حملتك هنا: ارفع ملفاتك، جرّب التطبيق بيها، وابعت الطلب. هنراجعه ونرد عليك.`, `Hello ${i.sponsor}. Prepare your campaign here: upload your files, try the app with them, then send the request. We review it and reply.`);
+  const st = { draft: ['مسودة', 'Draft'], sent: ['اتبعت، مستني ردنا', 'Sent, waiting for our reply'], changes: ['محتاج تعديل', 'Needs changes'], live: ['اتوافق ✓', 'Approved ✓'], rejected: ['مقفول', 'Closed'] }[i.status] || ['', ''];
+  $('rqChip').textContent = T(...st); $('rqChip').className = 'chip ' + i.status;
+  $('rqNote').classList.toggle('hidden', !i.note); $('rqNote').textContent = i.note ? T('ملاحظتنا: ', 'Our note: ') + i.note : '';
+  $('rqPkg').innerHTML = i.packages.map(p => `<option value="${esc(p.key)}">${esc(PKG_N[p.key] ? T(...PKG_N[p.key]) : p.key)}</option>`).join('');
+  if (i.package) $('rqPkg').value = i.package;
+  const dn = { '1m': ['شهر', '1 month'], '3m': ['3 شهور', '3 months'], season: ['الموسم', 'Season'] };
+  $('rqDur').innerHTML = (i.durations || []).map(x => `<label><input type="radio" name="rqDur" value="${x.k}" ${i.duration === x.k ? 'checked' : ''}> ${T(...dn[x.k])}<small>${T('لحد', 'until')} ${new Date(x.until).toLocaleDateString(ar() ? 'ar-EG' : 'en-GB')}${x.rounds ? ' · ' + x.rounds + T(' جولة متسجلة', ' rounds scheduled') : ''}</small></label>`).join('');
+  $('rqCat').innerHTML = `<option value="">—</option>` + CATS.map(([k, a, e]) => `<option value="${k}">${T(a, e)}</option>`).join('');
+  if (d.category) $('rqCat').value = d.category;
+  if (d.name) { $('nameIn').value = d.name; S.name = d.name; }
+  if (d.line) { $('lineIn').value = d.line; S.line = d.line; $('lineN').textContent = [...d.line].length; }
+  if (d.look) S.look = d.look;
+  if (d.color) setColor(d.color);
+  $('rqHead').value = d.headline || ''; $('rqLink').value = d.link || ''; $('rqExtraText').value = d.extra_text || '';
+  const c = d.contact || {}; $('cName').value = c.name || ''; $('cEmail').value = c.email || ''; $('cPhone').value = c.phone || '';
+  rqPkgUI();
+  if (Array.isArray(d.places)) { S.sports = d.places.includes('home_sports'); for (const k in S.fx) S.fx[k] = d.places.includes(k); }
+  (d.extras || []).forEach(k => { const el = document.querySelector(`#rqExtras input[value="${CSS.escape(k)}"]`); if (el) el.checked = true; });
+  document.documentElement.classList.toggle('rqlock', !['draft', 'changes'].includes(i.status));
+  render();
+}
+async function rqLoadFiles() {
+  RQ.files = RQ.info.files || {};
+  if (!Object.keys(RQ.files).length) return;
+  try {
+    const { urls } = await edge({ action: 'read' });
+    if (urls.logo) { S.logo = urls.logo; $('logoPrev').style.backgroundImage = `url('${urls.logo}')`; }
+    if (urls.open) { S.media = urls.open; S.mediaType = (RQ.files.open.mime || '').startsWith('video') ? 'video' : 'image'; $('vidInfo').textContent = T('الملف اللي رفعته قبل كده ✓', 'Your uploaded file ✓'); }
+    render();
+  } catch (_) {}
+}
+async function rqInit() {
+  document.documentElement.classList.add('rqm');
+  $('lastAv').textContent = '8';
+  try { RQ.info = await rpc('ad_req_open', { p_token: TOKEN }); }
+  catch (e) { document.documentElement.classList.add('rqlock'); $('rqLead').textContent = errText(e); rqMsg(errText(e), 'err'); return; }
+  rqFill(); rqLoadFiles();
+}
+async function rqSave(silent) {
+  try { await rpc('ad_req_save', { p_token: TOKEN, p_data: rqCollect() }); if (!silent) rqMsg(T('اتحفظ ✓', 'Saved ✓'), 'ok'); return true; }
+  catch (e) { rqMsg(errText(e), 'err'); return false; }
+}
+if (/^[0-9a-f]{64}$/.test(TOKEN)) {
+  // files in request mode = real uploads (after checks); the public demo keeps them in the browser only
+  $('logoIn').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    $('logoMsg').textContent = T('بنجهّز اللوجو…', 'Preparing the logo…');
+    try {
+      const { blob, w, h } = await shrinkImage(f, 1024, 1024, 1048576);
+      if (Math.min(w, h) < 512) throw new Error(T('اللوجو صغير: محتاجين 512×512 على الأقل.', 'Logo too small: we need at least 512×512.'));
+      if (Math.abs(w - h) / Math.max(w, h) > 0.1) $('logoMsg').textContent = T('ملحوظة: اللوجو مش مربع، هيتقص في الدواير.', 'Note: the logo is not square; circles will crop it.');
+      await rqUpload('logo', blob, 'image/webp');
+      $('logoMsg').textContent = T('اللوجو اترفع ✓', 'Logo uploaded ✓');
+    } catch (err) { $('logoMsg').textContent = err.message && /[؀-ۿ]|small/.test(err.message) ? err.message : errText(err); }
+  });
+  $('vidIn').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f || !RQ.info) return;
+    const lm = RQ.info.limits || {};
+    try {
+      if (f.type === 'video/mp4') {
+        if (f.size > (lm.video_mb || 8) * 1048576) throw new Error('too_big');
+        const sec = await videoSeconds(f);
+        if (!(sec > 0) || sec > (lm.video_s || 15) + 0.5) throw new Error(T(`الفيديو لازم يبقى لحد ${lm.video_s || 15} ثانية.`, `The video must be up to ${lm.video_s || 15} s.`));
+        $('vidInfo').textContent = T('بنرفع الفيديو…', 'Uploading the video…');
+        await rqUpload('open', f, 'video/mp4');
+      } else if (/^image\//.test(f.type)) {
+        const { blob } = await shrinkImage(f, 1080, 1920, 1048576);
+        $('vidInfo').textContent = T('بنرفع الصورة…', 'Uploading the image…');
+        await rqUpload('open', blob, 'image/webp');
+      } else throw new Error('bad_type');
+      $('vidInfo').textContent = T('اترفع ✓', 'Uploaded ✓');
+    } catch (err) { $('vidInfo').textContent = err.message && /[؀-ۿ]| s\./.test(err.message) ? err.message : errText(err); }
+  });
+  $('rqPkg').addEventListener('change', rqPkgUI);
+  $('rqSave').onclick = () => rqSave(false);
+  $('rqSend').onclick = async () => {
+    rqMsg(T('بنبعت…', 'Sending…'));
+    if (!(await rqSave(true))) return;
+    try { await rpc('ad_req_send', { p_token: TOKEN }); RQ.info = await rpc('ad_req_open', { p_token: TOKEN }); rqFill(); rqMsg(T('الطلب اتبعت ✓ هنراجعه ونرد عليك.', 'Request sent ✓ We will review it and reply.'), 'ok'); }
+    catch (e) { rqMsg(errText(e), 'err'); }
+  };
+  rqInit();
+}
 })();
 </script>
 </body>
