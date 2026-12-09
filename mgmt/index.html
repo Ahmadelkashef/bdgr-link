@@ -1547,6 +1547,11 @@
         <button class="btn" style="padding:8px 12px;font-size:12.5px" onclick="loadAds()">↻</button>
       </div>
       <a class="btn" href="../partners/" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;padding:10px;font-size:13.5px;text-decoration:none">📄 الميديا كيت (صفحة الرعاة) — افتحها أو ابعت لينكها</a>
+      <details id="adDemoPl" style="margin-top:8px" ontoggle="if(this.open)adDemoPlLoad()"><summary class="hint" style="cursor:pointer">🎨 أماكن صفحة "جرّب باقتك" (الموقع)</summary>
+        <div style="margin-top:8px;display:grid;gap:6px" id="adDemoPlList"></div>
+        <a class="hint" href="../partners/demo/" target="_blank" rel="noopener" style="display:block;margin-top:6px">افتح الصفحة ↗</a>
+        <p class="hint">المقفول مش بيظهر في الصفحة خالص. الراعي بيجرّب بلوجوه في المتصفح بس، مفيش ملفات بتترفع.</p>
+      </details>
       <p class="aw-sum" id="adSimpleSum"></p>
       <div id="adSimpleCamps"></div>
       <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">🧪 حملات تجريبية</summary><div id="adSimpleDemo"></div></details>
@@ -5926,6 +5931,20 @@ const adPl = k => (adOv?.placements || []).find(p => p.key === k);
 const adPlName = k => esc(adPl(k)?.notes || k);
 const ctr = (i, c) => i ? ((c / i) * 100).toFixed(1) + '%' : '—';
 
+// صفحة "جرّب باقتك" (partners/demo): سويتش لكل مكان (app_settings.ads_demo_places)
+const AD_DEMO_PL = [['login_partner', 'سطر الشريك في شاشة الدخول'], ['hero_line', 'الهيرو: السطر الصغير'], ['hero_corner', 'الهيرو: ركن "برعاية"'], ['hero_strip', 'الهيرو: شريط "الشريك الرسمي"'], ['home_sports', 'كروت الرياضات: by + اللوجو']];
+async function adDemoPlLoad() {
+  const box = $('adDemoPlList'); box.textContent = '…';
+  const { data, error } = await sb.rpc('ads_demo_places');
+  if (error) { box.innerHTML = `<p class="hint">${esc(errText(error))}${/does not exist|function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_demo_places.sql الأول' : ''}</p>`; return; }
+  box.innerHTML = AD_DEMO_PL.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" ${data && data[k] === false ? '' : 'checked'} onchange="adDemoPlSet('${k}', this)"> ${esc(t)}</label>`).join('');
+}
+async function adDemoPlSet(k, el) {
+  el.disabled = true;
+  const { error } = await sb.rpc('mgmt_ads_demo_places_set', { p_place: k, p_on: el.checked });
+  el.disabled = false;
+  if (error) { el.checked = !el.checked; alert(errText(error)); }
+}
 async function loadAds() {
   $('adSum').textContent = '…';
   const { data, error } = await sb.rpc('mgmt_ads_overview');
