@@ -1560,6 +1560,7 @@
         <button class="btn" style="width:100%;margin-top:6px" onclick="adOpenSave()">حفظ</button>
         <p class="hint" id="adOpenMsg">بيبدأ صامت وجنبه 🔊 · مرة في اليوم بالكتير (الحد اليومي من صفحة الأماكن) · مش في أول فتحة بعد التسجيل · لو الراعي مابعتش فيديو ولا صورة: شاشة "BDGR × الراعي".</p>
       </details>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="adSponsorLbl" onchange="adSponsorLblSet(this)"> علامة "إعلان" على رعاية الهوم (الهيرو + "by" على كروت الرياضات) <span class="hint" style="margin:0">(مقفولة = "برعاية" / "الشريك الرسمي" بس)</span></label>
       <p class="aw-sum" id="adSimpleSum"></p>
       <div id="adSimpleCamps"></div>
       <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">🧪 حملات تجريبية</summary><div id="adSimpleDemo"></div></details>
@@ -5965,8 +5966,21 @@ async function adOpenSave() {
   const { data, error } = await sb.rpc('mgmt_ads_open_set', { p_close: c, p_max: m });
   setMsg($('adOpenMsg'), error ? errText(error) : `اتحفظ ✓ — ✕ بعد ${data.close_s} ث · أقصى ${data.max_s} ث. بيوصل للموبايل في خلال 10 دقايق.`, error ? 'err' : 'ok');
 }
+// علامة "إعلان" على رعاية الهوم (ads_sponsor_ad_label، الافتراضي مقفول)
+async function adSponsorLblLoad() {
+  const { data, error } = await sb.rpc('mgmt_ads_sponsor_label_set', {});
+  const el = $('adSponsorLbl'); if (!el) return;
+  el.disabled = !!error; if (!error) el.checked = data === true;
+}
+async function adSponsorLblSet(el) {
+  el.disabled = true;
+  const { error } = await sb.rpc('mgmt_ads_sponsor_label_set', { p_on: el.checked });
+  el.disabled = false;
+  if (error) { el.checked = !el.checked; alert(errText(error) + (/function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_sponsor_label.sql الأول' : '')); }
+}
 async function loadAds() {
   $('adSum').textContent = '…';
+  adSponsorLblLoad();
   const { data, error } = await sb.rpc('mgmt_ads_overview');
   if (error) { $('adSum').textContent = errText(error) + (/does not exist|function/i.test(error.message || '') ? ' — دوال الإعلانات لسه ماتركبتش في Supabase (supabase_manual/ads_v1_rpcs.sql).' : ''); return; }
   adOv = data;

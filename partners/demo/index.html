@@ -263,7 +263,7 @@ const logo = (size, circle) => {
 const name = () => S.name.trim() || T('براندك', 'Your Brand');
 const adLbl = () => `<span class="adl">${T('إعلان', 'Ad')}</span>`;
 const lineTxt = prefix => S.line.trim() || prefix;
-const sline = (prefix, big) => `<div class="sline"><span class="t">${esc(lineTxt(prefix))}</span>${logo(big ? 22 : 17)}<span class="n">${esc(name())}</span>${adLbl()}</div>`;
+const sline = (prefix, big) => `<div class="sline"><span class="t">${esc(lineTxt(prefix))}</span>${logo(big ? 22 : 17)}<span class="n">${esc(name())}</span></div>`;   // رعاية: من غير "إعلان" (الأونر 9 ديسمبر)
 
 function loginScreen() {
   return `<div class="lgn"><div class="beams"></div>
@@ -283,8 +283,8 @@ function homeScreen() {
   const look = S.places[S.look] ? S.look : null;
   const c = S.color;
   const frame = look ? `<div class="frame" style="border:1.4px solid ${c}99"></div>` : '';
-  const corner = look === 'hero_corner' ? `<div class="corner">${logo(34, true)}<span class="t">${esc(T('برعاية', 'Presented by'))}</span><span class="a">${T('إعلان', 'Ad')}</span></div>` : '';
-  const strip = look === 'hero_strip' ? `<div class="strip" style="border-color:${c}59">${logo(46)}<div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="l" style="color:${c}">${esc(T('الشريك الرسمي', 'OFFICIAL PARTNER'))}</span>${adLbl()}</div><div class="nm">${esc(name())}</div></div></div>` : '';
+  const corner = look === 'hero_corner' ? `<div class="corner">${logo(34, true)}<span class="t">${esc(T('برعاية', 'Presented by'))}</span></div>` : '';
+  const strip = look === 'hero_strip' ? `<div class="strip" style="border-color:${c}59">${logo(46)}<div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="l" style="color:${c}">${esc(T('الشريك الرسمي', 'OFFICIAL PARTNER'))}</span></div><div class="nm">${esc(name())}</div></div></div>` : '';
   const line = look === 'hero_line' ? `<div style="margin-top:-4px">${sline(T('برعاية', 'Presented by'), false)}</div>` : '';
   const sp = S.places.home_sports && S.sports;
   return `<div class="home"><div class="bgs"></div>
