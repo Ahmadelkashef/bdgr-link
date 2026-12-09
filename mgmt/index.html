@@ -1653,6 +1653,44 @@
     <p class="hint">البوست اللي عليه بلاغ "سلامة الأطفال"، أو 3 بلاغات من ناس مختلفين، بيستخبى لوحده لحد ما تراجعه. "امسح" بيشيل البوست وملفاته خالص. "سيبه" بيرجّعه ويقفل البلاغات. "امنع الرفع" بيوقف اليوزر إنه ينزّل حاجة جديدة.</p>
   </section>
 
+  <section id="t-feedv2" class="hidden">
+    <div class="aw-head">
+      <p class="aw-sum" id="fvSum" style="margin:0;flex:1"></p>
+      <button class="btn" style="padding:8px 12px;font-size:12.5px" onclick="loadFeedV2()">↻ تحديث</button>
+    </div>
+    <div class="ph-card">
+      <b>🎚️ السويتشات</b>
+      <div class="aw-head" style="margin-top:8px;align-items:center"><span style="flex:1">نسخة الفيد في التطبيق</span>
+        <select id="fvVersion" class="aw-sel" style="min-width:0;flex:1" onchange="fvSet('feed_version',this.value)">
+          <option value="old">قديم</option><option value="new">جديد</option></select></div>
+      <div id="fvBlocks"></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">عدد أسئلة التصويت كل جولة</span>
+        <select id="fvPollN" class="aw-sel" style="min-width:0;flex:1" onchange="fvSet('feed_poll_count',this.value)">
+          <option value="1">سؤال واحد</option><option value="2">سؤالين</option></select></div>
+      <p class="hint">قديم = الفيد زي النهارده بالظبط. جديد = تحت الستوريز: تصويت الجولة + الأكتر اختيارًا + ملخص الجولة + الأخبار. كل حاجة بتتعمل لوحدها: التصويت بيتعمل من أكتر لعيبة اتختاروا في الجولة المفتوحة، والملخص بعد ما الجولة تخلص. سطر "برعاية …" تحت التصويت = مكان الإعلان <bdi dir="ltr">feed_poll</bdi> (📣 الإعلانات → الأماكن، مقفول لحد ما تفتحه).</p>
+    </div>
+    <div class="ph-card">
+      <b id="fvFormTitle">📰 خبر جديد</b>
+      <input type="hidden" id="fvId">
+      <div id="fvLangs" style="margin-top:8px"></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">الساحة</span>
+        <select id="fvArena" class="aw-sel" style="min-width:0;flex:1"><option value="">الكل</option><option value="LOCAL">محلي</option><option value="WORLD">عالمي</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">لاعب (اختياري)</span>
+        <input id="fvPQ" class="in" placeholder="اكتب اسم اللاعب…" style="flex:1" oninput="fvFindPlayer(this.value)"></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1"></span>
+        <select id="fvPlayer" class="aw-sel" style="min-width:0;flex:1"><option value="">من غير لاعب</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">يختفي امتى (اختياري)</span>
+        <input id="fvExp" class="in" type="datetime-local" style="flex:1"></div>
+      <div class="aw-head"><button class="btn" onclick="fvSave()">💾 احفظ وانشر</button><button class="btn" style="background:none" onclick="fvClear()">جديد / فضّي</button></div>
+      <p class="hint">العنوان لازم بالعربي أو الإنجليزي على الأقل. أي لغة فاضية بتاخد الإنجليزي. "خبّي" بيشيله من التطبيق (مش بيتمسح).</p>
+    </div>
+    <div id="fvNews"></div>
+    <div class="ph-card">
+      <b>📊 الأرقام</b>
+      <div id="fvStats" style="margin-top:8px"></div>
+    </div>
+  </section>
+
   <section id="t-support" class="hidden">
     <div class="aw-head">
       <div class="seg" id="spSeg"><button data-x="active" class="on">المفتوحة</button><button data-x="resolved">اتحلت</button><button data-x="all">الكل</button></div>
@@ -2209,6 +2247,7 @@ const NAV = {
     { k: 'push', ar: '🔔 الإشعارات', ok: () => has('notifications'), subs: [['push', 'ابعت إشعار']] },
     { k: 'support', ar: '🎧 الدعم', ok: () => has('support'), subs: [['support', 'الرسايل']] },
     { k: 'reports', ar: '🚩 البلاغات', ok: () => has('content'), subs: [['reports', 'محتوى اليوزرز']] },
+    { k: 'feed', ar: '📰 الفيد', ok: () => has('content'), subs: [['feedv2', 'الفيد الجديد']] },
     { k: 'ads', ar: '📣 الإعلانات', ok: () => has('ads'), subs: [['ads', 'الحملات'], ['adslots', 'الأماكن'], ['addemo2', '🧪 تجريبي 2']] },
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
@@ -2216,7 +2255,7 @@ const NAV = {
     { k: 'backend', ar: '🖥️ الباك اند', ok: () => me.role === 'SUPER_ADMIN', subs: [['backend', 'الاستهلاك والحدود']] },
     { k: 'storage', ar: '🗄️ الاستورج', ok: () => me.role === 'SUPER_ADMIN', subs: [['storage', 'الملفات']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','backend','storage','awards','push','support','reports','ads','adslots','addemo2','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','backend','storage','awards','push','support','reports','feedv2','ads','adslots','addemo2','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2718,6 +2757,7 @@ function go(t) {
   if (t === 'provup') loadProvUp();
   if (t === 'support') loadSupport();
   if (t === 'reports') loadReports();
+  if (t === 'feedv2') loadFeedV2();
   if (t === 'teams') loadTeams();
   if (t === 'ads') loadAds();
   if (t === 'adslots') loadAdSlots();
@@ -7439,6 +7479,103 @@ async function lgAdd() {
   if (flag) { const r = await sb.rpc('mgmt_lang_flag', { p_code: code, p_flag: flag }); if (r.error) alert(errText(r.error)); }
   $('lgCode').value = $('lgNative').value = $('lgEn').value = $('lgFlag').value = ''; $('lgRtl').checked = false;
   await txLoad(true, lgRender); alert('اتضافت ✓ (مقفولة). ترجم نصوصها من "النصوص" وبعدين افتحها.');
+}
+/* ─── 📰 الفيد الجديد (9 Dec 2026, FEED v2 phase 1) ─── */
+let FV = null, fvPTimer = null, fvPlayers = [];
+const FV_BLOCKS = [['poll', '🗳️ تصويت الجولة'], ['most_picked', '🔥 الأكتر اختيارًا'], ['recap', '📊 ملخص الجولة'], ['news', '📰 الأخبار'], ['moments', '🏅 كروت Top % بتاعة كل يوزر (في الفيد الجديد بس)']];
+const FV_LANG = { ar: 'عربي', en: 'English', fr: 'Français', es: 'Español' };
+async function loadFeedV2() {
+  $('fvSum').textContent = '…';
+  const [{ data, error }, { data: st, error: e2 }] = await Promise.all([sb.rpc('mgmt_feed_v2_get'), sb.rpc('mgmt_feed_stats', { p_days: 28 })]);
+  if (error) { $('fvSum').textContent = errText(error); return; }
+  FV = data;
+  $('fvSum').textContent = FV.feed_version === 'new' ? '✅ الفيد الجديد شغّال في التطبيق' : 'التطبيق شغّال على الفيد القديم';
+  $('fvVersion').value = FV.feed_version; $('fvPollN').value = String(FV.feed_poll_count || '1');
+  const bl = FV.feed_v2_blocks || {};
+  $('fvBlocks').innerHTML = FV_BLOCKS.map(([k, a]) => `<div class="aw-head" style="align-items:center"><span style="flex:1">${a}</span>
+    <select class="aw-sel" style="min-width:0;flex:1" onchange="fvBlock('${k}',this.value)">
+      <option value="1" ${(bl[k] ?? (k === 'moments' ? 0 : 1)) == 1 ? 'selected' : ''}>ظاهر</option>
+      <option value="0" ${(bl[k] ?? (k === 'moments' ? 0 : 1)) == 0 ? 'selected' : ''}>مخفي</option></select></div>`).join('');
+  if (!$('fvLangs').dataset.ready) fvClear();
+  fvRenderNews();
+  fvRenderStats(e2 ? null : st, e2);
+}
+async function fvSet(key, value) {
+  const { data, error } = await sb.rpc('mgmt_feed_v2_set', { p_key: key, p_value: value });
+  if (error) { alert(errText(error)); return loadFeedV2(); }
+  FV = data; $('fvSum').textContent = FV.feed_version === 'new' ? '✅ الفيد الجديد شغّال في التطبيق' : 'التطبيق شغّال على الفيد القديم';
+}
+function fvBlock(k, v) { const b = Object.assign({}, FV?.feed_v2_blocks || {}); b[k] = +v; fvSet('feed_v2_blocks', JSON.stringify(b)); }
+function fvClear() {
+  const langs = FV?.langs?.length ? FV.langs : ['ar', 'en'];
+  $('fvLangs').dataset.ready = '1';
+  $('fvLangs').innerHTML = langs.map(l => `<div style="margin-bottom:8px"><div class="hint" style="margin:0 0 4px">${FV_LANG[l] || esc(l)}</div>
+    <input class="in fv-t" data-l="${esc(l)}" placeholder="العنوان" maxlength="120" style="width:100%" ${l === 'ar' ? '' : 'dir="ltr"'}>
+    <textarea class="in fv-b" data-l="${esc(l)}" placeholder="الخبر (قصير)" maxlength="600" rows="2" style="width:100%;margin-top:4px;font:inherit" ${l === 'ar' ? '' : 'dir="ltr"'}></textarea></div>`).join('');
+  $('fvId').value = ''; $('fvArena').value = ''; $('fvExp').value = ''; $('fvPQ').value = '';
+  $('fvPlayer').innerHTML = '<option value="">من غير لاعب</option>';
+  $('fvFormTitle').textContent = '📰 خبر جديد';
+}
+function fvFindPlayer(q) {
+  clearTimeout(fvPTimer);
+  fvPTimer = setTimeout(async () => {
+    const { data } = await sb.rpc('mgmt_feed_player_find', { p_q: q });
+    fvPlayers = data || [];
+    const cur = $('fvPlayer').value;
+    $('fvPlayer').innerHTML = '<option value="">من غير لاعب</option>' + fvPlayers.map(p => `<option value="${esc(p.id)}" ${p.id === cur ? 'selected' : ''}>${esc(p.name_ar || p.name_en)} · ${esc(p.team_ar || p.team_en || '')}</option>`).join('');
+    if (fvPlayers.length && !cur) $('fvPlayer').value = fvPlayers[0].id;
+  }, 300);
+}
+const fvLocal = s => { if (!s) return ''; const d = new Date(s); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+async function fvSave(over) {
+  const title = {}, body = {};
+  document.querySelectorAll('#fvLangs .fv-t').forEach(e => { if (e.value.trim()) title[e.dataset.l] = e.value.trim(); });
+  document.querySelectorAll('#fvLangs .fv-b').forEach(e => { if (e.value.trim()) body[e.dataset.l] = e.value.trim(); });
+  if (!title.ar && !title.en) return alert('اكتب العنوان بالعربي أو الإنجليزي');
+  const p = over || { id: $('fvId').value || null, title, body, arena: $('fvArena').value, player_id: $('fvPlayer').value,
+    expires_at: $('fvExp').value ? new Date($('fvExp').value).toISOString() : '', status: 'live' };
+  const { data, error } = await sb.rpc('mgmt_feed_news_save', { p });
+  if (error) return alert(errText(error));
+  FV = data; fvClear(); fvRenderNews();
+}
+async function fvStatus(id, status) {
+  const n = (FV?.news || []).find(x => x.id === id); if (!n) return;
+  const { data, error } = await sb.rpc('mgmt_feed_news_save', { p: { id, title: n.title, body: n.body, arena: n.arena || '', player_id: n.player_id || '',
+    expires_at: n.expires_at || '', status } });
+  if (error) return alert(errText(error));
+  FV = data; fvRenderNews();
+}
+function fvEdit(id) {
+  const n = (FV?.news || []).find(x => x.id === id); if (!n) return;
+  fvClear();
+  document.querySelectorAll('#fvLangs .fv-t').forEach(e => e.value = n.title?.[e.dataset.l] || '');
+  document.querySelectorAll('#fvLangs .fv-b').forEach(e => e.value = n.body?.[e.dataset.l] || '');
+  $('fvId').value = n.id; $('fvArena').value = n.arena || ''; $('fvExp').value = fvLocal(n.expires_at);
+  if (n.player) $('fvPlayer').innerHTML = `<option value="">من غير لاعب</option><option value="${esc(n.player.id)}" selected>${esc(n.player.name_ar || n.player.name_en)}</option>`;
+  $('fvFormTitle').textContent = '✏️ تعديل خبر';
+  $('fvFormTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function fvRenderNews() {
+  const list = FV?.news || [], now = Date.now();
+  $('fvNews').innerHTML = list.length ? list.map(n => {
+    const live = n.status === 'live' && (!n.expires_at || new Date(n.expires_at).getTime() > now);
+    return `<div class="card" style="margin-top:8px">
+      <b>${esc(n.title?.ar || n.title?.en || '')}</b> ${live ? '<span class="tag">ظاهر</span>' : `<span class="tag off">${n.status === 'hidden' ? 'مخفي' : 'خلص وقته'}</span>`}
+      ${n.body?.ar || n.body?.en ? `<div class="hint" style="margin:4px 0 0">${esc(n.body?.ar || n.body?.en)}</div>` : ''}
+      <div class="hint" style="margin:6px 0 0">${n.arena === 'LOCAL' ? 'محلي' : n.arena === 'WORLD' ? 'عالمي' : 'الكل'}${n.player ? ' · ⚽ ' + esc(n.player.name_ar || n.player.name_en) : ''} · ${fmtDT(n.starts_at)}${n.expires_at ? ' → ' + fmtDT(n.expires_at) : ''}
+        · لغات: ${Object.keys(n.title || {}).join(' ')}</div>
+      <div class="aw-head" style="margin-top:8px"><button class="btn" style="padding:6px 12px;font-size:12px" onclick="fvEdit('${esc(n.id)}')">✏️ عدّل</button>
+        ${n.status === 'hidden' ? `<button class="btn" style="padding:6px 12px;font-size:12px" onclick="fvStatus('${esc(n.id)}','live')">👁️ اظهره</button>`
+          : `<button class="btn" style="padding:6px 12px;font-size:12px;background:none" onclick="fvStatus('${esc(n.id)}','hidden')">🙈 خبّي</button>`}</div>
+    </div>`; }).join('') : '<p class="hint">مفيش أخبار لسه.</p>';
+}
+function fvRenderStats(st, err) {
+  if (err || !st) { $('fvStats').innerHTML = `<p class="hint">${err ? esc(errText(err)) : 'مفيش أرقام.'}</p>`; return; }
+  const opens = st.opens || [], mx = Math.max(1, ...opens.map(o => o.users));
+  const rows = opens.map(o => `<div class="hm-bar"><span>${AR_DOW[o.dow % 7]} ${esc(String(o.day).slice(5))}</span><div class="tr"><i style="width:${Math.round(o.users * 100 / mx)}%"></i></div><em class="num">${fmt(o.users)}</em></div>`).join('');
+  const polls = (st.polls || []).map(p => `<div class="hint" style="margin:4px 0">🗳️ ${p.arena === 'WORLD' ? 'عالمي' : 'محلي'} · ${esc(p.a)} × ${esc(p.b)} · ${fmt(p.votes)} صوت${p.votes ? ` · ${Math.round(p.votes_a * 100 / p.votes)}% لـ ${esc(p.a)}` : ''}${p.result ? ` · النتيجة: ${p.result === 'a' ? esc(p.a) : p.result === 'b' ? esc(p.b) : 'تعادل'}` : ''}</div>`).join('');
+  $('fvStats').innerHTML = `<div class="hint" style="margin:0 0 6px">اليوزرز اللي فتحوا الفيد كل يوم (آخر 28 يوم، الفيد الجديد بس، اليوزر مرة في اليوم):</div>${rows || '<p class="hint">لسه مفيش (بتبدأ لما الفيد الجديد يشتغل).</p>'}
+    <div class="hint" style="margin:12px 0 4px">آخر التصويتات:</div>${polls || '<p class="hint">لسه مفيش تصويت.</p>'}`;
 }
 async function lgSetting(key, value) {
   const { error } = await sb.rpc('mgmt_texts_setting', { p_key: key, p_value: value });
