@@ -60,7 +60,7 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-rad
 .mail{font:600 16px Inter;direction:ltr;unicode-bidi:isolate}
 .hidden{display:none!important}
 /* stage */
-.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
 .tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--mut)}
 .phone{width:min(330px,86vw);margin:0 auto;border-radius:38px;border:7px solid #1f1f23;box-shadow:0 0 0 1px #333,0 30px 80px rgba(0,0,0,.6);overflow:hidden;background:#000;position:relative}
@@ -133,6 +133,85 @@ html[lang=ar] .more{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
 .nav .on span.c{width:44px;height:44px;border-radius:50%;background:#ff1a1a;display:grid;place-items:center;margin-top:-26px;box-shadow:0 0 0 5px #121214}
 .ph-off{opacity:.25}
 @media(prefers-reduced-motion:reduce){.hero video{display:none}}
+/* ── fantasy screens (as the app today: owner screenshots 9 Dec) ── */
+.fz{background:#0b0b0f;height:100%;position:relative;overflow:hidden}
+.flk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;white-space:nowrap}
+.flk .t{color:rgba(255,255,255,.6);font-weight:600}
+.flk .n{font-weight:800;font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.fh{display:flex;align-items:center;gap:10px;padding:6px 14px 0}
+.fh .tt b{display:block;font:900 19px Inter;letter-spacing:2px}
+.fh .tt i{font:600 9px Inter;letter-spacing:6px;color:rgba(255,255,255,.6);font-style:normal}
+.fh .sp{flex:1}
+.cir{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font:800 12px Inter;flex:none}
+.cir.g{border-color:#c9a227}
+.ar1{position:relative;margin:14px 16px 0;padding:6px 0 0;text-align:center}
+.ar1::before,.ar1::after{content:"";position:absolute;top:0;width:12px;height:26px;border-top:1.5px solid rgba(255,255,255,.5)}
+.ar1::before{left:0;border-left:1.5px solid rgba(255,255,255,.5)}.ar1::after{right:0;border-right:1.5px solid rgba(255,255,255,.5)}
+.ar1 h4{margin:0;font:900 25px Inter;letter-spacing:.5px}
+html[lang=ar] .ar1 h4{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
+.ar1 p{margin:4px 0 8px;font-size:12.5px;color:rgba(255,255,255,.8)}
+.arn{display:flex;gap:4px;margin:12px 14px 0;height:350px;direction:ltr}
+.arn .eg{flex:2;border-radius:16px 0 0 16px;background:#5a1010 center/cover;position:relative;overflow:hidden}
+.arn .wd{flex:1;border-radius:0 16px 16px 0;background:#1a2a5a center/cover;position:relative;overflow:hidden}
+.arn .eg::after,.arn .wd::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.65))}
+.arn .lv{position:absolute;top:10px;left:10px;z-index:1;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 9px;font-size:10px;display:flex;gap:5px;align-items:center}
+.arn .lv i{width:8px;height:8px;border-radius:50%;background:#ff2b2b}
+.arn .nm{position:absolute;left:12px;bottom:62px;z-index:1;font:900 30px Inter}
+.arn .wd .nm{left:auto;right:10px;font-size:19px;bottom:56px}
+.arn .bt{position:absolute;left:12px;right:12px;bottom:14px;z-index:1;height:38px;border-radius:12px;background:#ff1a1a;display:grid;place-items:center;font:800 13px Inter;letter-spacing:.5px}
+.arn .wd .bt{left:12px;right:10px;background:transparent;border:1.5px solid rgba(255,255,255,.8)}
+.inf{display:flex;margin:10px 14px 0;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 4px;font-size:10px;text-align:center;color:rgba(255,255,255,.8)}
+.inf div{flex:1}.inf b{display:block;color:#22c55e;font-size:14px}
+.hw{text-align:center;color:#22c55e;font-weight:800;font-size:12px;margin-top:8px}
+.rk .top{display:flex;align-items:center;gap:12px;padding:8px 14px 0}
+.rk .top b{font:900 22px Inter}
+html[lang=ar] .rk .top b,html[lang=ar] .rc h5{font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
+.rk .fl{display:flex;gap:8px;margin:12px 14px 0}
+.rk .fl span{flex:1.6;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:13px;justify-content:space-between}
+.rk .fl span+span{flex:1;border-radius:999px}
+.rk .eg{text-align:center;margin-top:14px;font:900 17px Inter;letter-spacing:.5px}
+.rk .dots{display:flex;justify-content:center;gap:4px;margin:5px 0 8px}.rk .dots i{width:20px;height:5px;border-radius:3px;background:#22c55e}.rk .dots i+i{width:5px;background:#555}
+.rk .wk{text-align:center;margin-top:12px;font-weight:900;font-size:16px}.rk .wk small{display:block;color:rgba(255,255,255,.55);font-size:12px;font-weight:600}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin-top:10px;direction:ltr}
+.pod div{width:80px;text-align:center;font-size:11px}
+.pod .av{width:46px;height:46px;border-radius:14px;margin:0 auto 4px;background:#2a2a30;display:grid;place-items:center;font-weight:900}
+.pod .bar{margin-top:6px;border-radius:16px;background:#1d1d22;border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;gap:4px}
+.pod .bar b{font:300 30px Inter}
+.pod .p1 .bar{background:#2a0e10;border-color:#8a1a1a}
+.you{position:absolute;left:14px;right:14px;bottom:44px;border-radius:18px;background:linear-gradient(90deg,#c41616,#9b1010);display:flex;align-items:center;gap:18px;padding:12px 16px}
+.you .q{width:40px;height:40px;border-radius:10px;background:#2a2a2a;display:grid;place-items:center;font-weight:900}
+.you span{font-size:11px;color:rgba(255,255,255,.75)}.you b{display:block;font:900 18px Inter;color:#fff}
+.pt .hd2{display:flex;align-items:center;gap:10px;padding:6px 14px 0}
+.pt .hd2 .tt b{display:block;font:900 18px Inter}.pt .hd2 .tt i{font:600 9px Inter;letter-spacing:3px;color:rgba(255,255,255,.6);font-style:normal}
+.pt .rw2{display:flex;align-items:center;gap:10px;padding:12px 14px 0;font-size:12px;color:rgba(255,255,255,.65)}
+.pt .rw2 .pill{margin-inline-start:auto;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;color:#fff;font-weight:700}
+.pt .sv{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0;font-weight:800;font-size:13px;color:#4caf50}
+.pt .sv span{background:#222;border-radius:999px;padding:6px 14px;color:#fff;font-size:12px}
+.std{position:relative;margin:10px 6px 0;height:300px;border-radius:16px;background:radial-gradient(60% 30% at 50% 0,#2a2a2e,#0d0d10);overflow:hidden;direction:ltr}
+.std .flt{position:absolute;top:8px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(255,255,255,.6)}
+.std .led{position:absolute;top:14px;left:34px;right:34px;height:16px;background:#000;border:1px solid #222;display:flex;align-items:center;justify-content:center;gap:7px;overflow:hidden}
+.std .led b{font:900 10px Inter;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.std .pch{position:absolute;top:34px;left:6px;right:6px;bottom:0;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);background:repeating-linear-gradient(#2e7d3b 0 26px,#287033 26px 52px)}
+.std .row{position:absolute;left:0;right:0;display:flex;justify-content:space-evenly}
+.std .pl{width:44px;text-align:center}
+.std .pl i{display:block;width:32px;height:32px;margin:0 auto;border-radius:6px;background:#d33 linear-gradient(#e44,#a11)}
+.std .pl i.w{background:linear-gradient(#fff,#ddd)}
+.std .pl span{display:block;margin-top:2px;background:#fff;color:#111;font-size:7.5px;font-weight:800;border-radius:2px;padding:1px 0}
+.bench{display:flex;gap:6px;padding:12px 10px 0}.bench div{flex:1;height:70px;border-radius:12px;background:#17171b;border:1px solid rgba(255,255,255,.08)}
+.rc .sh{position:absolute;inset:48px 0 0;background:#141418;border-radius:22px 22px 0 0;padding:14px 14px 0}
+.rc .gr{width:40px;height:4px;border-radius:2px;background:#555;margin:0 auto 10px}
+.rc h5{margin:0;text-align:center;font:900 17px Inter;letter-spacing:2px}
+.rc .sub{text-align:center;color:rgba(255,255,255,.7);font-size:12px;margin-top:3px}
+.rcc{margin-top:14px;border-radius:18px;border:1.2px solid rgba(255,35,35,.45);background:linear-gradient(135deg,#2a0d0d,#141414);padding:14px 14px 12px;text-align:center}
+.rcc .h{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.7);direction:ltr}
+.rcc .h b{font:900 11px Inter;letter-spacing:1.4px;color:#fff;display:flex;gap:6px;align-items:center}
+.rcc .big{font:900 52px/1 Inter;margin-top:14px}
+.rcc .pt2{color:rgba(255,255,255,.7);font-size:13px;font-weight:700}
+.rcc .rnk{font:900 20px Inter;margin-top:10px}
+.rcc .flk{margin-top:12px}
+.rc .st{display:flex;gap:8px;margin-top:10px}.rc .st div{flex:1;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#1a1a1e;text-align:center;padding:8px 0;font-size:11px;color:rgba(255,255,255,.6)}.rc .st b{display:block;color:#fff;font-size:16px}
+.rc .bp{margin-top:8px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#1a1a1e;padding:10px 12px;font-size:11px;color:rgba(255,255,255,.6);display:flex;justify-content:space-between;align-items:center}.rc .bp b{display:block;color:#fff;font-size:13px}
+.rc .bt3{display:flex;gap:8px;position:absolute;left:14px;right:14px;bottom:36px}.rc .bt3 span{flex:1;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#1a1a1e;text-align:center;padding:10px 0;font-weight:800;font-size:12px}
 /* app-open ad (as ad_takeover.dart: card 88% x 68%, radius 24, bar + logo + name + Ad + X on top) */
 .tko{background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:5}
 .tk{position:relative;width:317px;height:517px;border-radius:24px;overflow:hidden;background:#1b1c24}
@@ -230,6 +309,10 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
       <div class="tabs" role="group" aria-label="Screen">
         <button type="button" data-s="login" id="tabLogin"><span class="ar">شاشة الدخول</span><span class="en">Login</span></button>
         <button type="button" data-s="home" id="tabHome"><span class="ar">الرئيسية</span><span class="en">Home</span></button>
+        <button type="button" data-s="arena" id="tab_arena"><span class="ar">الفانتازي</span><span class="en">Fantasy</span></button>
+        <button type="button" data-s="rank" id="tab_rank"><span class="ar">الترتيب</span><span class="en">Ranking</span></button>
+        <button type="button" data-s="pitch" id="tab_pitch"><span class="ar">الملعب</span><span class="en">Pitch</span></button>
+        <button type="button" data-s="recap" id="tab_recap"><span class="ar">ملخص الجولة</span><span class="en">Last round</span></button>
       </div>
       <div class="phone"><div class="vp" id="vp"><div class="scr" id="scr"></div><div class="scr tko hidden" id="tko"></div></div></div>
       <p class="cap"><span class="ar">معاينة توضيحية من شاشات التطبيق. الأرقام للعرض بس.</span><span class="en">Illustrative preview of the app's screens. Numbers are for display only.</span></p>
@@ -243,8 +326,10 @@ const SB = 'https://xjorftvsuztxapdnceao.supabase.co', KEY = 'sb_publishable_C2R
 const HF = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main/Assets/', SBA = SB + '/storage/v1/object/public/Assets/';
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const ALL = { login_partner: true, hero_line: true, hero_corner: true, hero_strip: true, home_sports: true };
-const S = { places: { ...ALL }, logo: null, name: '', color: '#2563eb', line: '', look: 'hero_line', login: true, sports: true, screen: 'home', media: null, mediaType: '', mediaName: '' };
+const ALL = { login_partner: true, hero_line: true, hero_corner: true, hero_strip: true, home_sports: true, fantasy_title: true, fantasy_leaderboard: true, fantasy_pitch_board: true, fantasy_recap_card: true };
+// الفانتازي (الباقة الحصرية): مكان → تاب + سويتش الراعي
+const FANT = [['fantasy_title', 'arena', 'سطر برعاية في صفحة الفانتازي', 'Presented-by line on the fantasy page', 'صفحة الفانتازي', 'Fantasy page'], ['fantasy_leaderboard', 'rank', 'سطر برعاية في الترتيب', 'Presented-by line on the ranking', 'الترتيب', 'Ranking'], ['fantasy_pitch_board', 'pitch', 'لوحة LED حوالين الملعب', 'LED board around the pitch', 'لوحة الملعب', 'Pitch LED board'], ['fantasy_recap_card', 'recap', 'برعاية على كارت ملخص الجولة (اللي بيتشير)', 'Presented-by on the shareable round card', 'كارت ملخص الجولة', 'Round card']];
+const S = { places: { ...ALL }, logo: null, name: '', color: '#2563eb', line: '', look: 'hero_line', login: true, sports: true, screen: 'home', fx: { fantasy_title: true, fantasy_leaderboard: true, fantasy_pitch_board: true, fantasy_recap_card: true }, media: null, mediaType: '', mediaName: '' };
 const SW = ['#2563eb', '#e4002b', '#00a651', '#ff7a00', '#7c3aed', '#facc15', '#0ea5e9', '#ffffff'];
 const ar = () => document.documentElement.lang === 'ar';
 const T = (a, e) => ar() ? a : e;
@@ -315,6 +400,56 @@ function homeScreen() {
   </div>`;
 }
 
+// ── fantasy screens ──
+const flock = () => `<div class="flk"><span class="t">${T('برعاية', 'Presented by')}</span>${logo(18)}<span class="n">${esc(name())}</span></div>`;   // نفس سطر الرعاية النضيف، من غير "إعلان"
+const fOn = k => S.places[k] && S.fx[k];
+const navBar = act => `<nav class="nav">${[['home', 'الرئيسية', 'Home', '⌂'], ['fantasy', 'فانتازي', 'Fantasy', '⚽'], ['feed', 'الفيد', 'Feed', '◉'], ['comp', 'المسابقات', 'Competitions', '🏆'], ['prof', 'البروفايل', 'Profile', '◯']].map(([k, a, e, i]) => k === act ? `<div class="on"><span class="c">${i}</span>${T(a, e)}</div>` : `<div>${i}<span>${T(a, e)}</span></div>`).join('')}</nav>`;
+const fHead = (t, s2) => `<div class="fh"><span class="ib"><img src="../../badger.png" alt="" style="width:26px"></span><span class="tt"><b>${t}</b><i>${s2}</i></span><span class="sp"></span><span class="cir g">●</span><span class="cir">${T('ع', 'EN')}</span><span class="cir">?</span></div>`;
+function arenaScreen() {
+  return `<div class="fz"><div class="sbar"><span>12:19</span><span>5G ▮</span></div>${fHead(T('فانتازي', 'FANTASY'), 'B D G R')}
+    <div class="ar1"><h4>${T('اختار ساحتك', 'PICK YOUR ARENA')}</h4><p>${T('اختار ماتشاتك. كوّن فريقك.', 'Choose your matches. Build your team.')}</p>${fOn('fantasy_title') ? flock() : ''}</div>
+    <div class="arn"><div class="eg" data-img="app/fantasy/Local.jpg"><span class="lv"><i></i>${T('شغال دلوقتي', 'Live now')}</span><span class="nm">${T('مصر', 'EGYPT')}</span><span class="bt">${T('ادخل مصر', 'ENTER EGYPT')}</span></div>
+      <div class="wd" data-img="app/fantasy/World.jpg"><span class="nm">${T('العالم', 'WORLD')}</span><span class="bt">${T('شوف', 'View')} ↗</span></div></div>
+    <div class="inf"><div><b>👥</b>${T('كن المدرب', 'Be the coach')}</div><div><b>★</b>${T('اختار اللاعب الصح', 'Pick the right player')}</div><div><b>⚽</b>${T('نقط من ماتشات حقيقية', 'Points from real matches')}</div></div>
+    <div class="hw">${T('بتلعب إزاي؟', 'How do you play?')}</div>${navBar('fantasy')}</div>`;
+}
+function rankScreen() {
+  const P3 = [['p2', 'ف', 46, 130, '500'], ['p1', 'م', 48, 160, '1,000'], ['p3', 'ه', 44, 105, '300']];
+  return `<div class="fz rk"><div class="sbar"><span>12:19</span><span>5G ▮</span></div>
+    <div class="top"><span class="cir">${ar() ? '→' : '←'}</span><b>${T('الترتيب', 'Ranking')}</b></div>
+    <div class="fl"><span>📅 ${T('الجولة 2', 'Round 2')} <small>⌄</small></span><span>🌐 ${T('الكل', 'Everyone')} ⌄</span></div>
+    <div class="eg">${T('فانتازي مصر', 'EGYPT FANTASY')}</div><div class="dots"><i></i><i></i></div>
+    ${fOn('fantasy_leaderboard') ? flock() : ''}
+    <div class="wk">${T('BDGR الأسبوع', 'BDGR of the week')}<small>${T('الجولة 2', 'Round 2')}</small></div>
+    <div class="pod">${P3.map(([c, i, pts, h, eg], n) => `<div class="${c}"><span class="av">${i}</span>${pts} ${T('نقطة', 'pts')}<div class="bar" style="height:${h}px"><b>${c.slice(1)}</b>💵 ${eg} ${T('ج.م', 'EGP')}</div></div>`).join('')}</div>
+    <div class="you"><span class="q">?</span><div><span>${T('النقط', 'Points')}</span><b>30</b></div><div><span>${T('ترتيبك', 'Rank')}</span><b>#891</b></div></div></div>`;
+}
+function pitchScreen() {
+  const rows = [[1, 40, 'w'], [3, 105, ''], [2, 170, ''], [1, 235, '']];
+  return `<div class="fz pt"><div class="sbar"><span>12:19</span><span>5G ▮</span></div>
+    <div class="hd2"><span class="ib"><img src="../../badger.png" alt="" style="width:26px"></span><span class="tt"><b>${T('الجولة الحالية', 'Current GW')}</b><i>${T('مصر', 'EGYPT')}</i></span><span style="flex:1"></span><span class="cir g">●</span><span class="cir">?</span></div>
+    <div class="rw2"><span class="cir">${ar() ? '→' : '←'}</span>${T('الجولة 3', 'Round 3')}<span class="pill">🇪🇬 ${T('مصر', 'Egypt')} ⇄</span></div>
+    <div class="sv">✔ ${T('الفريق اتحفظ', 'Team saved')}<span>✎ ${T('تعديل', 'Edit')}</span></div>
+    <div class="std"><span class="flt" style="left:10px"></span><span class="flt" style="right:10px"></span>
+      ${fOn('fantasy_pitch_board') ? `<div class="led" style="background:${S.color === '#ffffff' ? '#000' : '#000'}">${logo(12)}<b style="color:#fff">${esc(name().toUpperCase())}</b><span style="width:18px"></span>${logo(12)}<b style="color:#fff">${esc(name().toUpperCase())}</b></div>` : ''}
+      <div class="pch"></div>
+      ${rows.map(([n, top, k]) => `<div class="row" style="top:${top}px">${Array.from({ length: n }, () => `<div class="pl"><i class="${k}"></i><span>${T('لاعب', 'Player')}</span></div>`).join('')}</div>`).join('')}
+    </div>
+    <div style="padding:10px 14px 0;font:800 11px Inter;letter-spacing:1px;color:rgba(255,255,255,.7)">${T('الاحتياطي', 'BENCH')}</div>
+    <div class="bench"><div></div><div></div><div></div><div></div></div>${navBar('fantasy')}</div>`;
+}
+function recapScreen() {
+  return `<div class="fz rc"><div class="sbar"><span>12:19</span><span>5G ▮</span></div>
+    <div class="sh"><div class="gr"></div><h5>${T('الجولة اللي فاتت', 'LAST ROUND')}</h5><div class="sub">${T('الجولة 2 · مصر', 'Round 2 · Egypt')}</div>
+      <div class="rcc"><div class="h"><b><img src="../../badger.png" alt="" style="width:20px">BDGR FANTASY</b>${T('الجولة 2 · مصر', 'Round 2 · Egypt')}</div>
+        <div class="big">30</div><div class="pt2">${T('نقطة', 'points')}</div><div class="rnk">#891</div>
+        ${fOn('fantasy_recap_card') ? flock() : ''}</div>
+      <div class="st"><div><b>20.8</b>${T('المتوسط', 'Average')}</div><div><b>48</b>${T('أعلى نتيجة', 'Top score')}</div></div>
+      <div class="bp"><div>${T('أحسن لاعب عندك', 'Your best player')}<b>${T('لاعب', 'Player')}</b></div><b style="color:#22c55e">8 ${T('نقطة', 'pts')}</b></div>
+      <div class="bt3"><span>↗ ${T('شير', 'Share')}</span><span>${T('فريقي', 'My squad')}</span><span>${T('الترتيب', 'Ranking')}</span></div>
+    </div></div>`;
+}
+
 // files from our two sources (HF first, Supabase same path if HF fails)
 function asset(path, el, attr) {
   el.addEventListener('error', () => { if (!el.dataset.fb) { el.dataset.fb = 1; el[attr] = SBA + path; } }, { once: true });
@@ -331,7 +466,9 @@ function render() {
   closeTk();
   const scr = $('scr');
   const keep = S.screen === 'home' && vidEl && vidEl.src ? vidEl : null;
-  scr.innerHTML = S.screen === 'login' ? loginScreen() : homeScreen();
+  const SCR = { login: loginScreen, home: homeScreen, arena: arenaScreen, rank: rankScreen, pitch: pitchScreen, recap: recapScreen };
+  scr.innerHTML = (SCR[S.screen] || homeScreen)();
+  scr.querySelectorAll('[data-img]').forEach(el => { if (el.dataset.img.startsWith('app/')) bgAsset(el.dataset.img, el); });
   scr.dir = ar() ? 'rtl' : 'ltr';
   if (S.screen === 'home') {
     const v = $('hv');
@@ -339,8 +476,7 @@ function render() {
     else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { asset('app/home/Fantasy_background.mp4', v, 'src'); vidEl = v; }
     scr.querySelectorAll('.sc').forEach(el => bgAsset('app/competitions/' + el.dataset.img, el));
   }
-  $('tabLogin').setAttribute('aria-pressed', S.screen === 'login');
-  $('tabHome').setAttribute('aria-pressed', S.screen === 'home');
+  document.querySelectorAll('.tabs [data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.screen));
   fit(); controls();
 }
 function fit() { const t = `scale(${$('vp').clientWidth / 360})`; $('scr').style.transform = t; $('tko').style.transform = t; }
@@ -355,14 +491,17 @@ function controls() {
   const other = [];
   if (P.login_partner) other.push(`<label class="tg"><input type="checkbox" data-pl="login" ${S.login ? 'checked' : ''}> ${T('سطر الشريك في شاشة الدخول', 'Partner line on the login screen')}</label>`);
   if (P.home_sports) other.push(`<label class="tg"><input type="checkbox" data-pl="sports" ${S.sports ? 'checked' : ''}> ${T('"by" + اللوجو على كروت الرياضات', '"by" + logo on the sport cards')}</label>`);
+  for (const [k, , a, e] of FANT) if (P[k]) other.push(`<label class="tg"><input type="checkbox" data-fx="${k}" ${S.fx[k] ? 'checked' : ''}> ${T(a, e)}</label>`);
   $('otherPl').innerHTML = other.join('');
   $('tabLogin').classList.toggle('hidden', !P.login_partner);
-  if (!looks.length && !P.login_partner && !P.home_sports) $('stPlaces').classList.add('hidden');
+  for (const [k, tab] of FANT) $('tab_' + tab).classList.toggle('hidden', !P[k]);
+  if (!looks.length && !P.login_partner && !P.home_sports && !FANT.some(([k]) => P[k])) $('stPlaces').classList.add('hidden');
   // summary + mailto
   const look = looks.find(([k]) => k === S.look);
   const chosen = [look ? T('كارت الهيرو', 'Hero card') + ' (' + T(look[1], look[2]) + ')' : null,
     P.login_partner && S.login ? T('شاشة الدخول', 'Login screen') : null,
-    P.home_sports && S.sports ? T('كروت الرياضات', 'Sport cards') : null].filter(Boolean);
+    P.home_sports && S.sports ? T('كروت الرياضات', 'Sport cards') : null,
+    ...FANT.filter(([k]) => P[k] && S.fx[k]).map(([, , , , a, e]) => T(a, e))].filter(Boolean);
   const rows = [[T('الباقة', 'Package'), T('حصري (راعي واحد)', 'Exclusive (one sponsor)')], [T('البراند', 'Brand'), name()], [T('اللون', 'Colour'), S.color], [T('الجملة', 'Line'), S.line.trim() || '—'], [T('الأماكن', 'Places'), chosen.join(' · ') || '—'], [T('فيديو إعلان الفتح', 'App-open video'), S.media ? T('آه', 'Yes') + (S.mediaType === 'image' ? T(' (صورة)', ' (image)') : '') : T('لأ', 'No')]];
   $('sum').innerHTML = rows.map(([k, v]) => `<li><span>${esc(k)}:</span> <span>${esc(v)}</span></li>`).join('');
   const subj = T('طلب باقة حصرية · ', 'Exclusive package request · ') + name();
@@ -424,7 +563,7 @@ $('vidShow').addEventListener('click', showTk);
 $('nameIn').addEventListener('input', e => { S.name = e.target.value; render(); });
 $('lineIn').addEventListener('input', e => { S.line = e.target.value.slice(0, 24); $('lineN').textContent = [...S.line].length; render(); });
 $('looks').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (b) { S.look = b.dataset.look; S.screen = 'home'; render(); } });
-$('otherPl').addEventListener('change', e => { const k = e.target.dataset.pl; if (!k) return; S[k] = e.target.checked; S.screen = k === 'login' ? 'login' : 'home'; render(); });
+$('otherPl').addEventListener('change', e => { const f = e.target.dataset.fx; if (f) { S.fx[f] = e.target.checked; S.screen = FANT.find(x => x[0] === f)[1]; render(); return; } const k = e.target.dataset.pl; if (!k) return; S[k] = e.target.checked; S.screen = k === 'login' ? 'login' : 'home'; render(); });
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { closeTk(); S.screen = b.dataset.s; render(); } });
 
 const L = document.documentElement;
@@ -439,7 +578,7 @@ render();
 // dashboard switches: places that are OFF don't show at all (default: all on if the call fails)
 fetch(SB + '/rest/v1/rpc/ads_demo_places', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' })
   .then(r => r.ok ? r.json() : null)
-  .then(j => { if (j && typeof j === 'object') { for (const k in ALL) S.places[k] = j[k] !== false; if (!S.places.login_partner && S.screen === 'login') S.screen = 'home'; render(); } })
+  .then(j => { if (j && typeof j === 'object') { for (const k in ALL) S.places[k] = j[k] !== false; if (!S.places.login_partner && S.screen === 'login') S.screen = 'home'; for (const [k, tab] of FANT) if (!S.places[k] && S.screen === tab) S.screen = 'home'; render(); } })
   .catch(() => {});
 })();
 </script>
