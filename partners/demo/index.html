@@ -265,7 +265,7 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
 
       <div class="msg"><span class="av">2</span><div class="bub">
         <b><span class="ar">لون البراند</span><span class="en">Brand colour</span></b>
-        <p class="q"><span class="ar">بيظهر كإطار وتوهج حوالين كارت الهيرو.</span><span class="en">Shown as a frame and glow around the hero card.</span></p>
+        <p class="q"><span class="ar">بيتبعت مع طلبك، وبنتفق مع بعض فين نستخدمه.</span><span class="en">Sent with your request; we agree together where to use it.</span></p>
         <div class="row" id="sws"></div>
       </div></div>
 
@@ -322,6 +322,8 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
 
 <script>
 (() => {
+// إعدادات الديمو: brandTint = لون البراند بيلوّن الهيرو (إطار + توهج + شريط)؟ الأونر 9 ديسمبر: لأ (اللون بيتبعت في الطلب بس)
+const DEMO = { brandTint: false };
 const SB = 'https://xjorftvsuztxapdnceao.supabase.co', KEY = 'sb_publishable_C2R3qaePoEtO8vZ940n5iA_ud5JR1Zj';
 const HF = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main/Assets/', SBA = SB + '/storage/v1/object/public/Assets/';
 const $ = id => document.getElementById(id);
@@ -367,9 +369,10 @@ function loginScreen() {
 function homeScreen() {
   const look = S.places[S.look] ? S.look : null;
   const c = S.color;
-  const frame = look ? `<div class="frame" style="border:1.4px solid ${c}99"></div>` : '';
+  const tint = DEMO.brandTint && look;
+  const frame = tint ? `<div class="frame" style="border:1.4px solid ${c}99"></div>` : '';
   const corner = look === 'hero_corner' ? `<div class="corner">${logo(34, true)}<span class="t">${esc(T('برعاية', 'Presented by'))}</span></div>` : '';
-  const strip = look === 'hero_strip' ? `<div class="strip" style="border-color:${c}59">${logo(46)}<div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="l" style="color:${c}">${esc(T('الشريك الرسمي', 'OFFICIAL PARTNER'))}</span></div><div class="nm">${esc(name())}</div></div></div>` : '';
+  const strip = look === 'hero_strip' ? `<div class="strip" style="${tint ? `border-color:${c}59` : ''}">${logo(46)}<div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="l" style="${tint ? `color:${c}` : ''}">${esc(T('الشريك الرسمي', 'OFFICIAL PARTNER'))}</span></div><div class="nm">${esc(name())}</div></div></div>` : '';
   const line = look === 'hero_line' ? `<div style="margin-top:-4px">${sline(T('برعاية', 'Presented by'), false)}</div>` : '';
   const sp = S.places.home_sports && S.sports;
   return `<div class="home"><div class="bgs"></div>
@@ -380,7 +383,7 @@ function homeScreen() {
       <span class="lgc">${GLOBE} ${T('ع', 'EN')}</span>
       <span class="ib"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>
     </div>
-    <div class="hero" style="--c:${c};${look ? `box-shadow:0 25px 60px rgba(0,0,0,.34),0 0 30px 1px ${c}4d` : ''}">
+    <div class="hero" style="--c:${c};${tint ? `box-shadow:0 25px 60px rgba(0,0,0,.34),0 0 30px 1px ${c}4d` : ''}">
       <div class="vbg"></div><video id="hv" muted loop playsinline autoplay preload="metadata"></video>
       <div class="shade"></div><div class="gl"></div>
       <span class="live"><i></i>${T('شغال دلوقتي', 'LIVE NOW')}</span>
@@ -487,7 +490,9 @@ function controls() {
   const looks = LOOKS.filter(([k]) => P[k]);
   if (looks.length && !P[S.look]) S.look = looks[0][0];
   $('heroPick').classList.toggle('hidden', !looks.length);
-  $('looks').innerHTML = looks.map(([k, a, e]) => `<button type="button" data-look="${k}" aria-pressed="${S.look === k}">${T(a, e)}</button>`).join('');
+  // شكل واحد بس من التلاتة (radio)
+  $('looks').setAttribute('role', 'radiogroup');
+  $('looks').innerHTML = looks.map(([k, a, e]) => `<button type="button" role="radio" data-look="${k}" aria-checked="${S.look === k}" aria-pressed="${S.look === k}">${T(a, e)}</button>`).join('');
   const other = [];
   if (P.login_partner) other.push(`<label class="tg"><input type="checkbox" data-pl="login" ${S.login ? 'checked' : ''}> ${T('سطر الشريك في شاشة الدخول', 'Partner line on the login screen')}</label>`);
   if (P.home_sports) other.push(`<label class="tg"><input type="checkbox" data-pl="sports" ${S.sports ? 'checked' : ''}> ${T('"by" + اللوجو على كروت الرياضات', '"by" + logo on the sport cards')}</label>`);
