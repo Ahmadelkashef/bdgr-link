@@ -233,6 +233,10 @@ html[lang=ar] .rk .top b,html[lang=ar] .rc h5{font-family:"IBM Plex Sans Arabic"
 .st0 .b2 .new{background:#00ff88;color:#04140b}.st0 .b2 .in{border:1.5px solid rgba(255,255,255,.6)}
 .fsub{position:absolute;left:12px;right:12px;bottom:78px;display:flex;gap:6px;justify-content:center;z-index:4}
 .rk .fsub,.rc .fsub{bottom:6px}
+#pvTko{background:#000}
+#pvTko .tk{width:360px;height:760px;border-radius:0}
+#pvTko .tkt{top:34px}
+@media(max-width:600px){#pvTko .tkt{top:64px}}
 .fsub span{background:rgba(20,20,24,.92);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:700}
 .fsub span.on{border-color:#ff2b2b;color:#ff6b6b}
 /* app-open ad (as ad_takeover.dart: card 88% x 68%, radius 24, bar + logo + name + Ad + X on top) */
@@ -620,7 +624,7 @@ fetch(SB + '/rest/v1/rpc/ads_demo_places', { method: 'POST', headers: { apikey: 
 const PV = { screen: 'start', timer: null, kill: null };
 const pvFit = () => { const t = `scale(${$('pvVp').clientWidth / 360})`; $('pvScr').style.transform = t; $('pvTko').style.transform = t; };
 new ResizeObserver(pvFit).observe($('pvVp'));
-function pvToast(txt) { const el = $('pvToast'); el.textContent = txt; el.classList.remove('hidden'); clearTimeout(pvToast.t); pvToast.t = setTimeout(() => el.classList.add('hidden'), 1600); }
+function pvToast(txt) { if (!$('pvTko').classList.contains('hidden')) return; const el = $('pvToast'); el.textContent = txt; el.classList.remove('hidden'); clearTimeout(pvToast.t); pvToast.t = setTimeout(() => el.classList.add('hidden'), 1600); }
 const soon = () => pvToast(T('قريب في المعاينة', 'Coming soon in the preview'));
 function startScreen() {
   return `<div class="st0"><div class="beams" style="position:absolute;inset:0;background:radial-gradient(40% 25% at 50% 32%,rgba(30,120,70,.35),transparent 70%)"></div>
@@ -674,6 +678,7 @@ function pvLoginAd() {
   const box = $('pvTko');
   box.innerHTML = `<div class="tk">${media}${isV || isI ? '<div class="scrim"></div>' : ''}<div class="tkt"><div class="bar"><i></i></div><div class="rw">${isV || isI ? `${logo(28)}<span class="nm">${esc(name())}</span>` : '<span class="nm"></span>'}${isV ? `<button type="button" class="ic pvMute" aria-label="Sound">🔇</button>` : ''}${adLbl()}<button type="button" class="ic x pvAdX" style="opacity:0;pointer-events:none" aria-label="${T('قفل', 'Close')}">✕</button></div></div></div>`;
   box.dir = ar() ? 'rtl' : 'ltr';
+  clearTimeout(pvToast.t); $('pvToast').classList.add('hidden');
   box.classList.remove('hidden'); pvFit();
   const bar = box.querySelector('.bar i'), x = box.querySelector('.pvAdX'), t0 = performance.now();
   const showX = () => { x.style.opacity = 1; x.style.pointerEvents = 'auto'; };
