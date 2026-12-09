@@ -1711,18 +1711,31 @@
   <div class="sheet">
     <div class="sheet-head"><h2 id="awzTitle">حملة جديدة</h2><button class="icon-btn" onclick="closeSheet('adWizSheet')">✕</button></div>
     <div id="awzSteps" style="display:flex;gap:6px;margin-bottom:10px"></div>
-    <div data-step="1">
+    <div data-step="0">
+      <div id="awzPkgs" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+      <p class="hint" id="awzPkgHint" style="margin-top:8px"></p>
+    </div>
+    <div data-step="1" class="hidden">
       <label class="fl2">الراعي</label>
       <select id="awzSponsor" class="in"></select>
       <div id="awzNewSp" class="card hidden" style="margin-top:8px">
         <label class="fl2" style="margin-top:0">اسم الراعي</label><input id="awzSpName" class="in" maxlength="80">
         <label class="fl2">اللوجو (مربع، صورة)</label><input type="file" id="awzSpLogo" accept="image/png,image/jpeg,image/webp" class="in" style="padding:9px">
       </div>
+      <label class="fl2">مجاله</label>
+      <select id="awzCat" class="in"><option value="">—</option><option value="drinks">مشروبات</option><option value="telecom">اتصالات</option><option value="banks">بنوك وفلوس</option><option value="food">أكل</option><option value="sportswear">ملابس رياضية</option><option value="sports_venue">ملاعب وأكاديميات</option><option value="tech">موبايلات وتكنولوجيا</option><option value="cars">عربيات</option><option value="other">تانية</option></select>
+      <p class="hint" style="margin:4px 0 0">راعي الباقة بيقفل مجاله: مفيش راعي تاني من نفس المجال جوه باقته وهي شغالة.</p>
     </div>
     <div data-step="2" class="hidden">
-      <label class="fl2">الصورة أو الفيديو (فيديو ≤ 15 ثانية، أقل من 5 ميجا)</label>
+      <label class="fl2" id="awzFileLbl">الصورة أو الفيديو (فيديو ≤ 15 ثانية، أقل من 5 ميجا)</label>
       <input type="file" id="awzFile" accept="image/png,image/jpeg,image/webp,video/mp4" class="in" style="padding:9px">
-      <label class="fl2">العنوان (اختياري)</label><input id="awzTitleIn" class="in" maxlength="80">
+      <div id="awzPartnerBox" class="hidden">
+        <label class="fl2">العنوان الكبير (إعلان الشراكة)</label><input id="awzHead" class="in" maxlength="40" placeholder="فاضي = OFFICIAL PARTNER / الشريك الرسمي">
+        <label class="fl2">لون البراند</label><input id="awzColor" class="in" dir="ltr" placeholder="#E41E2B">
+        <div id="awzCompBox" class="hidden"><label class="fl2">المسابقة</label><select id="awzComp" class="in"></select>
+          <p class="hint" style="margin:4px 0 0">صفحة المسابقة الواحدة لسه بتتعمل — هتبدأ تظهر لما نخلّصها.</p></div>
+      </div>
+      <label class="fl2" id="awzTitleLbl">العنوان (اختياري)</label><input id="awzTitleIn" class="in" maxlength="80">
       <label class="fl2">كلام قصير (اختياري)</label><input id="awzBody" class="in" maxlength="140">
       <div style="display:flex;gap:8px">
         <div style="flex:1"><label class="fl2">الزرار بيفتح</label><select id="awzLinkType" class="in"><option value="none">مفيش</option><option value="url">لينك برّه</option><option value="deeplink">صفحة جوه التطبيق</option></select></div>
@@ -1732,11 +1745,18 @@
       <div id="awzPrev" style="background:#0B0B0F;border:1px solid var(--line);border-radius:22px;padding:14px;max-width:300px;margin:0 auto"></div>
     </div>
     <div data-step="3" class="hidden">
-      <label class="fl2">من</label><input id="awzStart" type="datetime-local" class="in">
-      <label class="fl2">لحد</label><input id="awzEnd" type="datetime-local" class="in">
-      <label class="fl2">يظهر فين؟ (اختياري — ممكن تختار من الموبايل بعدين)</label>
-      <details class="ad-dd" id="awzPlacesDd"><summary class="in" id="awzPlacesSum">ولا مكان لسه</summary><div id="awzPlaces" style="max-height:260px;overflow:auto;padding:6px"></div></details>
+      <label class="fl2">المدة</label>
+      <div id="awzDur" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <p class="hint" id="awzDurTxt" style="margin:6px 0 0"></p>
+      <div id="awzPlacesBox">
+        <label class="fl2">يظهر فين؟</label>
+        <details class="ad-dd" id="awzPlacesDd"><summary class="in" id="awzPlacesSum">ولا مكان لسه</summary><div id="awzPlaces" style="max-height:260px;overflow:auto;padding:6px"></div></details>
+      </div>
+      <div id="awzPkgPlaces" class="hint hidden" style="margin-top:8px"></div>
+      <label id="awzExclBox" class="hidden" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="awzExcl"> حصرية كاملة (مفيش أي راعي تاني جوه الباقة دي وهي شغالة)</label>
       <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">متقدم</summary>
+        <label class="fl2">من</label><input id="awzStart" type="datetime-local" class="in">
+        <label class="fl2">لحد</label><input id="awzEnd" type="datetime-local" class="in">
         <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="awzAdv"> افتح كل الإعدادات بعد الحفظ (السن، المحافظات، النسبة، الحد…)</label>
       </details>
       <p class="hint">بتتحفظ <b>مسودة</b>: مفيش يوزر بيشوفها لحد ما تدوس "انشر".</p>
@@ -6108,24 +6128,85 @@ $('apSave').onclick = async () => {
   $('apSave').disabled = false;
 };
 
-/* ＋ حملة جديدة: الراعي ← الإعلان ← المدة (مسودة) */
-let awzStep = 1;
+/* ＋ حملة جديدة (باقات، الأونر 9 ديسمبر): الباقة ← الراعي ← الإعلان ← المدة (مسودة) */
+const AD_PKGS = {
+  official: { n: '⭐ الراعي الرسمي', d: 'الأبلكيشن كله: إعلان شراكة + كارت الهيرو + إعلان الفتحة + شاشة الدخول + كروت الرياضات', partner: true, scope: 'app', needFile: true,
+    places: ['partner_announce', 'home_hero', 'event_app_open', 'login_partner', 'home_sports'] },
+  fantasy: { n: '⚽ راعي الفانتازي', d: 'إعلان شراكة في الفانتازي + "برعاية" + بعد حفظ التشكيلة + ملخص الجولة + الترتيب', partner: true, scope: 'fantasy', needFile: true,
+    places: ['partner_announce', 'fantasy_title', 'fantasy_round_title', 'event_squad_saved', 'event_round_recap', 'fantasy_leaderboard'] },
+  competition: { n: '🏆 راعي مسابقة', d: 'إعلان شراكة لمسابقة واحدة (+ لوجو عليها لما نعمل صفحة المسابقات)', partner: true, scope: 'competition', needFile: false, places: ['partner_announce'] },
+  normal: { n: '📣 إعلان عادي', d: 'إنت بتختار الأماكن (الفاضية بس)', partner: false, places: [] },
+};
+let awzStep = 0, awzPkg = 'normal', awzFree = null;
 function adWizOpen() {
+  awzPkg = 'normal';
+  $('awzPkgs').innerHTML = Object.entries(AD_PKGS).map(([k, p]) => `<button type="button" class="card" data-pkg="${k}" style="text-align:start;padding:12px;cursor:pointer;border:1.5px solid var(--line);background:var(--card)">
+      <b style="font-size:14px;display:block">${p.n}</b><span class="hint" style="margin:4px 0 0;display:block;font-size:11.5px">${p.d}</span></button>`).join('');
+  document.querySelectorAll('#awzPkgs [data-pkg]').forEach(b => b.onclick = () => { awzPkg = b.dataset.pkg; adWizPkgUI(); });
   const sps = (adOv?.sponsors || []).filter(s => s.notes !== 'DEMO');
   $('awzSponsor').innerHTML = sps.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('') + '<option value="__new">＋ راعي جديد</option>';
-  if (!sps.length) $('awzSponsor').value = '__new';
-  ['awzSpName', 'awzTitleIn', 'awzBody', 'awzLink'].forEach(id => $(id).value = '');
+  $('awzSponsor').value = sps.length ? sps[0].id : '__new';
+  ['awzSpName', 'awzTitleIn', 'awzBody', 'awzLink', 'awzHead', 'awzColor'].forEach(id => $(id).value = '');
   ['awzSpLogo', 'awzFile'].forEach(id => $(id).value = '');
-  $('awzLinkType').value = 'none'; $('awzAdv').checked = false;
-  const z = n => String(n).padStart(2, '0'), d0 = new Date(), d1 = new Date(Date.now() + 30 * 864e5);
-  const dl = d => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
-  $('awzStart').value = dl(d0); $('awzEnd').value = dl(d1);
+  $('awzLinkType').value = 'none'; $('awzAdv').checked = false; $('awzExcl').checked = false;
+  adWizCat(); adWizDates(30 * 864e5);
+  awzStep = 0; adWizPkgUI(); adWizUI(); setMsg($('awzMsg'), ''); $('adWizSheet').classList.remove('hidden');
+}
+function adWizCat() { const s = (adOv?.sponsors || []).find(x => x.id === $('awzSponsor').value); $('awzCat').value = s?.category || ''; }
+function adWizPkgUI() {
+  document.querySelectorAll('#awzPkgs [data-pkg]').forEach(b => { const on = b.dataset.pkg === awzPkg; b.style.borderColor = on ? 'var(--gold, #FFB300)' : 'var(--line)'; b.style.boxShadow = on ? '0 0 0 1px var(--gold, #FFB300)' : 'none'; });
+  const p = AD_PKGS[awzPkg];
+  $('awzPkgHint').textContent = p.partner ? 'أماكن الباقة بتتحجز للراعي ده وهي شغالة، ومفيش حد تاني يقدر يحط فيها.' : '';
+}
+const z2 = n => String(n).padStart(2, '0'), adDl = d => `${d.getFullYear()}-${z2(d.getMonth() + 1)}-${z2(d.getDate())}T${z2(d.getHours())}:${z2(d.getMinutes())}`;
+function adWizDates(ms, from) { const d0 = from || new Date(); $('awzStart').value = adDl(d0); $('awzEnd').value = adDl(new Date(d0.getTime() + ms)); adWizDurTxt(); }
+function adWizDurTxt() { $('awzDurTxt').textContent = $('awzStart').value && $('awzEnd').value ? `${fmtDT(new Date($('awzStart').value).toISOString())} ← ${fmtDT(new Date($('awzEnd').value).toISOString())}` : ''; awzFree = null; if (awzStep === 3) adWizPlaces(); }
+/* مدة الفانتازي من الجولات: جولة = من بداية الجولة الجاية (أو الحالية) لحد بداية اللي بعدها */
+function adWizRounds(n) {
+  const rs = [...(adOv?.rounds || [])].filter(r => r.opens_at).sort((a, b) => new Date(a.opens_at) - new Date(b.opens_at));
+  if (!rs.length) return null;
+  const now = Date.now();
+  let i = rs.findIndex((r, k) => new Date(r.opens_at) <= now && (!rs[k + 1] || new Date(rs[k + 1].opens_at) > now));
+  if (i < 0) i = rs.findIndex(r => new Date(r.opens_at) > now);
+  if (i < 0) i = rs.length - 1;
+  const start = new Date(Math.max(now, new Date(rs[i].opens_at).getTime()));
+  const endIdx = n === 'season' ? rs.length : i + n;
+  const end = rs[endIdx] ? new Date(rs[endIdx].opens_at) : new Date(new Date(rs[rs.length - 1].opens_at).getTime() + (n === 'season' ? 7 : 7 * Math.max(1, endIdx - rs.length + 1)) * 864e5);
+  return [start, end];
+}
+function adWizDurUI() {
+  const ch = awzPkg === 'fantasy'
+    ? [['r1', 'جولة واحدة'], ['r4', '4 جولات'], ['season', 'الموسم']]
+    : [['w', 'أسبوع'], ['m', 'شهر'], ['m3', '3 شهور']];
+  $('awzDur').innerHTML = ch.map(([k, n]) => `<button type="button" class="btn" data-dur="${k}" style="width:auto;padding:8px 14px">${n}</button>`).join('');
+  document.querySelectorAll('#awzDur [data-dur]').forEach(b => b.onclick = () => {
+    const k = b.dataset.dur;
+    document.querySelectorAll('#awzDur [data-dur]').forEach(x => x.classList.toggle('go', x === b));
+    if (k === 'w') adWizDates(7 * 864e5); else if (k === 'm') adWizDates(30 * 864e5); else if (k === 'm3') adWizDates(91 * 864e5);
+    else { const r = adWizRounds(k === 'r1' ? 1 : k === 'r4' ? 4 : 'season'); if (r) { $('awzStart').value = adDl(r[0]); $('awzEnd').value = adDl(r[1]); adWizDurTxt(); } else adWizDates(7 * 864e5); }
+  });
+  document.querySelector('#awzDur [data-dur]').click();
+}
+/* إعلان عادي: الأماكن الفاضية بس (المحجوزة لراعي باقة مش بتظهر) */
+async function adWizPlaces() {
+  const p = AD_PKGS[awzPkg];
+  $('awzPlacesBox').classList.toggle('hidden', p.partner);
+  $('awzPkgPlaces').classList.toggle('hidden', !p.partner);
+  $('awzExclBox').classList.toggle('hidden', !p.partner);
+  if (p.partner) { $('awzPkgPlaces').innerHTML = 'أماكن الباقة: ' + p.places.map(k => `<span class="tag">${adPlName(k)}</span>`).join(' '); return; }
+  if (!awzFree) {
+    awzFree = {};
+    try {
+      const { data, error } = await sb.rpc('mgmt_ads_free_places', { p_from: new Date($('awzStart').value).toISOString(), p_to: new Date($('awzEnd').value).toISOString() });
+      if (!error && data?.places) data.places.forEach(x => { if (x.held_by) awzFree[x.key] = x.held_by; });
+    } catch (_) {}
+  }
+  const was = new Set([...document.querySelectorAll('#awzPlaces input:checked')].map(x => x.value));
   $('awzPlaces').innerHTML = AD_GROUPS.map(([g]) => {
-    const ps = (adOv?.placements || []).filter(p => adGroupOf(p.key) === g);
-    return ps.length ? `<div class="hint" style="margin:8px 0 4px">${g}</div>` + ps.map(p => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px"><input type="checkbox" value="${p.key}" onchange="adWizPlacesSum()"> ${adPlName(p.key)}${p.enabled ? '' : ' <span class="tag off">مقفول</span>'}</label>`).join('') : '';
-  }).join('');
+    const ps = (adOv?.placements || []).filter(x => adGroupOf(x.key) === g && !awzFree[x.key] && !['partner_announce', 'feed_partner'].includes(x.key));
+    return ps.length ? `<div class="hint" style="margin:8px 0 4px">${g}</div>` + ps.map(x => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px"><input type="checkbox" value="${x.key}" ${was.has(x.key) ? 'checked' : ''} onchange="adWizPlacesSum()"> ${adPlName(x.key)}${x.enabled ? '' : ' <span class="tag off">مقفول</span>'}</label>`).join('') : '';
+  }).join('') + (Object.keys(awzFree).length ? `<p class="hint" style="margin-top:8px">🔒 ${Object.keys(awzFree).length} مكان محجوز لراعي باقة في المدة دي (مش ظاهرين).</p>` : '');
   adWizPlacesSum();
-  awzStep = 1; adWizUI(); setMsg($('awzMsg'), ''); $('adWizSheet').classList.remove('hidden');
 }
 function adWizPlacesSum() {
   const n = [...document.querySelectorAll('#awzPlaces input:checked')].map(x => adPlName(x.value));
@@ -6134,86 +6215,127 @@ function adWizPlacesSum() {
 function adWizUI() {
   document.querySelectorAll('#adWizSheet [data-step]').forEach(d => d.classList.toggle('hidden', +d.dataset.step !== awzStep));
   $('awzNewSp').classList.toggle('hidden', $('awzSponsor').value !== '__new');
-  $('awzSteps').innerHTML = ['الراعي', 'الإعلان', 'المدة'].map((n, i) => `<div style="flex:1;text-align:center;font-size:12px;padding:6px;border-radius:10px;${i + 1 === awzStep ? 'background:var(--card2);font-weight:800' : 'opacity:.55'}">${i + 1}. ${n}</div>`).join('');
-  $('awzBack').style.visibility = awzStep > 1 ? 'visible' : 'hidden';
+  const p = AD_PKGS[awzPkg];
+  $('awzTitle').textContent = awzStep ? p.n : 'حملة جديدة';
+  $('awzSteps').innerHTML = ['الباقة', 'الراعي', 'الإعلان', 'المدة'].map((n, i) => `<div style="flex:1;text-align:center;font-size:12px;padding:6px;border-radius:10px;${i === awzStep ? 'background:var(--card2);font-weight:800' : 'opacity:.55'}">${i + 1}. ${n}</div>`).join('');
+  $('awzBack').style.visibility = awzStep > 0 ? 'visible' : 'hidden';
   $('awzNext').textContent = awzStep < 3 ? 'التالي' : '💾 احفظ مسودة';
-  if (awzStep === 2) adWizPreview();
+  $('awzPartnerBox').classList.toggle('hidden', !p.partner);
+  $('awzCompBox').classList.toggle('hidden', awzPkg !== 'competition');
+  $('awzFileLbl').textContent = p.needFile ? 'الصورة أو الفيديو (مطلوب — إعلان الفتحة / الإعلانات الكبيرة)' : 'الصورة أو الفيديو (اختياري)';
+  if (awzStep === 2) { adWizPreview(); if (awzPkg === 'competition' && !$('awzComp').options.length) adWizComps(); }
+  if (awzStep === 3) { adWizDurUI(); adWizPlaces(); }
 }
-$('awzSponsor').onchange = adWizUI;
-$('awzBack').onclick = () => { if (awzStep > 1) { awzStep--; adWizUI(); } };
-['awzFile', 'awzTitleIn', 'awzBody', 'awzLinkType'].forEach(id => $(id).addEventListener('input', adWizPreview));
+async function adWizComps() {
+  let rows = [];
+  try { const { data } = await sb.from('competitions').select('id,title_ar,title_en').order('starts_at', { ascending: false }).limit(200); rows = data || []; } catch (_) {}
+  $('awzComp').innerHTML = rows.length ? rows.map(c => `<option value="${c.id}">${esc(c.title_ar || c.title_en || ('#' + c.id))}</option>`).join('') : '<option value="">مفيش مسابقات لسه</option>';
+}
+$('awzSponsor').onchange = () => { adWizCat(); adWizUI(); };
+$('awzBack').onclick = () => { if (awzStep > 0) { awzStep--; adWizUI(); } };
+['awzFile', 'awzTitleIn', 'awzBody', 'awzLinkType', 'awzHead', 'awzColor'].forEach(id => $(id).addEventListener('input', adWizPreview));
 $('awzFile').addEventListener('change', adWizPreview);
+['awzStart', 'awzEnd'].forEach(id => $(id).addEventListener('change', adWizDurTxt));
 function adWizPreview() {
   const f = $('awzFile').files[0], url = f ? URL.createObjectURL(f) : '';
   const sid = $('awzSponsor').value, sp = (adOv?.sponsors || []).find(s => s.id === sid) || { name: $('awzSpName').value };
   const lf = $('awzSpLogo').files[0], logoUrl = sid === '__new' ? (lf ? URL.createObjectURL(lf) : '') : sp.logo_url;
-  const m = !f ? '<div style="width:100%;height:100%;background:#1B1B22"></div>' : f.type.startsWith('video') ? `<video src="${url}" muted autoplay loop playsinline style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${url}" style="width:100%;height:100%;object-fit:cover">`;
+  const m = !f ? `<div style="width:100%;height:100%;background:${/^#[0-9a-f]{6}/i.test($('awzColor').value.trim()) ? esc($('awzColor').value.trim()) : '#1B1B22'}"></div>` : f.type.startsWith('video') ? `<video src="${url}" muted autoplay loop playsinline style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${url}" style="width:100%;height:100%;object-fit:cover">`;
   const logo = logoUrl ? `<img src="${esc(logoUrl)}" style="width:22px;height:22px;border-radius:6px;object-fit:cover">` : '';
+  const head = AD_PKGS[awzPkg].partner ? `<div style="text-align:center;padding:10px 12px 0;font-weight:900;letter-spacing:1px">${esc($('awzHead').value.trim() || 'OFFICIAL PARTNER')}</div>` : '';
   $('awzPrev').innerHTML = `<div style="background:#121217;border-radius:16px;overflow:hidden;border:1px solid #ffffff14;color:#fff">
-    <div style="display:flex;gap:8px;align-items:center;padding:10px 12px">${logo}<b style="font-size:13px;flex:1">${esc(sp.name || 'الراعي')}</b><span style="font-size:9.5px;padding:2px 6px;border-radius:6px;background:#0008;border:1px solid #fff3;color:#ddd">إعلان</span></div>
-    <div style="aspect-ratio:16/10">${m}</div>
+    <div style="display:flex;gap:8px;align-items:center;padding:10px 12px">${logo}<b style="font-size:13px;flex:1">${esc(sp.name || 'الراعي')}</b><span style="font-size:9.5px;padding:2px 6px;border-radius:6px;background:#0008;border:1px solid #fff3;color:#ddd">${AD_PKGS[awzPkg].partner ? 'شريك' : 'إعلان'}</span></div>
+    <div style="aspect-ratio:16/10">${m}</div>${head}
     <div style="padding:10px 12px"><b style="font-size:14px">${esc($('awzTitleIn').value)}</b><div style="font-size:12px;opacity:.7">${esc($('awzBody').value)}</div></div></div>`;
 }
 /* الشكل المناسب لكل مكان: أول قالب المكان بيقبله ويناسب الملف */
-function adWizTemplateFor(p, hasFile, isVid) {
+function adWizTemplateFor(p, hasFile, isVid, partner) {
   const allowed = p.template_allowed || [];
+  if (partner && ['partner_announce', 'feed_partner'].includes(p.key)) return 'takeover';
   const pref = hasFile ? (isVid ? ['takeover', 'video', 'native', 'fullscreen', 'story', 'banner'] : ['takeover', 'banner', 'native', 'fullscreen', 'story']) : [];
   const order = [...pref, 'logo', 'title', 'text'];
   return order.find(t => !allowed.length || allowed.includes(t)) || null;
 }
+/* رسالة واضحة لخناقة الأماكن (ads_conflict من السيرفر) */
+function adConflictText(err) {
+  const m = String(err?.message || err || ''), i = m.indexOf('[');
+  if (!/ads_conflict/.test(m) || i < 0) return null;
+  let list = []; try { list = JSON.parse(m.slice(i)); } catch (_) { return 'المكان محجوز لراعي تاني في المدة دي.'; }
+  const kind = { reserved: 'محجوز لباقة', exclusive: 'حصرية كاملة لـ', category: 'نفس المجال جوه باقة' };
+  return 'مينفعش تتنشر: ' + list.slice(0, 4).map(x => `${adPlName(x.place)} — ${kind[x.kind] || x.kind} ${x.sponsor || ''}`).join(' · ') + (list.length > 4 ? ` (+${list.length - 4})` : '');
+}
 $('awzNext').onclick = async () => {
   setMsg($('awzMsg'), '');
+  const P = AD_PKGS[awzPkg];
+  if (awzStep === 0) { awzStep = 1; return adWizUI(); }
   if (awzStep === 1) {
     if ($('awzSponsor').value === '__new' && !$('awzSpName').value.trim()) return setMsg($('awzMsg'), 'اكتب اسم الراعي', 'err');
+    if (P.partner && !$('awzCat').value) return setMsg($('awzMsg'), 'اختار مجال الراعي (الباقة بتقفل مجاله)', 'err');
     awzStep = 2; return adWizUI();
   }
   if (awzStep === 2) {
     const f = $('awzFile').files[0];
     if (f && f.type.startsWith('video') && f.size > 5 * 1024 * 1024) return setMsg($('awzMsg'), 'الفيديو أكبر من 5 ميجا', 'err');
+    if (P.needFile && !f) return setMsg($('awzMsg'), 'الباقة دي محتاجة صورة أو فيديو (الإعلانات الكبيرة)', 'err');
     if ($('awzLinkType').value !== 'none' && !$('awzLink').value.trim()) return setMsg($('awzMsg'), 'اكتب اللينك', 'err');
-    if (!f && !$('awzTitleIn').value.trim() && !$('awzBody').value.trim()) return setMsg($('awzMsg'), 'ارفع صورة/فيديو أو اكتب كلام', 'err');
+    const col = $('awzColor').value.trim();
+    if (col && !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(col)) return setMsg($('awzMsg'), 'اللون لازم يبقى زي #E41E2B', 'err');
+    if (awzPkg === 'competition' && !$('awzComp').value) return setMsg($('awzMsg'), 'اختار المسابقة', 'err');
+    if (!P.partner && !f && !$('awzTitleIn').value.trim() && !$('awzBody').value.trim()) return setMsg($('awzMsg'), 'ارفع صورة/فيديو أو اكتب كلام', 'err');
     awzStep = 3; return adWizUI();
   }
   const s = $('awzStart').value, e = $('awzEnd').value;
   if (!s || !e || new Date(e) <= new Date(s)) return setMsg($('awzMsg'), 'تاريخ النهاية لازم يبقى بعد البداية', 'err');
-  { const f0 = $('awzFile').files[0];
-    const miss = [...document.querySelectorAll('#awzPlaces input:checked')].map(x => (adOv?.placements || []).find(p => p.key === x.value) || {})
-      .filter(p => !adWizTemplateFor(p, !!f0, !!f0 && f0.type.startsWith('video')));
-    if (miss.length) return setMsg($('awzMsg'), `${miss.map(p => adPlName(p.key)).join('، ')}: محتاج صورة أو فيديو — ارجع ارفع ملف أو شيل المكان ده`, 'err'); }
+  const keys = P.partner ? P.places.filter(k => (adOv?.placements || []).some(x => x.key === k)) : [...document.querySelectorAll('#awzPlaces input:checked')].map(x => x.value);
+  const f0 = $('awzFile').files[0];
+  const miss = keys.map(k => (adOv?.placements || []).find(p => p.key === k) || { key: k }).filter(p => !adWizTemplateFor(p, !!f0, !!f0 && f0.type.startsWith('video'), P.partner));
+  if (miss.length) return setMsg($('awzMsg'), `${miss.map(p => adPlName(p.key)).join('، ')}: محتاج صورة أو فيديو — ارجع ارفع ملف أو شيل المكان ده`, 'err');
   $('awzNext').disabled = true; setMsg($('awzMsg'), 'بنحفظ…');
   try {
-    // 1) الراعي
     let spId = $('awzSponsor').value, spName = '';
     if (spId === '__new') {
       spName = $('awzSpName').value.trim();
-      const p = { id: '', name: spName, active: true };
-      const lf = $('awzSpLogo').files[0];
+      const p = { id: '', name: spName, active: true }, lf = $('awzSpLogo').files[0];
       if (lf) p.logo_key = await adUpload(lf, 'sponsors');
       const { data, error } = await sb.rpc('mgmt_ad_sponsor_save', { p }); if (error) throw error;
       spId = data;
     } else spName = ((adOv?.sponsors || []).find(x => x.id === spId) || {}).name || '';
-    // 2) الحملة (مسودة) + أماكنها
-    const keys = [...document.querySelectorAll('#awzPlaces input:checked')].map(x => x.value);
+    if ($('awzCat').value) { const { error } = await sb.rpc('mgmt_ad_sponsor_category_set', { p_id: spId, p_category: $('awzCat').value }); if (error && P.partner) throw new Error('شغّل supabase_manual/ads_packages.sql الأول.'); }
     const title = $('awzTitleIn').value.trim();
-    const name = `${spName}${title ? ' · ' + title : ''} · ${fmtD(new Date(s))}`.slice(0, 120);
-    const { data: cid, error: ce } = await sb.rpc('mgmt_ad_campaign_save', { p: { id: '', sponsor_id: spId, name, status: 'draft',
+    const name = (P.partner ? `${P.n} · ${spName}` : `${spName}${title ? ' · ' + title : ''}`) + ` · ${fmtD(new Date(s))}`;
+    const { data: cid, error: ce } = await sb.rpc('mgmt_ad_campaign_save', { p: { id: '', sponsor_id: spId, name: name.slice(0, 120), status: 'draft',
       starts_at: new Date(s).toISOString(), ends_at: new Date(e).toISOString(), targets: keys.map(k => ({ placement_key: k })) } });
     if (ce) throw ce;
-    // 3) الأشكال: شكل لكل قالب محتاجينه (نفس الملف والكلام)
+    if (awzPkg !== 'normal') {
+      const { error } = await sb.rpc('mgmt_ad_campaign_package_set', { p: { id: cid, package: awzPkg, exclusive: $('awzExcl').checked, competition_id: awzPkg === 'competition' ? $('awzComp').value : '' } });
+      if (error) throw new Error('شغّل supabase_manual/ads_packages.sql الأول.');
+    }
     const f = $('awzFile').files[0], isVid = !!f && f.type.startsWith('video');
     const media = f ? await adUpload(f, 'creatives/' + cid) : '';
-    const tpls = new Set(keys.map(k => adWizTemplateFor((adOv?.placements || []).find(p => p.key === k) || {}, !!f, isVid)).filter(Boolean));
+    const tpls = new Set(keys.map(k => adWizTemplateFor((adOv?.placements || []).find(p => p.key === k) || { key: k }, !!f, isVid, P.partner)).filter(Boolean));
     if (!tpls.size) tpls.add(f ? (isVid ? 'video' : 'native') : 'text');
-    const lt = $('awzLinkType').value;
+    const lt = $('awzLinkType').value, col = $('awzColor').value.trim();
     for (const t of tpls) {
       const p = { id: '', campaign_id: cid, template: t, lang: 'any', title, body: $('awzBody').value.trim(), link_type: lt, link: lt === 'none' ? '' : $('awzLink').value.trim(), active: true, sound: true };
       if (media && !['logo', 'title', 'text'].includes(t)) p.media_key = media;
       if (t === 'takeover') { p.close_mode = 'x_after'; p.duration_s = '5'; p.close_after_s = '0'; }
+      if (P.partner && t === 'takeover') {
+        p.title = $('awzHead').value.trim(); p.bg_color = col;
+        p.layout = { blocks: [], partner: { scope: P.scope, ...(awzPkg === 'competition' ? { competition_id: $('awzComp').value } : {}) } };
+      }
+      if (P.partner && t === 'title') {
+        p.title = '';   // "برعاية" + اللوجو + الاسم
+        if (awzPkg === 'official') p.layout = { blocks: [], hero: ['pill', 'strip', ...(col ? ['color'] : [])], ...(col ? { brand: col } : {}) };
+      }
       const { error } = await sb.rpc('mgmt_ad_creative_save', { p }); if (error) throw error;
     }
-    closeSheet('adWizSheet'); await loadAds();
+    let warn = '';
+    try { const { data } = await sb.rpc('mgmt_ads_check', { p_campaign: cid }); if (Array.isArray(data) && data.length) warn = adConflictText({ message: 'ads_conflict ' + JSON.stringify(data) }); } catch (_) {}
+    await loadAds();
+    if (warn) { setMsg($('awzMsg'), 'اتحفظت مسودة ✓ — بس ' + warn, 'err'); $('awzNext').disabled = false; return; }
+    closeSheet('adWizSheet');
     if ($('awzAdv').checked) adCampOpen(cid);
-  } catch (err) { setMsg($('awzMsg'), errText(err), 'err'); }
+  } catch (err) { setMsg($('awzMsg'), adConflictText(err) || errText(err), 'err'); }
   $('awzNext').disabled = false;
 };
 
@@ -6367,7 +6489,7 @@ $('acSave').onclick = async () => {
 };
 async function adCampStatus(id, status) {
   const { error } = await sb.rpc('mgmt_ad_campaign_save', { p: { id, status } });
-  if (error) return alert(errText(error)); loadAds();
+  if (error) { alert(adConflictText(error) || errText(error)); return loadAds(); } loadAds();
 }
 async function adDelete(kind, id, after) {
   if (!confirm(kind === 'campaign' ? 'تمسح الحملة دي بكل أشكالها وأرقامها؟' : kind === 'sponsor' ? 'تمسح الراعي ده؟ (لازم مايبقاش ليه حملات)' : 'تمسح الشكل ده؟')) return;
