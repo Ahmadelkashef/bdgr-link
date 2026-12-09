@@ -6186,8 +6186,8 @@ $('apSave').onclick = async () => {
 const AD_PKGS = {
   official: { n: '⭐ الراعي الرسمي (حصري)', d: 'الأبلكيشن كله: إعلان شراكة + إعلان الفتحة + الهيرو + كروت الرياضات + الفانتازي (العنوان، الترتيب، لوحة الملعب، كارت ملخص الجولة)', partner: true, scope: 'app', needFile: true,
     places: ['partner_announce', 'event_app_open', 'home_hero', 'home_sports', 'fantasy_title', 'fantasy_leaderboard', 'fantasy_pitch_board', 'fantasy_recap_card'] },   // login_partner شيلناه: مفيش إعلان في شاشة الدخول (الأونر 9 ديسمبر)
-  fantasy: { n: '⚽ راعي الفانتازي', d: 'إعلان شراكة في الفانتازي + "برعاية" في العنوان وعنوان الجولة + الترتيب', partner: true, scope: 'fantasy', needFile: true,
-    places: ['partner_announce', 'fantasy_title', 'fantasy_round_title', 'fantasy_leaderboard'] },   // event_squad_saved + event_round_recap شيلناهم: الإعلانات الكاملة مقفولة (الأونر 9 ديسمبر)
+  fantasy: { n: '⚽ راعي الفانتازي', d: 'إعلان شراكة في الفانتازي + "برعاية" في صفحة الفانتازي + الترتيب', partner: true, scope: 'fantasy', needFile: true,
+    places: ['partner_announce', 'fantasy_title', 'fantasy_leaderboard'] },   // fantasy_round_title اتقفل (الأونر 9 ديسمبر)   // event_squad_saved + event_round_recap شيلناهم: الإعلانات الكاملة مقفولة (الأونر 9 ديسمبر)
   competition: { n: '🏆 راعي مسابقة', d: 'إعلان شراكة لمسابقة واحدة (+ لوجو عليها لما نعمل صفحة المسابقات)', partner: true, scope: 'competition', needFile: false, places: ['partner_announce'] },
   normal: { n: '📣 إعلان عادي', d: 'إنت بتختار الأماكن (الفاضية بس)', partner: false, places: [] },
 };
@@ -6247,7 +6247,9 @@ async function adWizPlaces() {
   $('awzPlacesBox').classList.toggle('hidden', p.partner);
   $('awzPkgPlaces').classList.toggle('hidden', !p.partner);
   $('awzExclBox').classList.toggle('hidden', !p.partner);
-  if (p.partner) { $('awzPkgPlaces').innerHTML = 'أماكن الباقة: ' + p.places.map(k => `<span class="tag">${adPlName(k)}</span>`).join(' '); return; }
+  // أماكن مقفولة (enabled = false) مش بتتعرض ولا بتتحجز (الأونر 9 ديسمبر: الويزارد مايعرضش مكان مقفول)
+  const plOn = k => (adOv?.placements || []).some(x => x.key === k && x.enabled !== false);
+  if (p.partner) { $('awzPkgPlaces').innerHTML = 'أماكن الباقة: ' + p.places.filter(plOn).map(k => `<span class="tag">${adPlName(k)}</span>`).join(' '); return; }
   if (!awzFree) {
     awzFree = {};
     try {
@@ -6257,7 +6259,7 @@ async function adWizPlaces() {
   }
   const was = new Set([...document.querySelectorAll('#awzPlaces input:checked')].map(x => x.value));
   $('awzPlaces').innerHTML = AD_GROUPS.map(([g]) => {
-    const ps = (adOv?.placements || []).filter(x => adGroupOf(x.key) === g && !awzFree[x.key] && !['partner_announce', 'feed_partner'].includes(x.key));
+    const ps = (adOv?.placements || []).filter(x => adGroupOf(x.key) === g && x.enabled !== false && !awzFree[x.key] && !['partner_announce', 'feed_partner'].includes(x.key));
     return ps.length ? `<div class="hint" style="margin:8px 0 4px">${g}</div>` + ps.map(x => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px"><input type="checkbox" value="${x.key}" ${was.has(x.key) ? 'checked' : ''} onchange="adWizPlacesSum()"> ${adPlName(x.key)}${x.enabled ? '' : ' <span class="tag off">مقفول</span>'}</label>`).join('') : '';
   }).join('') + (Object.keys(awzFree).length ? `<p class="hint" style="margin-top:8px">🔒 ${Object.keys(awzFree).length} مكان محجوز لراعي باقة في المدة دي (مش ظاهرين).</p>` : '');
   adWizPlacesSum();
@@ -6346,7 +6348,7 @@ $('awzNext').onclick = async () => {
   }
   const s = $('awzStart').value, e = $('awzEnd').value;
   if (!s || !e || new Date(e) <= new Date(s)) return setMsg($('awzMsg'), 'تاريخ النهاية لازم يبقى بعد البداية', 'err');
-  const keys = P.partner ? P.places.filter(k => (adOv?.placements || []).some(x => x.key === k)) : [...document.querySelectorAll('#awzPlaces input:checked')].map(x => x.value);
+  const keys = P.partner ? P.places.filter(k => (adOv?.placements || []).some(x => x.key === k && x.enabled !== false)) : [...document.querySelectorAll('#awzPlaces input:checked')].map(x => x.value);
   const f0 = $('awzFile').files[0];
   const miss = keys.map(k => (adOv?.placements || []).find(p => p.key === k) || { key: k }).filter(p => !adWizTemplateFor(p, !!f0, !!f0 && f0.type.startsWith('video'), P.partner));
   if (miss.length) return setMsg($('awzMsg'), `${miss.map(p => adPlName(p.key)).join('، ')}: محتاج صورة أو فيديو — ارجع ارفع ملف أو شيل المكان ده`, 'err');
