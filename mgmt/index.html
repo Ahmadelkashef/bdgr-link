@@ -1682,6 +1682,12 @@
       <label class="fl2" style="margin-top:0">اسم الشريك</label><input id="apSpName" class="in" maxlength="80">
       <label class="fl2">اللوجو (مربع)</label><input type="file" id="apSpLogo" accept="image/png,image/jpeg,image/webp" class="in" style="padding:9px">
     </div>
+    <label class="fl2">الشراكة على إيه؟</label>
+    <select id="apScope" class="in"><option value="app">الأبلكيشن كله (أول ما يفتح)</option><option value="fantasy">الفانتازي (أول ما يدخل الفانتازي)</option><option value="competitions_all">كل المسابقات (أول ما يدخل المسابقات)</option><option value="competition">مسابقة واحدة</option></select>
+    <div id="apCompBox" class="hidden" style="margin-top:6px">
+      <select id="apComp" class="in"></select>
+      <p class="hint" style="margin:4px 0 0">صفحة المسابقة الواحدة لسه بتتعمل — الشراكة دي هتبدأ تظهر لما نخلّصها.</p>
+    </div>
     <label class="fl2">العنوان الكبير</label><input id="apHead" class="in" maxlength="40" placeholder="فاضي = OFFICIAL PARTNER / الشريك الرسمي">
     <label class="fl2">سطر صغير</label><input id="apSub" class="in" maxlength="120" placeholder="زي: مع بعض الموسم ده">
     <label class="fl2">الخلفية: صورة أو فيديو (اختياري)</label>
@@ -6027,12 +6033,23 @@ function adPartnerOpen(id) {
   const z = n => String(n).padStart(2, '0'), dl = d => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
   $('apStart').value = dl(apCamp ? new Date(apCamp.starts_at) : new Date()); $('apEnd').value = dl(apCamp ? new Date(apCamp.ends_at) : new Date(Date.now() + 90 * 864e5));
   $('apFeed').checked = apCamp ? (apCamp.targets || []).some(t => t.placement_key === 'feed_partner') : true;
+  const pl = cr.layout?.partner || {};
+  $('apScope').value = ['app', 'fantasy', 'competitions_all', 'competition'].includes(pl.scope) ? pl.scope : 'app';
+  apComps(pl.competition_id);
   $('apTitle').textContent = apCamp ? '🤝 تعديل الشراكة' : '🤝 إعلان شراكة';
   $('apSave').textContent = apCamp && apCamp.status !== 'draft' ? '💾 احفظ' : '💾 احفظ مسودة';
   apUI(); setMsg($('apMsg'), ''); $('adPartnerSheet').classList.remove('hidden');
 }
+async function apComps(sel) {
+  $('apComp').innerHTML = '<option value="">…</option>';
+  let rows = [];
+  try { const { data } = await sb.from('competitions').select('id,title_ar,title_en').order('starts_at', { ascending: false }).limit(200); rows = data || []; } catch (_) {}
+  $('apComp').innerHTML = rows.length ? rows.map(c => `<option value="${c.id}">${esc(c.title_ar || c.title_en || ('#' + c.id))}</option>`).join('') : '<option value="">مفيش مسابقات لسه</option>';
+  if (sel) { if (![...$('apComp').options].some(o => o.value === String(sel))) $('apComp').insertAdjacentHTML('afterbegin', `<option value="${esc(String(sel))}">#${esc(String(sel))}</option>`); $('apComp').value = String(sel); }
+}
 function apUI() {
   $('apNewSp').classList.toggle('hidden', $('apSponsor').value !== '__new');
+  $('apCompBox').classList.toggle('hidden', $('apScope').value !== 'competition');
   const sid = $('apSponsor').value, sp = (adOv?.sponsors || []).find(s => s.id === sid) || { name: $('apSpName').value };
   const lf = $('apSpLogo').files[0], logo = sid === '__new' ? (lf ? URL.createObjectURL(lf) : '') : sp.logo_url;
   const f = $('apFile').files[0], cr = (apCamp?.creatives || []).find(x => x.template === 'takeover') || {};
@@ -6051,7 +6068,7 @@ function apUI() {
       ${lt !== 'none' ? `<div style="margin-top:12px;background:#fff;color:#000;border-radius:10px;padding:7px;font-size:12px;font-weight:800">${esc($('apCta').value || 'اعرف أكتر')}</div>` : ''}
     </div></div>`;
 }
-['apSponsor', 'apSpName', 'apSpLogo', 'apFile', 'apColor', 'apHead', 'apSub', 'apLinkType', 'apCta'].forEach(i => { $(i).addEventListener('input', apUI); $(i).addEventListener('change', apUI); });
+['apSponsor', 'apScope', 'apSpName', 'apSpLogo', 'apFile', 'apColor', 'apHead', 'apSub', 'apLinkType', 'apCta'].forEach(i => { $(i).addEventListener('input', apUI); $(i).addEventListener('change', apUI); });
 $('apSave').onclick = async () => {
   setMsg($('apMsg'), '');
   const lt = $('apLinkType').value, link = $('apLink').value.trim(), col = $('apColor').value.trim();
@@ -6062,6 +6079,8 @@ $('apSave').onclick = async () => {
   if (!s || !e || new Date(e) <= new Date(s)) return setMsg($('apMsg'), 'تاريخ النهاية لازم يبقى بعد البداية', 'err');
   const f = $('apFile').files[0];
   if (f && f.type.startsWith('video') && f.size > 5 * 1024 * 1024) return setMsg($('apMsg'), 'الفيديو أكبر من 5 ميجا', 'err');
+  const scope = $('apScope').value, comp = $('apComp').value;
+  if (scope === 'competition' && !comp) return setMsg($('apMsg'), 'اختار المسابقة', 'err');
   $('apSave').disabled = true; setMsg($('apMsg'), 'بنحفظ…');
   try {
     let spId = $('apSponsor').value, spName = '';
@@ -6078,7 +6097,8 @@ $('apSave').onclick = async () => {
     const { data: cid, error: ce } = await sb.rpc('mgmt_ad_campaign_save', { p: cp }); if (ce) throw ce;
     const cr = (apCamp?.creatives || []).find(x => x.template === 'takeover');
     const p = { id: cr?.id || '', campaign_id: cid || apCamp?.id, template: 'takeover', lang: 'any', title: $('apHead').value.trim(), body: $('apSub').value.trim(),
-      cta_text: $('apCta').value.trim(), link_type: lt, link: lt === 'none' ? '' : link, bg_color: col, active: true, sound: true };
+      cta_text: $('apCta').value.trim(), link_type: lt, link: lt === 'none' ? '' : link, bg_color: col, active: true, sound: true,
+      layout: { blocks: [], partner: { scope, ...(scope === 'competition' ? { competition_id: comp } : {}) } } };
     if (!cr) { p.close_mode = 'x'; p.duration_s = '5'; p.close_after_s = '0'; }
     if (f) { p.media_key = await adUpload(f, 'creatives/' + (cid || apCamp.id)); }
     const { error } = await sb.rpc('mgmt_ad_creative_save', { p }); if (error) throw error;
