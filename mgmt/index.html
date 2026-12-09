@@ -6261,8 +6261,11 @@ function adConflictText(err) {
   const m = String(err?.message || err || ''), i = m.indexOf('[');
   if (!/ads_conflict/.test(m) || i < 0) return null;
   let list = []; try { list = JSON.parse(m.slice(i)); } catch (_) { return 'المكان محجوز لراعي تاني في المدة دي.'; }
-  const kind = { reserved: 'محجوز لباقة', exclusive: 'حصرية كاملة لـ', category: 'نفس المجال جوه باقة' };
-  return 'مينفعش تتنشر: ' + list.slice(0, 4).map(x => `${adPlName(x.place)} — ${kind[x.kind] || x.kind} ${x.sponsor || ''}`).join(' · ') + (list.length > 4 ? ` (+${list.length - 4})` : '');
+  const day = v => { try { const d = new Date(v); return isNaN(d) ? '' : ` لحد يوم ${d.getDate()}/${d.getMonth() + 1}`; } catch (_) { return ''; } };
+  const line = x => x.kind === 'category' ? `فيه راعي من نفس المجال (${x.sponsor || ''}) شغال في الباقة دي${day(x.until)} — "${adPlName(x.place)}"`
+    : x.kind === 'exclusive' ? `"${adPlName(x.place)}" جوه باقة حصرية لـ ${x.sponsor || ''}${day(x.until)}`
+    : `المكان "${adPlName(x.place)}" محجوز لـ ${x.sponsor || ''}${day(x.until)}`;
+  return 'مينفعش تتنشر: ' + list.slice(0, 3).map(line).join(' · ') + (list.length > 3 ? ` (+${list.length - 3})` : '');
 }
 $('awzNext').onclick = async () => {
   setMsg($('awzMsg'), '');
