@@ -5941,7 +5941,7 @@ const adPlName = k => esc(adPl(k)?.notes || k);
 const ctr = (i, c) => i ? ((c / i) * 100).toFixed(1) + '%' : '—';
 
 // صفحة "جرّب باقتك" (partners/demo): سويتش لكل مكان (app_settings.ads_demo_places)
-const AD_DEMO_PL = [['login_partner', 'سطر الشريك في شاشة الدخول (مقفول: مفيش إعلان في الدخول)'], ['hero_line', 'الهيرو: السطر الصغير'], ['hero_corner', 'الهيرو: ركن "برعاية"'], ['hero_strip', 'الهيرو: شريط "الشريك الرسمي"'], ['home_sports', 'كروت الرياضات: by + اللوجو']];
+const AD_DEMO_PL = [['login_partner', 'سطر الشريك في شاشة الدخول (مقفول: مفيش إعلان في الدخول)'], ['hero_line', 'الهيرو: السطر الصغير'], ['hero_corner', 'الهيرو: ركن "برعاية"'], ['hero_strip', 'الهيرو: شريط "الشريك الرسمي"'], ['home_sports', 'كروت الرياضات: by + اللوجو'], ['fantasy_title', 'الفانتازي: سطر برعاية تحت العنوان'], ['fantasy_leaderboard', 'الترتيب: سطر برعاية'], ['fantasy_pitch_board', 'لوحة LED حوالين الملعب'], ['fantasy_recap_card', 'كارت ملخص الجولة: برعاية + اللوجو']];
 async function adDemoPlLoad() {
   const box = $('adDemoPlList'); box.textContent = '…';
   const { data, error } = await sb.rpc('ads_demo_places');
@@ -6184,8 +6184,8 @@ $('apSave').onclick = async () => {
 
 /* ＋ حملة جديدة (باقات، الأونر 9 ديسمبر): الباقة ← الراعي ← الإعلان ← المدة (مسودة) */
 const AD_PKGS = {
-  official: { n: '⭐ الراعي الرسمي', d: 'الأبلكيشن كله: إعلان شراكة + كارت الهيرو + إعلان الفتحة + كروت الرياضات', partner: true, scope: 'app', needFile: true,
-    places: ['partner_announce', 'home_hero', 'event_app_open', 'home_sports'] },   // login_partner شيلناه: مفيش إعلان في شاشة الدخول (الأونر 9 ديسمبر)
+  official: { n: '⭐ الراعي الرسمي (حصري)', d: 'الأبلكيشن كله: إعلان شراكة + إعلان الفتحة + الهيرو + كروت الرياضات + الفانتازي (العنوان، الترتيب، لوحة الملعب، كارت ملخص الجولة)', partner: true, scope: 'app', needFile: true,
+    places: ['partner_announce', 'event_app_open', 'home_hero', 'home_sports', 'fantasy_title', 'fantasy_leaderboard', 'fantasy_pitch_board', 'fantasy_recap_card'] },   // login_partner شيلناه: مفيش إعلان في شاشة الدخول (الأونر 9 ديسمبر)
   fantasy: { n: '⚽ راعي الفانتازي', d: 'إعلان شراكة في الفانتازي + "برعاية" في العنوان وعنوان الجولة + الترتيب', partner: true, scope: 'fantasy', needFile: true,
     places: ['partner_announce', 'fantasy_title', 'fantasy_round_title', 'fantasy_leaderboard'] },   // event_squad_saved + event_round_recap شيلناهم: الإعلانات الكاملة مقفولة (الأونر 9 ديسمبر)
   competition: { n: '🏆 راعي مسابقة', d: 'إعلان شراكة لمسابقة واحدة (+ لوجو عليها لما نعمل صفحة المسابقات)', partner: true, scope: 'competition', needFile: false, places: ['partner_announce'] },
@@ -6306,6 +6306,9 @@ function adWizPreview() {
 function adWizTemplateFor(p, hasFile, isVid, partner) {
   const allowed = p.template_allowed || [];
   if (partner && ['partner_announce', 'feed_partner'].includes(p.key)) return 'takeover';
+  // رعاية الفانتازي (الباقة الحصرية): سطر برعاية / اللوجو على اللوحة — مش ملف الراعي الكبير
+  const SPONSOR_TPL = { fantasy_title: 'title', fantasy_leaderboard: 'logo', fantasy_pitch_board: 'logo', fantasy_recap_card: 'logo' };
+  if (partner && SPONSOR_TPL[p.key] && (!allowed.length || allowed.includes(SPONSOR_TPL[p.key]))) return SPONSOR_TPL[p.key];
   const pref = hasFile ? (isVid ? ['takeover', 'video', 'native', 'fullscreen', 'story', 'banner'] : ['takeover', 'banner', 'native', 'fullscreen', 'story']) : [];
   const order = [...pref, 'logo', 'title', 'text'];
   return order.find(t => !allowed.length || allowed.includes(t)) || null;
