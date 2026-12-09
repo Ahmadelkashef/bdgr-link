@@ -5932,7 +5932,7 @@ const adPlName = k => esc(adPl(k)?.notes || k);
 const ctr = (i, c) => i ? ((c / i) * 100).toFixed(1) + '%' : '—';
 
 // صفحة "جرّب باقتك" (partners/demo): سويتش لكل مكان (app_settings.ads_demo_places)
-const AD_DEMO_PL = [['login_partner', 'سطر الشريك في شاشة الدخول'], ['hero_line', 'الهيرو: السطر الصغير'], ['hero_corner', 'الهيرو: ركن "برعاية"'], ['hero_strip', 'الهيرو: شريط "الشريك الرسمي"'], ['home_sports', 'كروت الرياضات: by + اللوجو']];
+const AD_DEMO_PL = [['login_partner', 'سطر الشريك في شاشة الدخول (مقفول: مفيش إعلان في الدخول)'], ['hero_line', 'الهيرو: السطر الصغير'], ['hero_corner', 'الهيرو: ركن "برعاية"'], ['hero_strip', 'الهيرو: شريط "الشريك الرسمي"'], ['home_sports', 'كروت الرياضات: by + اللوجو']];
 async function adDemoPlLoad() {
   const box = $('adDemoPlList'); box.textContent = '…';
   const { data, error } = await sb.rpc('ads_demo_places');
@@ -6150,8 +6150,8 @@ $('apSave').onclick = async () => {
 
 /* ＋ حملة جديدة (باقات، الأونر 9 ديسمبر): الباقة ← الراعي ← الإعلان ← المدة (مسودة) */
 const AD_PKGS = {
-  official: { n: '⭐ الراعي الرسمي', d: 'الأبلكيشن كله: إعلان شراكة + كارت الهيرو + إعلان الفتحة + شاشة الدخول + كروت الرياضات', partner: true, scope: 'app', needFile: true,
-    places: ['partner_announce', 'home_hero', 'event_app_open', 'login_partner', 'home_sports'] },
+  official: { n: '⭐ الراعي الرسمي', d: 'الأبلكيشن كله: إعلان شراكة + كارت الهيرو + إعلان الفتحة + كروت الرياضات', partner: true, scope: 'app', needFile: true,
+    places: ['partner_announce', 'home_hero', 'event_app_open', 'home_sports'] },   // login_partner شيلناه: مفيش إعلان في شاشة الدخول (الأونر 9 ديسمبر)
   fantasy: { n: '⚽ راعي الفانتازي', d: 'إعلان شراكة في الفانتازي + "برعاية" + بعد حفظ التشكيلة + ملخص الجولة + الترتيب', partner: true, scope: 'fantasy', needFile: true,
     places: ['partner_announce', 'fantasy_title', 'fantasy_round_title', 'event_squad_saved', 'event_round_recap', 'fantasy_leaderboard'] },
   competition: { n: '🏆 راعي مسابقة', d: 'إعلان شراكة لمسابقة واحدة (+ لوجو عليها لما نعمل صفحة المسابقات)', partner: true, scope: 'competition', needFile: false, places: ['partner_announce'] },
@@ -6526,7 +6526,7 @@ async function adDelete(kind, id, after) {
 /* ─── 🧪 تجريبي 2 ─── */
 const D2_FILES = [
   { k: 'logo', name: 'لوجو صغير (مربع)', size: '512×512 بكسل · PNG (يفضّل خلفية شفافة) · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
-    where: 'سطر "برعاية" في الهوم والفانتازي · شارة "by" على كروت الرياضات في الهوم والمسابقات · جنب جوايز الجولة · الترتيب · كل اللعيبة · إحصائياتي · كارت البادجر · شاشة الدخول · دايرة الستوري · لوحة الملعب (لو مفيش صورة LED)' },
+    where: 'سطر "برعاية" في الهوم والفانتازي · شارة "by" على كروت الرياضات في الهوم والمسابقات · جنب جوايز الجولة · الترتيب · كل اللعيبة · إحصائياتي · كارت البادجر · دايرة الستوري · لوحة الملعب (لو مفيش صورة LED)' },
   { k: 'banner', name: 'صورة بانر عريضة', size: '1280×400 بكسل (3.2 : 1) · JPG/WebP · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
     where: 'فوق صفحة المسابقات · الدوريات · إحصائياتي · بروفايلي · بعد حفظ الفريق · بانر الهوم على الكمبيوتر' },
   { k: 'led', name: 'صورة لوحة الملعب (LED)', size: '1600×200 بكسل (8 : 1) · JPG/PNG · أقل من 5 ميجا', accept: 'image/png,image/jpeg,image/webp',
