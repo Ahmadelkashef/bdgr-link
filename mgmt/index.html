@@ -1561,6 +1561,14 @@
         <p class="hint" id="adOpenMsg">بيبدأ صامت وجنبه 🔊 · مرة في اليوم بالكتير (الحد اليومي من صفحة الأماكن) · مش في أول فتحة بعد التسجيل · لو الراعي مابعتش فيديو ولا صورة: شاشة "BDGR × الراعي".</p>
       </details>
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="adSponsorLbl" onchange="adSponsorLblSet(this)"> علامة "إعلان" على رعاية الهوم (الهيرو + "by" على كروت الرياضات) <span class="hint" style="margin:0">(مقفولة = "برعاية" / "الشريك الرسمي" بس)</span></label>
+      <div class="card" id="adRqCard" style="margin-top:10px;padding:12px">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b style="font-size:14px">📨 طلبات الرعاة <span class="tag" id="adRqNew" style="display:none"></span></b>
+          <select id="adRqFilter" class="in" style="width:auto;margin:0;padding:6px 8px;font-size:12.5px" onchange="adRqRender()"><option value="open">المفتوحة</option><option value="all">الكل</option><option value="sent">مستنية ردك</option><option value="live">اتنشرت</option></select></div>
+        <div style="display:flex;gap:6px;margin-top:8px"><input id="adRqName" class="in" maxlength="60" placeholder="اسم الراعي (للدعوة)" style="flex:1;margin:0"><button class="btn go" style="margin:0" onclick="adRqInvite()">＋ دعوة</button></div>
+        <div id="adRqLink" class="hint" style="margin-top:6px"></div>
+        <div id="adRqList" style="margin-top:8px"></div>
+        <button class="btn" style="width:100%;margin-top:8px;font-size:12px;opacity:.75" onclick="adRqCleanup()">🧹 امسح ملفات الطلبات القديمة (مرفوضة / خلصت / اتنشرت من 7 أيام)</button>
+      </div>
       <p class="aw-sum" id="adSimpleSum"></p>
       <div id="adSimpleCamps"></div>
       <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">🧪 حملات تجريبية</summary><div id="adSimpleDemo"></div></details>
@@ -1837,6 +1845,20 @@
     <button class="btn primary" id="asSave">حفظ</button>
     <button class="btn warn" id="asDel" style="width:100%;margin-top:8px">🗑 امسح الراعي</button>
     <div id="asMsg" class="msg"></div>
+  </div>
+</div>
+<!-- 📨 طلب راعي -->
+<div id="adRqSheet" class="overlay hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="arTitle">طلب راعي</h2><button class="icon-btn" onclick="closeSheet('adRqSheet')">✕</button></div>
+    <div id="arBody"></div>
+    <div id="arActs">
+      <label class="fl2">يبدأ من (بيشتغل لوحده في الميعاد ده)</label><input id="arStart" type="datetime-local" class="in">
+      <button class="btn go" style="width:100%" id="arPublish" onclick="adRqPublish()">✅ نشر</button>
+      <label class="fl2">ملاحظة للراعي (بيشوفها على نفس اللينك)</label><textarea id="arNote" class="in" maxlength="500" rows="2"></textarea>
+      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="adRqStatus('changes')">↩️ رجّع للتعديل</button><button class="btn" style="flex:1" onclick="adRqStatus('rejected')">✖ ارفض</button></div>
+    </div>
+    <div id="arMsg" class="msg"></div>
   </div>
 </div>
 <!-- 📣 حملة -->
@@ -6018,9 +6040,114 @@ async function adSponsorLblSet(el) {
   el.disabled = false;
   if (error) { el.checked = !el.checked; alert(errText(error) + (/function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_sponsor_label.sql الأول' : '')); }
 }
+// 📨 طلبات الرعاة (self-serve, 9 Dec): دعوة بلينك خاص → الراعي يجهّز → إنت تراجع وتنشر
+const AR_ST = { invited: ['📩 اتبعتله اللينك', ''], draft: ['✏️ بيجهّز', ''], sent: ['🟢 مستني ردك', 'go'], changes: ['↩️ رجعناه للتعديل', ''], live: ['✅ اتنشر', ''], rejected: ['✖ مرفوض', ''], expired: ['⌛ اللينك خلص', ''], revoked: ['⛔ ملغي', ''] };
+const AR_CAT = { drinks: 'مشروبات', telecom: 'اتصالات', banks: 'بنوك وفلوس', food: 'أكل', sportswear: 'ملابس رياضية', sports_venue: 'ملاعب وأكاديميات', tech: 'موبايلات وتكنولوجيا', cars: 'عربيات', other: 'تانية' };
+const AR_DUR = { '1m': 'شهر', '3m': '3 شهور', season: 'الموسم' };
+let adRqRows = [], adRqCur = null;
+const adRqUrl = tok => `https://ahmadelkashef.github.io/bdgr-link/partners/demo/?t=${tok}`;
+async function adRqEdge(body) {
+  const { data, error } = await sb.functions.invoke('ads-request', { body });
+  if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(m); }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+async function adRqLoad() {
+  const { data, error } = await sb.rpc('mgmt_ad_requests');
+  if (error) { $('adRqList').innerHTML = `<p class="hint">${esc(errText(error))}${/function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_selfserve.sql الأول' : ''}</p>`; return; }
+  adRqRows = data || []; adRqRender();
+}
+function adRqRender() {
+  const f = $('adRqFilter').value, open = ['invited', 'draft', 'sent', 'changes'];
+  const rows = adRqRows.filter(r => f === 'all' || (f === 'open' ? open.includes(r.status) : r.status === f));
+  const n = adRqRows.filter(r => r.status === 'sent').length;
+  $('adRqNew').style.display = n ? '' : 'none'; $('adRqNew').textContent = n + ' جديد';
+  $('adRqList').innerHTML = rows.map(r => { const st = AR_ST[r.status] || [r.status, ''];
+    return `<div style="display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0">
+      <div style="flex:1;min-width:0"><b style="font-size:13.5px">${esc(r.name || r.sponsor)}</b><div class="hint" style="margin:2px 0 0">${st[0]}${r.duration ? ' · ' + AR_DUR[r.duration] : ''} · لحد ${fmtD(new Date(r.expires_at))}</div></div>
+      ${r.id && ['sent', 'changes', 'draft', 'live', 'rejected'].includes(r.status) ? `<button class="btn ${st[1]}" style="margin:0;padding:6px 10px;font-size:12.5px" onclick="adRqOpen('${r.id}')">افتح</button>` : ''}
+      ${['invited', 'draft', 'changes', 'sent'].includes(r.status) ? `<button class="btn" style="margin:0;padding:6px 10px;font-size:12.5px" onclick="adRqRevoke('${r.invite_id}')">إلغاء</button>` : ''}</div>`; }).join('') || '<p class="hint">مفيش طلبات هنا.</p>';
+}
+async function adRqInvite() {
+  const name = $('adRqName').value.trim();
+  if (!name) return alert('اكتب اسم الراعي');
+  const { data, error } = await sb.rpc('mgmt_ad_invite_create', { p_name: name });
+  if (error) return alert(errText(error));
+  const url = adRqUrl(data.token);
+  $('adRqName').value = '';
+  $('adRqLink').innerHTML = `اللينك (بيظهر مرة واحدة بس، انسخه دلوقتي) — شغال لحد ${fmtD(new Date(data.expires_at))}:<br><input class="in" readonly value="${esc(url)}" onclick="this.select()" style="direction:ltr;font-size:12px;margin:4px 0">
+    <div style="display:flex;gap:6px"><button class="btn" style="flex:1;margin:0" onclick="navigator.clipboard.writeText('${url}').then(()=>this.textContent='اتنسخ ✓')">📋 انسخ</button>
+    <a class="btn" style="flex:1;margin:0;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('جهّز حملتك على BDGR من هنا: ' + url)}">واتساب</a></div>`;
+  adRqLoad();
+}
+async function adRqRevoke(id) {
+  if (!confirm('إلغاء اللينك؟ الراعي مش هيقدر يفتحه تاني.')) return;
+  const { error } = await sb.rpc('mgmt_ad_invite_revoke', { p_id: id });
+  if (error) return alert(errText(error));
+  adRqLoad();
+}
+async function adRqOpen(id) {
+  $('arMsg').textContent = ''; $('arBody').innerHTML = '…'; $('adRqSheet').classList.remove('hidden');
+  const { data: r, error } = await sb.rpc('mgmt_ad_request_get', { p_id: id });
+  if (error) { $('arBody').textContent = errText(error); return; }
+  adRqCur = r;
+  const d = r.data || {}, c = d.contact || {}, files = r.files || {};
+  const have = { name: !!d.name, category: !!d.category, logo: !!files.logo, contact: !!(c.name && (c.email || c.phone)), look: !!d.look, line: !!d.line, open: !!files.open, headline: !!d.headline, color: !!d.color, link: !!d.link };
+  const NEED_N = { name: 'اسم البراند', category: 'المجال', logo: 'اللوجو', contact: 'بيانات التواصل', look: 'شكل الهيرو', line: 'الجملة', open: 'فيديو/صورة الفتح', headline: 'عنوان الشراكة', color: 'اللون', link: 'اللينك' };
+  const LOOK_N = { hero_line: 'السطر الصغير', hero_corner: 'ركن "برعاية"', hero_strip: 'شريط "الشريك الرسمي"' };
+  $('arTitle').textContent = '📨 ' + (d.name || r.sponsor);
+  $('arBody').innerHTML = `
+    <p class="hint">${(AR_ST[r.status] || [r.status])[0]} · ${r.package === 'official' ? 'الشريك الرسمي (حصري)' : esc(r.package || '')} · ${AR_DUR[r.duration] || '—'}${d.start_wish ? ' · عايز يبدأ ' + esc(d.start_wish) : ''}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${(r.need || []).map(n => `<span class="tag" style="${have[n.k] ? '' : (n.req ? 'background:#5a1a1a' : 'opacity:.6')}">${have[n.k] ? '✔' : (n.req ? '✱' : '–')} ${NEED_N[n.k] || n.k}</span>`).join('')}</div>
+    <div class="hint" style="line-height:1.8">المجال: ${esc(AR_CAT[d.category] || '—')} · الهيرو: ${esc(LOOK_N[d.look] || '—')} · الجملة: ${esc(d.line || '—')} · عنوان الشراكة: ${esc(d.headline || '—')} · اللون: ${esc(d.color || '—')}<br>
+      اللينك: ${d.link ? `<a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer">${esc(d.link)}</a>` : '—'}<br>
+      التواصل: ${esc(c.name || '—')} · <span style="direction:ltr;unicode-bidi:isolate">${esc(c.email || '')} ${esc(c.phone || '')}</span><br>
+      الأماكن: ${(Array.isArray(d.places) ? d.places : r.places || []).map(k => adPlName(k)).join('، ')}<br>
+      ${(d.extras || []).length || d.extra_text ? `طلب إضافة: ${(d.extras || []).map(k => adPlName(k)).join('، ')} ${esc(d.extra_text || '')}` : ''}</div>
+    <div id="arFiles" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><span class="hint">الملفات…</span></div>`;
+  const tomorrow = new Date(Date.now() + 864e5); tomorrow.setHours(0, 0, 0, 0);
+  const st = d.start_wish ? new Date(d.start_wish + 'T00:00') : tomorrow;
+  $('arStart').value = new Date(st.getTime() - st.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  $('arNote').value = r.owner_note || '';
+  $('arActs').style.display = r.status === 'sent' || r.status === 'changes' || r.status === 'draft' ? '' : 'none';
+  $('arPublish').disabled = r.status !== 'sent';
+  try {
+    const { urls } = await adRqEdge({ action: 'read_admin', request_id: id });
+    $('arFiles').innerHTML = (urls.logo ? `<div><div class="hint">اللوجو</div><img src="${esc(urls.logo)}" alt="" style="width:72px;height:72px;object-fit:contain;background:#222;border-radius:12px"></div>` : '') +
+      (urls.open ? `<div style="flex:1"><div class="hint">الفتح</div>${(files.open?.mime || '').startsWith('video') ? `<video src="${esc(urls.open)}" controls muted playsinline style="width:100%;max-height:240px;border-radius:12px;background:#000"></video>` : `<img src="${esc(urls.open)}" alt="" style="width:100%;max-height:240px;object-fit:contain;border-radius:12px">`}</div>` : '') || '<span class="hint">مفيش ملفات.</span>';
+  } catch (e) { $('arFiles').innerHTML = `<span class="hint">الملفات مش ظاهرة (${esc(e.message)}) — لسه الـ Edge function ads-request ماتركبتش؟</span>`; }
+}
+async function adRqStatus(st) {
+  if (!adRqCur) return;
+  if (st === 'rejected' && !confirm('ترفض الطلب ده؟')) return;
+  const { error } = await sb.rpc('mgmt_ad_request_status', { p_id: adRqCur.id, p_status: st, p_note: $('arNote').value.trim() || null });
+  setMsg($('arMsg'), error ? errText(error) : (st === 'changes' ? 'رجع للراعي ✓ (هيشوف ملاحظتك على اللينك، ابعتله رسالة)' : 'اترفض ✓'), error ? 'err' : 'ok');
+  if (!error) { adRqLoad(); setTimeout(() => closeSheet('adRqSheet'), 900); }
+}
+async function adRqPublish() {
+  if (!adRqCur || adRqCur.status !== 'sent') return;
+  const start = new Date($('arStart').value);
+  if (isNaN(start)) return setMsg($('arMsg'), 'اختار ميعاد البداية', 'err');
+  $('arPublish').disabled = true;
+  try {
+    setMsg($('arMsg'), 'بننقل الملفات…');
+    const { files } = await adRqEdge({ action: 'publish_copy', request_id: adRqCur.id });
+    const hf = await hfSync(Object.values(files));
+    if (!hf.ok) throw new Error('فشل النقل لهاجنج فيس (' + hf.err + ')');
+    setMsg($('arMsg'), 'بنعمل الحملة…');
+    const { error } = await sb.rpc('mgmt_ad_request_publish', { p_id: adRqCur.id, p_start: start.toISOString(), p_files: files });
+    if (error) throw error;
+    setMsg($('arMsg'), `اتنشرت ✓ بتشتغل لوحدها ${fmtD(start)}. الحملة في القايمة تحت.`, 'ok');
+    adRqLoad(); loadAds();
+  } catch (e) { setMsg($('arMsg'), adConflictText(e) || errText(e), 'err'); $('arPublish').disabled = false; }
+}
+async function adRqCleanup() {
+  try { const r = await adRqEdge({ action: 'cleanup' }); alert(`اتمسح ${r.removed} ملف من ${r.requests} طلب.`); }
+  catch (e) { alert(errText(e)); }
+}
 async function loadAds() {
   $('adSum').textContent = '…';
-  adSponsorLblLoad();
+  adSponsorLblLoad(); adRqLoad();
   const { data, error } = await sb.rpc('mgmt_ads_overview');
   if (error) { $('adSum').textContent = errText(error) + (/does not exist|function/i.test(error.message || '') ? ' — دوال الإعلانات لسه ماتركبتش في Supabase (supabase_manual/ads_v1_rpcs.sql).' : ''); return; }
   adOv = data;
