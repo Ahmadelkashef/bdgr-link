@@ -212,6 +212,29 @@ html[lang=ar] .rk .top b,html[lang=ar] .rc h5{font-family:"IBM Plex Sans Arabic"
 .rc .st{display:flex;gap:8px;margin-top:10px}.rc .st div{flex:1;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#1a1a1e;text-align:center;padding:8px 0;font-size:11px;color:rgba(255,255,255,.6)}.rc .st b{display:block;color:#fff;font-size:16px}
 .rc .bp{margin-top:8px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#1a1a1e;padding:10px 12px;font-size:11px;color:rgba(255,255,255,.6);display:flex;justify-content:space-between;align-items:center}.rc .bp b{display:block;color:#fff;font-size:13px}
 .rc .bt3{display:flex;gap:8px;position:absolute;left:14px;right:14px;bottom:36px}.rc .bt3 span{flex:1;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#1a1a1e;text-align:center;padding:10px 0;font-weight:800;font-size:12px}
+/* ── interactive preview (owner 9 Dec): full-screen overlay, only the path buttons work ── */
+.pv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+.pvBar{display:flex;gap:8px;align-items:center;justify-content:space-between;width:min(var(--pvw),100%)}
+.pvChip,.pvX{background:#1f1f23;border:1px solid #333;color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.pvX{width:40px;padding:0;font-size:16px}
+.pvPhone{--pvw:min(calc((100vh - 90px) * 360 / 760), 92vw, 420px);width:var(--pvw);border-radius:38px;border:7px solid #1f1f23;box-shadow:0 0 0 1px #333;overflow:hidden;background:#000}
+.pv{--pvw:min(calc((100vh - 90px) * 360 / 760), 92vw, 420px)}
+.pvVp{width:100%;aspect-ratio:360/760;position:relative;overflow:hidden}
+.pvVp .hot{cursor:pointer}
+.pvToast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(30,30,34,.95);border:1px solid #444;border-radius:999px;padding:8px 14px;font-size:13px;white-space:nowrap;z-index:9}
+@media(max-width:600px){.pv{padding:0;gap:0;background:#000}.pvBar{position:absolute;top:8px;left:8px;right:8px;width:auto;z-index:60}.pvPhone{border:0;border-radius:0;box-shadow:none;--pvw:min(100vw, calc(100vh * 360 / 760))}}
+.st0{background:#000;height:100%;position:relative;overflow:hidden}
+.st0 .bdg{position:absolute;top:150px;left:50%;width:230px;transform:translateX(-50%)}
+.st0 .panel{position:absolute;left:0;right:0;bottom:0;top:400px;background:linear-gradient(#232326,#1a1a1d);clip-path:polygon(0 0,100% 12%,100% 100%,0 100%);padding:70px 24px 0}
+.st0 h2{font:900 52px/1 Inter;margin:0 0 10px;direction:ltr;text-align:start}
+.st0 p{margin:0;color:rgba(255,255,255,.8);font-size:14.5px;line-height:1.5}
+.st0 .b2{position:absolute;left:22px;right:22px;bottom:34px;display:grid;gap:10px}
+.st0 .b2 span{height:50px;border-radius:999px;display:grid;place-items:center;font-weight:800;font-size:16px}
+.st0 .b2 .new{background:#00ff88;color:#04140b}.st0 .b2 .in{border:1.5px solid rgba(255,255,255,.6)}
+.fsub{position:absolute;left:12px;right:12px;bottom:78px;display:flex;gap:6px;justify-content:center;z-index:4}
+.rk .fsub,.rc .fsub{bottom:6px}
+.fsub span{background:rgba(20,20,24,.92);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:700}
+.fsub span.on{border-color:#ff2b2b;color:#ff6b6b}
 /* app-open ad (as ad_takeover.dart: card 88% x 68%, radius 24, bar + logo + name + Ad + X on top) */
 .tko{background:rgba(0,0,0,.72);display:grid;place-items:center;z-index:5}
 .tk{position:relative;width:317px;height:517px;border-radius:24px;overflow:hidden;background:#1b1c24}
@@ -301,6 +324,7 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
         <b><span class="ar">ابعت طلبك</span><span class="en">Send your request</span></b>
         <p class="q"><span class="ar">هيتفتح الإيميل جاهز باختياراتك. ابعت اللوجو مع الإيميل وهنرد عليك بالتفاصيل والسعر.</span><span class="en">Your email opens ready with your choices. Attach your logo and we'll reply with details and price.</span></p>
         <ul class="sum" id="sum"></ul>
+        <div class="row" style="margin-bottom:10px"><button type="button" class="btn o pvOpen"><span class="ar">جرّب التطبيق ▶</span><span class="en">Try the app ▶</span></button></div>
         <div class="row"><a class="btn" id="send" href="#"><span class="ar">ابعت طلب</span><span class="en">Send request</span></a><span class="mail">BDGRchampions@gmail.com</span></div>
       </div></div>
     </div>
@@ -315,10 +339,16 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
         <button type="button" data-s="recap" id="tab_recap"><span class="ar">ملخص الجولة</span><span class="en">Last round</span></button>
       </div>
       <div class="phone"><div class="vp" id="vp"><div class="scr" id="scr"></div><div class="scr tko hidden" id="tko"></div></div></div>
+      <div style="text-align:center;margin-top:12px"><button type="button" class="btn pvOpen"><span class="ar">جرّب التطبيق ▶</span><span class="en">Try the app ▶</span></button></div>
       <p class="cap"><span class="ar">معاينة توضيحية من شاشات التطبيق. الأرقام للعرض بس.</span><span class="en">Illustrative preview of the app's screens. Numbers are for display only.</span></p>
     </div>
   </div>
 </div></div>
+
+<div id="pv" class="pv hidden" role="dialog" aria-modal="true" aria-label="App preview">
+  <div class="pvBar"><button type="button" class="pvChip" id="pvRestart"><span class="ar">↺ إعادة</span><span class="en">↺ Restart</span></button><button type="button" class="pvX" id="pvClose" aria-label="Close">✕</button></div>
+  <div class="pvPhone"><div class="pvVp" id="pvVp"><div class="scr" id="pvScr"></div><div class="scr tko hidden" id="pvTko"></div><div class="pvToast hidden" id="pvToast"></div></div></div>
+</div>
 
 <script>
 (() => {
@@ -585,6 +615,100 @@ fetch(SB + '/rest/v1/rpc/ads_demo_places', { method: 'POST', headers: { apikey: 
   .then(r => r.ok ? r.json() : null)
   .then(j => { if (j && typeof j === 'object') { for (const k in ALL) S.places[k] = j[k] !== false; if (!S.places.login_partner && S.screen === 'login') S.screen = 'home'; for (const [k, tab] of FANT) if (!S.places[k] && S.screen === tab) S.screen = 'home'; render(); } })
   .catch(() => {});
+
+// ══ interactive preview: start → (new = home | login = app-open ad → home) → fantasy screens ══
+const PV = { screen: 'start', timer: null, kill: null };
+const pvFit = () => { const t = `scale(${$('pvVp').clientWidth / 360})`; $('pvScr').style.transform = t; $('pvTko').style.transform = t; };
+new ResizeObserver(pvFit).observe($('pvVp'));
+function pvToast(txt) { const el = $('pvToast'); el.textContent = txt; el.classList.remove('hidden'); clearTimeout(pvToast.t); pvToast.t = setTimeout(() => el.classList.add('hidden'), 1600); }
+const soon = () => pvToast(T('قريب في المعاينة', 'Coming soon in the preview'));
+function startScreen() {
+  return `<div class="st0"><div class="beams" style="position:absolute;inset:0;background:radial-gradient(40% 25% at 50% 32%,rgba(30,120,70,.35),transparent 70%)"></div>
+    <div class="sbar"><span>10:12</span><span>5G ▮</span></div>
+    <img class="bdg" src="../../badger.png" alt="">
+    <div class="panel"><h2>BDGR</h2><p>${T('اعرض مهارتك، ادخل التحديات، وابدأ رحلتك من مجهول لبطل. ساحتك بتبدأ من هنا.', 'Show your skills, take on challenges, and go from unknown to unstoppable. Your arena starts here.')}</p></div>
+    <div class="b2"><span class="new hot" data-go="new">${T('حساب جديد', 'New account')}</span><span class="in hot" data-go="login">${T('تسجيل دخول', 'Log in')}</span></div></div>`;
+}
+const FSUB = [['pitch', 'الملعب', 'Pitch'], ['rank', 'الترتيب', 'Ranking'], ['recap', 'الجولة اللي فاتت', 'Last round']];
+function pvRender() {
+  pvCloseAd(true);
+  clearTimeout(pvToast.t); $('pvToast').classList.add('hidden');
+  const SCR = { start: startScreen, home: homeScreen, arena: arenaScreen, rank: rankScreen, pitch: pitchScreen, recap: recapScreen };
+  const scr = $('pvScr');
+  scr.innerHTML = SCR[PV.screen]();
+  scr.dir = ar() ? 'rtl' : 'ltr';
+  scr.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));   // no duplicate ids with the page preview
+  scr.querySelectorAll('[data-img]').forEach(el => { const d = el.dataset.img; bgAsset(d.startsWith('app/') ? d : 'app/competitions/' + d, el); });
+  const v = scr.querySelector('.hero video');
+  if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches) asset('app/home/Fantasy_background.mp4', v, 'src');
+  const hot = (sel, fn) => scr.querySelectorAll(sel).forEach(el => { el.classList.add('hot'); el.onclick = fn; });
+  // bottom nav: Home / Fantasy work, the rest = "soon"
+  scr.querySelectorAll('.nav > div').forEach((el, i) => { el.classList.add('hot'); el.onclick = i === 0 ? () => pvGo('home') : i === 1 ? () => pvGo('arena') : soon; });
+  if (PV.screen === 'start') { hot('[data-go="new"]', () => pvGo('home')); hot('[data-go="login"]', pvLoginAd); }
+  if (PV.screen === 'home') { hot('.hero .play', () => pvGo('arena')); hot('.sc', soon); }
+  if (PV.screen === 'arena') { hot('.arn .eg .bt', () => pvGo('pitch')); hot('.arn .wd .bt', soon); }
+  if (['pitch', 'rank', 'recap'].includes(PV.screen)) hot('.rk .top .cir, .pt .rw2 .cir', () => pvGo('arena'));
+  if (['arena', 'pitch', 'rank', 'recap'].includes(PV.screen)) {
+    const sub = document.createElement('div'); sub.className = 'fsub';
+    sub.innerHTML = FSUB.map(([k, a, e]) => `<span class="hot${PV.screen === k ? ' on' : ''}" data-k="${k}">${T(a, e)}</span>`).join('');
+    sub.onclick = e => { const k = e.target.closest('[data-k]'); if (k) pvGo(k.dataset.k); };
+    scr.firstElementChild.appendChild(sub);
+  }
+  if (PV.screen === 'recap') hot('.rc .bt3 span:last-child', () => pvGo('rank'));
+  pvFit();
+}
+function pvGo(s2) { PV.screen = s2; pvRender(); }
+function pvCloseAd(silent) {
+  clearTimeout(PV.timer); clearTimeout(PV.kill);
+  const v = $('pvTko').querySelector('video'); if (v) v.pause();
+  $('pvTko').classList.add('hidden'); $('pvTko').innerHTML = '';
+}
+// login = app-open ad (no ad for a new account: first session quiet)
+function pvLoginAd() {
+  PV.screen = 'home'; pvRender();
+  const isV = S.media && S.mediaType === 'video', isI = S.media && S.mediaType === 'image';
+  const media = isV ? `<video class="m" src="${S.media}" muted autoplay playsinline></video>` : isI ? `<img class="m" src="${S.media}" alt="">` :
+    `<div class="tpl"><div class="c1"></div><div class="c2"></div><div class="in"><div class="lo"><img src="../../logo.png" alt="BDGR"><span class="dv"></span>${logo(66)}</div>` +
+    `<div class="tg">${T('العب', 'PLAY')}<i>·</i>${T('نافس', 'COMPETE')}<i>·</i>${T('اكسب', 'WIN')}</div>` +
+    `<div class="ln">${esc(T('متحمسين نعلن عن شراكتنا الرسمية مع ', 'We are excited to announce our official partnership with ') + name())}</div></div></div>`;
+  const box = $('pvTko');
+  box.innerHTML = `<div class="tk">${media}${isV || isI ? '<div class="scrim"></div>' : ''}<div class="tkt"><div class="bar"><i></i></div><div class="rw">${isV || isI ? `${logo(28)}<span class="nm">${esc(name())}</span>` : '<span class="nm"></span>'}${isV ? `<button type="button" class="ic pvMute" aria-label="Sound">🔇</button>` : ''}${adLbl()}<button type="button" class="ic x pvAdX" style="opacity:0;pointer-events:none" aria-label="${T('قفل', 'Close')}">✕</button></div></div></div>`;
+  box.dir = ar() ? 'rtl' : 'ltr';
+  box.classList.remove('hidden'); pvFit();
+  const bar = box.querySelector('.bar i'), x = box.querySelector('.pvAdX'), t0 = performance.now();
+  const showX = () => { x.style.opacity = 1; x.style.pointerEvents = 'auto'; };
+  PV.timer = setTimeout(showX, 3000);
+  PV.kill = setTimeout(() => pvCloseAd(), 15000);
+  x.onclick = () => pvCloseAd();
+  const step = () => { if (box.classList.contains('hidden')) return; bar.style.width = Math.min(100, (performance.now() - t0) / 150) + '%'; requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  if (isV) {
+    const v = box.querySelector('video'), m = box.querySelector('.pvMute');
+    v.onended = showX;
+    m.onclick = () => { v.muted = !v.muted; m.textContent = v.muted ? '🔇' : '🔊'; if (!v.muted) v.play().catch(() => {}); };
+    v.play().catch(() => {});
+  }
+}
+let pvLast = null;
+function pvOpen() {
+  closeTk();
+  pvLast = document.activeElement;
+  $('pv').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  try { history.pushState({ pv: 1 }, ''); } catch (_) {}
+  PV.screen = 'start'; pvRender(); $('pvClose').focus();
+}
+function pvHide(fromPop) {
+  if ($('pv').classList.contains('hidden')) return;
+  pvCloseAd(); $('pv').classList.add('hidden'); document.body.style.overflow = '';
+  $('pvScr').innerHTML = '';
+  if (!fromPop) { try { if (history.state && history.state.pv) history.back(); } catch (_) {} }
+  if (pvLast) pvLast.focus();
+}
+document.querySelectorAll('.pvOpen').forEach(b => b.onclick = pvOpen);
+$('pvClose').onclick = () => pvHide();
+$('pvRestart').onclick = () => pvGo('start');
+addEventListener('keydown', e => { if (e.key === 'Escape') pvHide(); });
+addEventListener('popstate', () => pvHide(true));
 })();
 </script>
 </body>
