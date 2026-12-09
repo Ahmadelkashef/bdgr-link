@@ -6377,11 +6377,19 @@ $('awzNext').onclick = async () => {
     const tpls = new Set(keys.map(k => adWizTemplateFor((adOv?.placements || []).find(p => p.key === k) || { key: k }, !!f, isVid, P.partner)).filter(Boolean));
     if (!tpls.size) tpls.add(f ? (isVid ? 'video' : 'native') : 'text');
     const lt = $('awzLinkType').value, col = $('awzColor').value.trim();
+    // الباقات: كل إعلان كبير بمكانه (placement_key) — فيديو الفتحة لوحده، وكارت الشراكة لوحده (ماينفعش نفس الكرييتيف للاتنين)
+    const jobs = [];
     for (const t of tpls) {
+      const tk = P.partner && t === 'takeover' ? keys.filter(k => adWizTemplateFor((adOv?.placements || []).find(p => p.key === k) || { key: k }, !!f, isVid, true) === 'takeover') : [];
+      if (tk.length) tk.forEach(k => jobs.push([t, k])); else jobs.push([t, null]);
+    }
+    for (const [t, place] of jobs) {
       const p = { id: '', campaign_id: cid, template: t, lang: 'any', title, body: $('awzBody').value.trim(), link_type: lt, link: lt === 'none' ? '' : $('awzLink').value.trim(), active: true, sound: true };
       if (media && !['logo', 'title', 'text'].includes(t)) p.media_key = media;
       if (t === 'takeover') { p.close_mode = 'x_after'; p.duration_s = '5'; p.close_after_s = '0'; }
-      if (P.partner && t === 'takeover') {
+      if (place) p.placement_key = place;
+      if (place === 'event_app_open') { p.title = ''; p.body = ''; }   // إعلان الفتحة: فيديو/صورة الراعي بس (ولو مفيش ملف: قالب BDGR × الراعي في التطبيق)
+      if (P.partner && t === 'takeover' && place !== 'event_app_open') {
         p.title = $('awzHead').value.trim(); p.bg_color = col;
         p.layout = { blocks: [], partner: { scope: P.scope, ...(awzPkg === 'competition' ? { competition_id: $('awzComp').value } : {}) } };
       }
