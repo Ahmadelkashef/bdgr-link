@@ -1552,6 +1552,14 @@
         <a class="hint" href="../partners/demo/" target="_blank" rel="noopener" style="display:block;margin-top:6px">افتح الصفحة ↗</a>
         <p class="hint">المقفول مش بيظهر في الصفحة خالص. الراعي بيجرّب بلوجوه في المتصفح بس، مفيش ملفات بتترفع.</p>
       </details>
+      <details id="adOpenBox" style="margin-top:8px" ontoggle="if(this.open)adOpenLoad()"><summary class="hint" style="cursor:pointer">🎬 إعلان فتح التطبيق (الشاشة الكاملة)</summary>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <label class="hint" style="margin:0">✕ تظهر بعد (ثانية)<input class="in" id="adOpenClose" type="number" min="1" max="15" inputmode="numeric"></label>
+          <label class="hint" style="margin:0">أقصى مدة وبعدها يتقفل (2–15)<input class="in" id="adOpenMax" type="number" min="2" max="15" inputmode="numeric"></label>
+        </div>
+        <button class="btn" style="width:100%;margin-top:6px" onclick="adOpenSave()">حفظ</button>
+        <p class="hint" id="adOpenMsg">بيبدأ صامت وجنبه 🔊 · مرة في اليوم بالكتير (الحد اليومي من صفحة الأماكن) · مش في أول فتحة بعد التسجيل · لو الراعي مابعتش فيديو ولا صورة: شاشة "BDGR × الراعي".</p>
+      </details>
       <p class="aw-sum" id="adSimpleSum"></p>
       <div id="adSimpleCamps"></div>
       <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">🧪 حملات تجريبية</summary><div id="adSimpleDemo"></div></details>
@@ -5945,6 +5953,18 @@ async function adDemoPlSet(k, el) {
   el.disabled = false;
   if (error) { el.checked = !el.checked; alert(errText(error)); }
 }
+// إعلان الفتحة: ✕ بعد كام ثانية + أقصى مدة (app_settings ads_open_close_s / ads_open_max_s)
+async function adOpenLoad() {
+  const { data, error } = await sb.rpc('mgmt_ads_open_set', {});
+  if (error) { $('adOpenMsg').textContent = errText(error) + (/function/i.test(error.message || '') ? ' — شغّل supabase_manual/ads_open_switches.sql الأول' : ''); return; }
+  $('adOpenClose').value = data.close_s; $('adOpenMax').value = data.max_s;
+}
+async function adOpenSave() {
+  const c = parseInt($('adOpenClose').value, 10), m = parseInt($('adOpenMax').value, 10);
+  if (!(m >= 2 && m <= 15) || !(c >= 1 && c <= m)) { setMsg($('adOpenMsg'), 'أقصى مدة من 2 لـ 15، والـ ✕ من 1 لحد أقصى مدة.', 'err'); return; }
+  const { data, error } = await sb.rpc('mgmt_ads_open_set', { p_close: c, p_max: m });
+  setMsg($('adOpenMsg'), error ? errText(error) : `اتحفظ ✓ — ✕ بعد ${data.close_s} ث · أقصى ${data.max_s} ث. بيوصل للموبايل في خلال 10 دقايق.`, error ? 'err' : 'ok');
+}
 async function loadAds() {
   $('adSum').textContent = '…';
   const { data, error } = await sb.rpc('mgmt_ads_overview');
@@ -6152,8 +6172,8 @@ $('apSave').onclick = async () => {
 const AD_PKGS = {
   official: { n: '⭐ الراعي الرسمي', d: 'الأبلكيشن كله: إعلان شراكة + كارت الهيرو + إعلان الفتحة + كروت الرياضات', partner: true, scope: 'app', needFile: true,
     places: ['partner_announce', 'home_hero', 'event_app_open', 'home_sports'] },   // login_partner شيلناه: مفيش إعلان في شاشة الدخول (الأونر 9 ديسمبر)
-  fantasy: { n: '⚽ راعي الفانتازي', d: 'إعلان شراكة في الفانتازي + "برعاية" + بعد حفظ التشكيلة + ملخص الجولة + الترتيب', partner: true, scope: 'fantasy', needFile: true,
-    places: ['partner_announce', 'fantasy_title', 'fantasy_round_title', 'event_squad_saved', 'event_round_recap', 'fantasy_leaderboard'] },
+  fantasy: { n: '⚽ راعي الفانتازي', d: 'إعلان شراكة في الفانتازي + "برعاية" في العنوان وعنوان الجولة + الترتيب', partner: true, scope: 'fantasy', needFile: true,
+    places: ['partner_announce', 'fantasy_title', 'fantasy_round_title', 'fantasy_leaderboard'] },   // event_squad_saved + event_round_recap شيلناهم: الإعلانات الكاملة مقفولة (الأونر 9 ديسمبر)
   competition: { n: '🏆 راعي مسابقة', d: 'إعلان شراكة لمسابقة واحدة (+ لوجو عليها لما نعمل صفحة المسابقات)', partner: true, scope: 'competition', needFile: false, places: ['partner_announce'] },
   normal: { n: '📣 إعلان عادي', d: 'إنت بتختار الأماكن (الفاضية بس)', partner: false, places: [] },
 };
