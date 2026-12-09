@@ -1543,6 +1543,7 @@
     <div id="adSimple">
       <div class="aw-head" style="gap:8px">
         <button class="btn go" style="flex:1;padding:12px;font-size:15px" onclick="adWizOpen()">＋ حملة جديدة</button>
+        <button class="btn" style="padding:12px;font-size:14px" onclick="adPartnerOpen()">🤝 إعلان شراكة</button>
         <button class="btn" style="padding:8px 12px;font-size:12.5px" onclick="loadAds()">↻</button>
       </div>
       <p class="aw-sum" id="adSimpleSum"></p>
@@ -1671,6 +1672,35 @@
 </main>
 
 <!-- 📣 راعي -->
+<div id="adPartnerSheet" class="overlay hidden">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="apTitle">🤝 إعلان شراكة</h2><button class="icon-btn" onclick="closeSheet('adPartnerSheet')">✕</button></div>
+    <p class="hint" style="margin-top:0">راعي بقى الشريك الرسمي: شاشة كاملة مرة واحدة لكل يوزر أول ما يفتح الأبلكيشن (بدل إعلان الفتحة)، وممكن كارت متثبّت فوق الفيد. مكتوب عليها "شريك".</p>
+    <label class="fl2">الشريك</label>
+    <select id="apSponsor" class="in"></select>
+    <div id="apNewSp" class="card hidden" style="margin-top:8px">
+      <label class="fl2" style="margin-top:0">اسم الشريك</label><input id="apSpName" class="in" maxlength="80">
+      <label class="fl2">اللوجو (مربع)</label><input type="file" id="apSpLogo" accept="image/png,image/jpeg,image/webp" class="in" style="padding:9px">
+    </div>
+    <label class="fl2">العنوان الكبير</label><input id="apHead" class="in" maxlength="40" placeholder="فاضي = OFFICIAL PARTNER / الشريك الرسمي">
+    <label class="fl2">سطر صغير</label><input id="apSub" class="in" maxlength="120" placeholder="زي: مع بعض الموسم ده">
+    <label class="fl2">الخلفية: صورة أو فيديو (اختياري)</label>
+    <input type="file" id="apFile" accept="image/png,image/jpeg,image/webp,video/mp4" class="in" style="padding:9px">
+    <label class="fl2">أو لون البراند</label><input id="apColor" class="in" dir="ltr" placeholder="#E41E2B">
+    <div style="display:flex;gap:8px">
+      <div style="flex:1"><label class="fl2">الزرار بيفتح</label><select id="apLinkType" class="in"><option value="none">مفيش زرار</option><option value="deeplink">صفحة جوه التطبيق</option><option value="url">لينك برّه</option></select></div>
+      <div style="flex:1"><label class="fl2">اللينك</label><input id="apLink" class="in" dir="ltr" placeholder="fantasy"></div>
+    </div>
+    <label class="fl2">كلمة الزرار</label><input id="apCta" class="in" maxlength="24" placeholder="اعرف أكتر">
+    <label class="fl2">من</label><input id="apStart" type="datetime-local" class="in">
+    <label class="fl2">لحد</label><input id="apEnd" type="datetime-local" class="in">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="apFeed"> كارت متثبّت فوق الفيد كمان</label>
+    <label class="fl2">معاينة</label>
+    <div id="apPrev" style="max-width:260px;margin:0 auto"></div>
+    <button class="btn primary" id="apSave" style="margin-top:10px">💾 احفظ مسودة</button>
+    <div id="apMsg" class="msg"></div>
+  </div>
+</div>
 <div id="adWizSheet" class="overlay hidden">
   <div class="sheet">
     <div class="sheet-head"><h2 id="awzTitle">حملة جديدة</h2><button class="icon-btn" onclick="closeSheet('adWizSheet')">✕</button></div>
@@ -5953,6 +5983,7 @@ function adSimpleCard(c) {
     <div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap">${pls.map(n => `<span class="tag">${n}</span>`).join('') || '<span class="hint" style="margin:0">لسه مالهاش مكان</span>'}${c.status === 'draft' ? ' <span class="tag">مسودة</span>' : ''}</div>
     <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">تعديل</summary>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        ${adIsPartner(c) ? `<button class="btn go" onclick="adPartnerOpen('${c.id}')">🤝 تعديل الشراكة</button>` : ''}
         <button class="btn" onclick="adCampOpen('${c.id}')">الأماكن والإعدادات</button>
         ${(c.creatives || []).map(x => `<button class="btn" onclick="adCrOpen('${c.id}','${x.id}')">✏️ ${esc(AD_TPL[x.template] || x.template)}</button>`).join('')}
         <button class="btn" onclick="adCrOpen('${c.id}')">＋ شكل</button>
@@ -5979,6 +6010,83 @@ async function adPublish(id) {
   if (!confirm('تنشرها؟ هتظهر لليوزرز في الأماكن اللي اخترتها.')) return;
   adCampStatus(id, 'live');
 }
+
+/* 🤝 إعلان شراكة = حملة عادية: شكل takeover في partner_announce (+ feed_partner) */
+let apCamp = null;
+const AD_PARTNER = ['partner_announce', 'feed_partner'];
+function adIsPartner(c) { return (c.targets || []).some(t => AD_PARTNER.includes(t.placement_key)); }
+function adPartnerOpen(id) {
+  apCamp = id ? (adOv?.campaigns || []).find(c => c.id === id) : null;
+  const cr = (apCamp?.creatives || []).find(x => x.template === 'takeover') || {};
+  const sps = (adOv?.sponsors || []).filter(s => s.notes !== 'DEMO');
+  $('apSponsor').innerHTML = sps.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('') + '<option value="__new">＋ شريك جديد</option>';
+  $('apSponsor').value = apCamp?.sponsor_id || (sps.length ? sps[0].id : '__new');
+  ['apSpName', 'apSpLogo', 'apFile'].forEach(i => $(i).value = '');
+  $('apHead').value = cr.title || ''; $('apSub').value = cr.body || ''; $('apColor').value = cr.bg_color || '';
+  $('apLinkType').value = cr.link_type || 'none'; $('apLink').value = cr.link || ''; $('apCta').value = cr.cta_text || '';
+  const z = n => String(n).padStart(2, '0'), dl = d => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+  $('apStart').value = dl(apCamp ? new Date(apCamp.starts_at) : new Date()); $('apEnd').value = dl(apCamp ? new Date(apCamp.ends_at) : new Date(Date.now() + 90 * 864e5));
+  $('apFeed').checked = apCamp ? (apCamp.targets || []).some(t => t.placement_key === 'feed_partner') : true;
+  $('apTitle').textContent = apCamp ? '🤝 تعديل الشراكة' : '🤝 إعلان شراكة';
+  $('apSave').textContent = apCamp && apCamp.status !== 'draft' ? '💾 احفظ' : '💾 احفظ مسودة';
+  apUI(); setMsg($('apMsg'), ''); $('adPartnerSheet').classList.remove('hidden');
+}
+function apUI() {
+  $('apNewSp').classList.toggle('hidden', $('apSponsor').value !== '__new');
+  const sid = $('apSponsor').value, sp = (adOv?.sponsors || []).find(s => s.id === sid) || { name: $('apSpName').value };
+  const lf = $('apSpLogo').files[0], logo = sid === '__new' ? (lf ? URL.createObjectURL(lf) : '') : sp.logo_url;
+  const f = $('apFile').files[0], cr = (apCamp?.creatives || []).find(x => x.template === 'takeover') || {};
+  const media = f ? URL.createObjectURL(f) : (cr.media_url || ''), isVid = f ? f.type.startsWith('video') : /\.(mp4|webm|mov)(\?|$)/i.test(media);
+  const col = /^#[0-9a-f]{6}/i.test($('apColor').value.trim()) ? $('apColor').value.trim() : '#1B1C24';
+  const bg = media ? (isVid ? `<video src="${esc(media)}" muted autoplay loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>` : `<img src="${esc(media)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`)
+    : `<div style="position:absolute;inset:0;background:linear-gradient(135deg,${esc(col)},#000)"></div>`;
+  const head = esc($('apHead').value.trim() || 'OFFICIAL PARTNER'), lt = $('apLinkType').value;
+  $('apPrev').innerHTML = `<div style="position:relative;aspect-ratio:9/16;border-radius:20px;overflow:hidden;color:#fff;font-family:inherit">${bg}
+    <div style="position:absolute;inset:0;background:linear-gradient(#0006,#0003 45%,#000e)"></div>
+    <span style="position:absolute;top:10px;right:10px;font-size:9.5px;padding:2px 7px;border-radius:6px;background:#0007;border:1px solid #fff3">شريك</span><span style="position:absolute;top:6px;left:10px">✕</span>
+    <div style="position:absolute;left:14px;right:14px;bottom:16px;text-align:center">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px"><b style="font-size:15px;letter-spacing:1px">BDGR</b><span style="width:1px;height:30px;background:#fff6"></span>${logo ? `<img src="${esc(logo)}" style="width:30px;height:30px;border-radius:7px;object-fit:cover">` : `<b>${esc(sp.name || '')}</b>`}</div>
+      <div style="font-size:17px;font-weight:900;letter-spacing:1px;margin-top:12px">${head}</div>
+      <div style="font-size:11px;opacity:.75;margin-top:4px">${esc($('apSub').value)}</div>
+      ${lt !== 'none' ? `<div style="margin-top:12px;background:#fff;color:#000;border-radius:10px;padding:7px;font-size:12px;font-weight:800">${esc($('apCta').value || 'اعرف أكتر')}</div>` : ''}
+    </div></div>`;
+}
+['apSponsor', 'apSpName', 'apSpLogo', 'apFile', 'apColor', 'apHead', 'apSub', 'apLinkType', 'apCta'].forEach(i => { $(i).addEventListener('input', apUI); $(i).addEventListener('change', apUI); });
+$('apSave').onclick = async () => {
+  setMsg($('apMsg'), '');
+  const lt = $('apLinkType').value, link = $('apLink').value.trim(), col = $('apColor').value.trim();
+  if ($('apSponsor').value === '__new' && !$('apSpName').value.trim()) return setMsg($('apMsg'), 'اكتب اسم الشريك', 'err');
+  if (lt !== 'none' && !link) return setMsg($('apMsg'), 'اكتب اللينك', 'err');
+  if (col && !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(col)) return setMsg($('apMsg'), 'اللون لازم يبقى زي #E41E2B', 'err');
+  const s = $('apStart').value, e = $('apEnd').value;
+  if (!s || !e || new Date(e) <= new Date(s)) return setMsg($('apMsg'), 'تاريخ النهاية لازم يبقى بعد البداية', 'err');
+  const f = $('apFile').files[0];
+  if (f && f.type.startsWith('video') && f.size > 5 * 1024 * 1024) return setMsg($('apMsg'), 'الفيديو أكبر من 5 ميجا', 'err');
+  $('apSave').disabled = true; setMsg($('apMsg'), 'بنحفظ…');
+  try {
+    let spId = $('apSponsor').value, spName = '';
+    if (spId === '__new') {
+      spName = $('apSpName').value.trim();
+      const p = { id: '', name: spName, active: true }, lf = $('apSpLogo').files[0];
+      if (lf) p.logo_key = await adUpload(lf, 'sponsors');
+      const { data, error } = await sb.rpc('mgmt_ad_sponsor_save', { p }); if (error) throw error; spId = data;
+    } else spName = ((adOv?.sponsors || []).find(x => x.id === spId) || {}).name || '';
+    const keep = (apCamp?.targets || []).filter(t => !AD_PARTNER.includes(t.placement_key)).map(t => ({ placement_key: t.placement_key }));
+    const targets = [...keep, { placement_key: 'partner_announce' }, ...($('apFeed').checked ? [{ placement_key: 'feed_partner' }] : [])];
+    const cp = { id: apCamp?.id || '', sponsor_id: spId, starts_at: new Date(s).toISOString(), ends_at: new Date(e).toISOString(), targets };
+    if (!apCamp) { cp.name = `🤝 شراكة · ${spName}`.slice(0, 120); cp.status = 'draft'; }
+    const { data: cid, error: ce } = await sb.rpc('mgmt_ad_campaign_save', { p: cp }); if (ce) throw ce;
+    const cr = (apCamp?.creatives || []).find(x => x.template === 'takeover');
+    const p = { id: cr?.id || '', campaign_id: cid || apCamp?.id, template: 'takeover', lang: 'any', title: $('apHead').value.trim(), body: $('apSub').value.trim(),
+      cta_text: $('apCta').value.trim(), link_type: lt, link: lt === 'none' ? '' : link, bg_color: col, active: true, sound: true };
+    if (!cr) { p.close_mode = 'x'; p.duration_s = '5'; p.close_after_s = '0'; }
+    if (f) { p.media_key = await adUpload(f, 'creatives/' + (cid || apCamp.id)); }
+    const { error } = await sb.rpc('mgmt_ad_creative_save', { p }); if (error) throw error;
+    if (f && cr?.media_key) await adRemoveFiles([cr.media_key]);
+    closeSheet('adPartnerSheet'); await loadAds();
+  } catch (err) { setMsg($('apMsg'), errText(err) + (/bad_place|foreign key|placement/i.test(String(err?.message || '')) ? ' — شغّل supabase_manual/partner_announce.sql الأول.' : ''), 'err'); }
+  $('apSave').disabled = false;
+};
 
 /* ＋ حملة جديدة: الراعي ← الإعلان ← المدة (مسودة) */
 let awzStep = 1;
