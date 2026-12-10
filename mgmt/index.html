@@ -1400,6 +1400,37 @@
     </div>
     <p class="hint">اللغة المقفولة مش بتظهر لليوزرز. الإنجليزي دايمًا شغال (هو الاحتياطي). أي لغة غير العربي بتاخد نصوص الـ _en في المحتوى (الجوايز، البوستات…). لما يبقى فيه أكتر من لغتين، زرار اللغة في التطبيق بيبقى قايمة.</p>
   </section>
+  <section id="t-places" class="hidden">
+    <p class="aw-sum" id="egSum"></p>
+    <div id="egMsg"></div>
+    <details class="ph-card" id="egSwBox"><summary><b>⚙️ السويتشات</b></summary>
+      <div class="aw-head" style="align-items:center;margin-top:8px"><span style="flex:1">اختيار المنطقة في التطبيق</span>
+        <select id="egSw_places_source" class="aw-sel" style="min-width:0;flex:1" onchange="egSetting('places_source',this.value)">
+          <option value="db">يدوي من القايمة دي (الجديد)</option><option value="old">الـ GPS (القديم)</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">قايمة الحي (التالتة)</span>
+        <select id="egSw_places_district" class="aw-sel" style="min-width:0;flex:1" onchange="egSetting('places_district',this.value)">
+          <option value="show">ظاهرة</option><option value="hide">مخفية</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">جملة "اختار منطقتك بدقة…"</span>
+        <select id="egSw_places_hint" class="aw-sel" style="min-width:0;flex:1" onchange="egSetting('places_hint',this.value)">
+          <option value="show">ظاهرة</option><option value="hide">مخفية</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">تغيير المنطقة</span>
+        <select id="egSw_places_change_limit" class="aw-sel" style="min-width:0;flex:1" onchange="egSetting('places_change_limit',this.value)">
+          <option value="season">مرة واحدة في الموسم</option><option value="anytime">في أي وقت</option><option value="locked">مقفول (الدعم بس)</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">التغيير بيتحسب من</span>
+        <select id="egSw_places_change_from" class="aw-sel" style="min-width:0;flex:1" onchange="egSetting('places_change_from',this.value)">
+          <option value="next_month">أول الشهر الجاي</option><option value="now">على طول</option></select></div>
+    </details>
+    <div class="ph-card">
+      <div class="aw-head" style="align-items:center">
+        <select id="egGov" class="aw-sel" style="min-width:0;flex:2" onchange="egRender()"></select>
+        <input id="egFind" class="in" placeholder="🔎 دوّر على مدينة أو حي" style="flex:2" oninput="egRender()">
+      </div>
+      <label class="hint" style="display:block;margin-top:6px"><input type="checkbox" id="egHidden" onchange="egRender()"> اعرض المخفي كمان</label>
+    </div>
+    <div id="egList"></div>
+    <p class="hint">مفيش مسح: "إخفاء" بيشيلها من التطبيق، واليوزرز اللي اختاروها بيفضلوا زي ما هم. تغيير الاسم بيحتفظ بالاسم القديم علشان اللي اختاروه قبل كده. أي تعديل بيوصل للموبايلات من غير build.
+      «مسودة» = كتبها Claude ومحتاجة مراجعة · «المالك» = اتعدلت من هنا.</p>
+  </section>
   <section id="t-admins" class="hidden">
     <div class="card form" style="margin-bottom:14px">
       <b>🔑 طريقة الدخول في التطبيق</b>
@@ -2274,10 +2305,11 @@ const NAV = {
     { k: 'providers', ar: '🏟️ مقدّمي الخدمة', ok: () => has('providers'), subs: [['provreq', 'الطلبات'], ['provlist', 'الصفحات'], ['provup', 'الباقات والإعلانات']] },
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'texts', ar: '🌐 اللغات', ok: () => has('texts'), subs: [['texts', 'النصوص'], ['langs', 'اللغات والسويتشات']] },
+    { k: 'places', ar: '📍 المناطق', ok: () => has('places'), subs: [['places', 'المحافظات والمدن']] },
     { k: 'backend', ar: '🖥️ الباك اند', ok: () => me.role === 'SUPER_ADMIN', subs: [['backend', 'الاستهلاك والحدود']] },
     { k: 'storage', ar: '🗄️ الاستورج', ok: () => me.role === 'SUPER_ADMIN', subs: [['storage', 'الملفات']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','backend','storage','awards','push','support','reports','feedv2','ads','adslots','addemo2','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','places','backend','storage','awards','push','support','reports','feedv2','ads','adslots','addemo2','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2773,6 +2805,7 @@ function go(t) {
   if (t === 'storage') stLoad();
   if (t === 'texts') txLoad();
   if (t === 'langs') txLoad(false, lgRender);
+  if (t === 'places') egLoad();
   if (t === 'official') loadOfficial();
   if (t === 'provreq') loadProvReq();
   if (t === 'provlist') loadProvList();
@@ -7708,6 +7741,118 @@ async function lgSetting(key, value) {
   const { error } = await sb.rpc('mgmt_texts_setting', { p_key: key, p_value: value });
   if (error) { alert(errText(error)); return txLoad(true, lgRender); }
   if (key === 'app_texts_source') TX.source = value; else if (key === 'fantasy_lang_button') TX.fantasy_button = value; else if (key === 'lang_picker_style') TX.picker_style = value; else if (key === 'fantasy_lang_icon') TX.fantasy_icon = value; else if (key === 'fantasy_start_lang') TX.start_lang = value; else if (key === 'lang_menu_flags') TX.menu_flags = value; else TX.home_button = value;
+}
+
+/* ─── 📍 المناطق (LOCATIONS.md): محافظة → مدينة/منطقة → حي. مفيش مسح، إخفاء بس ─── */
+let EG = null, egOpen = new Set(), egEdit = null;
+async function egLoad() {
+  $('egMsg').className = ''; $('egMsg').innerHTML = '';
+  const { data, error } = await sb.rpc('mgmt_places_list');
+  if (error) { $('egMsg').innerHTML = `<div class="msg err">${esc(errText(error))}${/does not exist|Could not find/i.test(error.message || '') ? ' — لسه الـ SQL بتاع المناطق ما اتشغلش' : ''}</div>`; return; }
+  EG = data;
+  const items = EG.items || [], gov = items.filter(i => i.level === 'gov');
+  const cnt = l => items.filter(i => i.level === l).length;
+  const draft = items.filter(i => i.source === 'claude_draft').length;
+  $('egSum').textContent = `${gov.length} محافظة · ${cnt('city')} مدينة/منطقة · ${cnt('district')} حي · نسخة ${EG.version}` + (draft ? ` · ${draft} مسودة لسه` : '');
+  const sel = $('egGov'), cur = sel.value || store.get('mgmt_pl_gov', '');
+  sel.innerHTML = gov.sort((a, b) => a.sort - b.sort).map(g => `<option value="${esc(g.id)}">${esc(g.name_ar)}${g.enabled ? '' : ' (مخفية)'} · ${egUsers(g)}</option>`).join('')
+    + '<option value="__new">➕ محافظة جديدة</option>';
+  if (cur && gov.some(g => g.id === cur)) sel.value = cur;
+  egSwLoad();
+  egRender();
+}
+function egSwLoad() {
+  const c = EG?.settings || {};
+  for (const [k, v] of Object.entries(c)) if ($('egSw_' + k)) $('egSw_' + k).value = v;
+}
+async function egSetting(key, value) {
+  const { error } = await sb.rpc('mgmt_places_setting', { p_key: key, p_value: value });
+  if (error) { alert(errText(error)); return egSwLoad(); }
+  setMsg($('egMsg'), 'السويتش اتحفظ ✓ (بيوصل للموبايلات في دقايق)', 'ok');
+}
+function egUsers(p) {
+  if (!EG) return '';
+  const names = [p.name_ar, p.name_en, ...(p.aliases || [])];
+  let n = 0;
+  if (p.level === 'gov') names.forEach(x => n += EG.gov_users?.[x] || 0);
+  else if (p.level === 'city') {
+    const g = EG.items.find(i => i.id === p.parent_id), gn = g ? [g.name_ar, g.name_en, ...(g.aliases || [])] : [];
+    gn.forEach(a => names.forEach(b => n += EG.city_users?.[a + '|' + b] || 0));
+  } else return '';
+  return n ? `${n.toLocaleString('en')} يوزر` : '0 يوزر';
+}
+function egRow(p, depth) {
+  const tags = (p.source === 'claude_draft' ? '<span class="tag">مسودة</span>' : '<span class="tag">المالك</span>')
+    + (p.enabled ? '' : '<span class="tag off">مخفية</span>');
+  const kids = EG.items.filter(i => i.parent_id === p.id);
+  if (egEdit === p.id) return egForm(p, depth);
+  return `<div class="ph-card" style="margin-inline-start:${depth * 16}px;${p.enabled ? '' : 'opacity:.55'}">
+    <div class="aw-head" style="align-items:center;flex-wrap:wrap;gap:6px">
+      <span style="flex:1;min-width:150px"><b>${esc(p.name_ar)}</b> <small dir="ltr" style="color:var(--muted)">${esc(p.name_en)}</small>
+        ${p.level !== 'district' ? `<small style="color:var(--muted)"> · ${egUsers(p)}</small>` : ''}<br>${tags}
+        ${(p.aliases || []).length ? `<small style="color:var(--muted)"> · أسماء قديمة: ${esc(p.aliases.join('، '))}</small>` : ''}</span>
+      ${p.level === 'city' ? `<button class="btn" onclick="egToggle('${p.id}')">${egOpen.has(p.id) ? '▴' : '▾'} الأحياء (${kids.length})</button>` : ''}
+      <button class="btn" onclick="egEdit='${p.id}';egRender()">تعديل</button>
+      <button class="btn" onclick="egHide('${p.id}',${!p.enabled})">${p.enabled ? 'إخفاء' : 'إظهار'}</button>
+    </div></div>`;
+}
+function egForm(p, depth, parent, level) {
+  const id = p?.id || '';
+  return `<div class="ph-card" style="margin-inline-start:${depth * 16}px;border-color:var(--accent, #00FF87)">
+    <div class="aw-head" style="flex-wrap:wrap;gap:6px">
+      <input id="egAr" class="in" placeholder="الاسم بالعربي" value="${esc(p?.name_ar || '')}" maxlength="60" style="flex:1;min-width:140px">
+      <input id="egEn" class="in" placeholder="Name in English" dir="ltr" value="${esc(p?.name_en || '')}" maxlength="60" style="flex:1;min-width:140px">
+      <input id="egSort" class="in" type="number" placeholder="الترتيب" value="${p?.sort ?? 100}" style="width:80px;flex:none">
+    </div>
+    <input id="egAl" class="in" placeholder="أسماء تانية (اختياري، بينهم ،)" value="${esc((p?.aliases || []).join('، '))}" style="width:100%;margin-top:6px">
+    <div class="aw-head" style="margin-top:8px;gap:6px">
+      <button class="btn" onclick="egSave('${id}','${p?.level || level}','${p?.parent_id || parent || ''}')">احفظ</button>
+      <button class="btn" onclick="egEdit=null;egRender()">إلغاء</button>
+    </div></div>`;
+}
+function egToggle(id) { egOpen.has(id) ? egOpen.delete(id) : egOpen.add(id); egRender(); }
+function egRender() {
+  if (!EG) return;
+  const g = $('egGov').value;
+  if (g === '__new') { $('egList').innerHTML = egForm(null, 0, '', 'gov'); egEdit = 'new:gov'; return; }
+  store.set('mgmt_pl_gov', g);
+  const showHidden = $('egHidden').checked, q = $('egFind').value.trim().toLowerCase();
+  const vis = i => showHidden || i.enabled;
+  const hit = i => !q || i.name_ar.includes(q) || i.name_en.toLowerCase().includes(q) || (i.aliases || []).some(a => a.toLowerCase().includes(q));
+  const gov = EG.items.find(i => i.id === g);
+  const cities = EG.items.filter(i => i.parent_id === g && vis(i)).sort((a, b) => a.sort - b.sort);
+  let h = gov ? egRow(gov, 0) : '';
+  for (const c of cities) {
+    const ds = EG.items.filter(i => i.parent_id === c.id && vis(i)).sort((a, b) => a.sort - b.sort);
+    const dHit = q && ds.some(hit);
+    if (q && !hit(c) && !dHit) continue;
+    h += egRow(c, 1);
+    if (egOpen.has(c.id) || dHit) {
+      for (const d of ds) if (!q || hit(d) || hit(c)) h += egRow(d, 2);
+      h += egEdit === 'new:' + c.id ? egForm(null, 2, c.id, 'district')
+        : `<div style="margin-inline-start:32px;margin-top:6px"><button class="btn" onclick="egEdit='new:${c.id}';egRender()">➕ حي جديد في ${esc(c.name_ar)}</button></div>`;
+    }
+  }
+  h += egEdit === 'new:' + g ? egForm(null, 1, g, 'city')
+    : `<div style="margin-top:10px"><button class="btn" onclick="egEdit='new:${g}';egRender()">➕ مدينة / منطقة جديدة</button></div>`;
+  $('egList').innerHTML = h;
+}
+async function egSave(id, level, parent) {
+  const al = $('egAl').value.split(/[،,]/).map(x => x.trim()).filter(Boolean);
+  const { data, error } = await sb.rpc('mgmt_place_save', { p_id: id || null, p_level: level, p_parent_id: parent || null,
+    p_name_ar: $('egAr').value, p_name_en: $('egEn').value, p_sort: parseInt($('egSort').value, 10) || 100, p_enabled: null, p_aliases: al });
+  if (error) return alert(({ name_required: 'اكتب الاسم بالعربي والإنجليزي', duplicate_name: 'الاسم ده موجود بالفعل في نفس المكان', bad_parent: 'المكان الأب غلط' })[error.message] || errText(error));
+  egEdit = null;
+  if (level === 'gov' && data?.id) store.set('mgmt_pl_gov', data.id);
+  await egLoad();
+}
+async function egHide(id, enable) {
+  const p = EG.items.find(i => i.id === id); if (!p) return;
+  if (!enable && !confirm(`إخفاء «${p.name_ar}»${p.level !== 'district' ? ' وكل اللي تحتها' : ''} من التطبيق؟ اليوزرز اللي اختاروها هيفضلوا زي ما هم.`)) return;
+  const { error } = await sb.rpc('mgmt_place_save', { p_id: id, p_level: p.level, p_parent_id: p.parent_id, p_name_ar: p.name_ar, p_name_en: p.name_en,
+    p_sort: p.sort, p_enabled: enable, p_aliases: p.aliases });
+  if (error) return alert(errText(error));
+  await egLoad();
 }
 </script>
 <div class="drawer-shade hidden" id="drawerShade" onclick="toggleDrawer(false)"></div>
