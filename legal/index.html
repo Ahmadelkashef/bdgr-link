@@ -67,7 +67,7 @@ function render() {
   $('doc').innerHTML = `<h1>${esc(ar ? d.title_ar : d.title_en)}</h1>
     <div class="meta">${ar ? 'النسخة' : 'Version'} ${esc(data.version)} · ${ar ? 'سارية من' : 'Effective'} ${esc(data.effective)}</div>` +
     d.sections.map(s => `<section><h2>${esc(ar ? s.h_ar : s.h_en)}</h2>${para(ar ? s.ar : s.en)}</section>`).join('');
-  $('foot').innerHTML = `${esc(info.entity)} · <a href="mailto:${esc(info.email)}">${esc(info.email)}</a>`;
+  $('foot').innerHTML = `${esc(info.entity)} · <a href="mailto:${esc(info.email)}">${esc(info.email)}</a>` + `<br><a href="../partners/">${ar ? 'أعلن معانا' : 'Advertise with us'}</a>`;
 }
 const $ = id => document.getElementById(id);
 $('langBtn').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('legal_lang', lang); } catch (_) {} render(); };
