@@ -6224,7 +6224,8 @@ async function adRqPublish() {
 }
 // 📨 الطلبات من اللينك العام (11 Dec): أنا مهتم → ✅ اتفقنا → كمّل الحجز → موافق → الدفع → نشر
 const AL_ST = { new: ['🆕 جديد: كلّمه واتفقوا', 'go'], agreed: ['🤝 اتفقنا، مستني الحجز', ''], submitted: ['👀 مستني مراجعتك', 'go'], changes: ['↩️ رجّعناه للتعديل', ''], approved: ['💳 مستني الدفع', ''], paid_check: ['🧾 إيصال وصل: أكّد', 'go'], paid: ['✅ دفع: انشر', 'go'], live: ['🚀 اتنشر', ''], rejected: ['✖ مقفول', ''] };
-const AL_PKG = { official: '⭐ الشريك الرسمي', fantasy: '⚽ الفانتازي', competition: '🏆 مسابقة' };
+const AL_PKG = { official: '⭐ التطبيق كله', fantasy: '⚽ الفانتازي بس', competition: '🏆 البطولة بس' };
+Object.assign(AR_DUR, { '1w': 'أسبوع', '2w': 'أسبوعين' });
 let adLdRows = [], adLdCur = null;
 async function adLdLoad() {
   const { data, error } = await sb.rpc('mgmt_ad_leads');
@@ -6234,7 +6235,7 @@ async function adLdLoad() {
   $('adRqNew').style.display = n ? '' : 'none'; $('adRqNew').textContent = n + ' محتاج ردك';
   $('adLdList').innerHTML = adLdRows.map(r => { const st = AL_ST[r.status] || [r.status, ''];
     return `<div style="display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0">
-      <div style="flex:1;min-width:0"><b style="font-size:13.5px">${esc(r.ref)} · ${esc(r.company)}</b><div class="hint" style="margin:2px 0 0">${st[0]} · ${AL_PKG[r.package] || esc(r.package)}${r.price ? ' · ' + fmt(r.price) + ' ج.م' : ''} · ${fmtD(new Date(r.created_at))}</div></div>
+      <div style="flex:1;min-width:0"><b style="font-size:13.5px">${esc(r.ref)} · ${esc(r.company)}${r.booked ? ' · 🧾 حجز' : ''}</b><div class="hint" style="margin:2px 0 0">${r.booked && r.status === 'new' ? '💬 عايز يتفاوض' : st[0]} · ${AL_PKG[r.package] || esc(r.package)}${r.price ? ' · ' + fmt(r.price) + ' ج.م' : ''}${r.budget ? ' · ميزانيته ' + fmt(r.budget) : ''} · ${fmtD(new Date(r.created_at))}</div></div>
       <button class="btn ${st[1]}" style="margin:0;padding:6px 10px;font-size:12.5px" onclick="adLdOpen('${r.id}')">افتح</button></div>`; }).join('') || '<p class="hint">مفيش طلبات لسه. اللينك: partners/demo/</p>';
   adLdSetLoad();
 }
@@ -6249,7 +6250,23 @@ async function adLdSetLoad() {
     <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-k="ads_invite_link" ${v.ads_invite_link === 'on' ? 'checked' : ''}> لينكات الدعوة القديمة</label>
     ${row('instapay', 'InstaPay')}${row('wallet', 'محفظة موبايل')}${row('bank', 'تحويل بنكي')}
     <label class="hint" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-k="ads_pay_online" ${v.ads_pay_online === 'soon' ? 'checked' : ''}> إظهار "دفع أونلاين · قريب"</label>
-    <button class="btn go" style="width:100%" onclick="adLdSetSave(this)">حفظ</button>`;
+    <button class="btn go" style="width:100%" onclick="adLdSetSave(this)">حفظ</button>
+    <div class="hint" style="margin-top:12px">💰 جدول الأسعار (ج.م) — السعر بيتحسب على السيرفر</div><div id="adPrices"></div>`;
+  adPricesLoad();
+}
+async function adPricesLoad() {
+  const { data, error } = await sb.rpc('mgmt_ads_prices', { p: null });
+  if (error) { $('adPrices').innerHTML = `<p class="hint">${esc(errText(error))}</p>`; return; }
+  const v = data || {}, cell = k => `<input class="in" data-pk="${k}" inputmode="numeric" value="${esc(v[k] || '')}" style="margin:0;padding:6px;font-size:12.5px;text-align:center">`;
+  $('adPrices').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr><th></th><th>أسبوع</th><th>أسبوعين</th><th>شهر</th></tr>
+    ${['official', 'fantasy', 'competition'].map(p => `<tr><td class="hint" style="white-space:nowrap">${AL_PKG[p]}</td>${['1w', '2w', '1m'].map(d => `<td style="padding:2px">${cell(`ads_price_${p}_${d}`)}</td>`).join('')}</tr>`).join('')}</table>
+    <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><span class="hint" style="flex:1">+٪ لينك</span>${cell('ads_price_link_pct')}<span class="hint" style="flex:1">+٪ فيديو</span>${cell('ads_price_video_pct')}</div>
+    <button class="btn go" style="width:100%" onclick="adPricesSave(this)">حفظ الأسعار</button>`;
+}
+async function adPricesSave(b) {
+  const p = {}; $('adPrices').querySelectorAll('[data-pk]').forEach(el => p[el.dataset.pk] = el.value.trim());
+  b.disabled = true; const { error } = await sb.rpc('mgmt_ads_prices', { p }); b.disabled = false;
+  b.textContent = error ? errText(error) : 'اتحفظ ✓'; setTimeout(() => b.textContent = 'حفظ الأسعار', 1500);
 }
 async function adLdSetSave(b) {
   const p = {};
@@ -6268,6 +6285,8 @@ async function adLdOpen(id) {
   $('alTitle').textContent = `📨 ${r.ref} · ${r.company}`;
   $('alBody').innerHTML = `<p class="hint">${(AL_ST[st] || [st])[0]} · ${AL_PKG[r.package] || esc(r.package)}</p>
     <div class="hint" style="line-height:1.8">${esc(r.contact_name)} · ${ct}${r.note ? '<br>ملاحظته: ' + esc(r.note) : ''}
+    ${r.quote ? `<br>🧾 حجز من الصفحة · السعر المحسوب: ${fmt(r.quote.price)} ج.م · ${AR_DUR[r.duration] || ''} · الفتحة: ${esc({ video: 'فيديو', image: 'صورة', none: 'مفيش' }[d.open] || '—')} · ${d.click === 'link' ? 'لينك: ' + esc(d.link || '') : 'من غير لينك'}` : ''}
+    ${r.offer ? `<br>💬 ميزانيته: <b>${fmt(r.offer.budget)} ج.م</b>${r.offer.note ? ' · ' + esc(r.offer.note) : ''}` : ''}
     ${r.agreed ? `<br>اتفقنا: ${fmt(a.price)} ${esc(a.currency)} · ${a.duration === 'custom' ? 'لحد ' + fmtD(new Date(a.ends_at)) : AR_DUR[a.duration]} · ${(a.places || []).map(k => adPlName(k)).join('، ')} · ${a.video_mode === 'x' ? '✕ على طول' : a.video_mode ? '✕ بعد ' + a.x_after_s + ' ث' : ''}` : ''}
     ${['submitted', 'changes', 'approved', 'paid_check', 'paid', 'live'].includes(st) ? `<br>البراند: <b>${esc(d.name || '—')}</b> · الجملة: ${esc(d.line || '—')} · الهيرو: ${esc(LOOK_N[d.look] || '—')} · اللون: ${esc(d.color || '—')} · عنوان الشراكة: ${esc(d.headline || '—')} · المجال: ${esc(AR_CAT[d.category] || '—')}<br>الأماكن اللي اختارها: ${(Array.isArray(d.places) ? d.places : []).map(k => adPlName(k)).join('، ') || '—'}` : ''}
     ${r.pay && r.pay.method ? `<br>الدفع: ${esc(r.pay.method)}${r.pay.sent_at ? ' · الإيصال ' + fmtD(new Date(r.pay.sent_at)) : ''}` : ''}</div>
@@ -6276,8 +6295,8 @@ async function adLdOpen(id) {
   if (['new', 'agreed', 'changes', 'submitted'].includes(st)) {
     const pl = (a.places || r.pkg_places || []);
     A.push(`<details ${st === 'new' ? 'open' : ''}><summary class="hint" style="cursor:pointer">🤝 ${st === 'new' ? 'اتفقنا' : 'عدّل الاتفاق'}</summary>
-      <label class="fl2">السعر (ج.م)</label><input id="alPrice" class="in" type="number" min="1" value="${a.price || ''}">
-      <label class="fl2">المدة</label><select id="alDur" class="in" onchange="$('alEnd').style.display=this.value==='custom'?'':'none'"><option value="1m">شهر</option><option value="3m">3 شهور</option><option value="season">الموسم</option><option value="custom">لحد تاريخ</option></select>
+      <label class="fl2">السعر (ج.م)${r.offer ? ' — وافق على ميزانيته أو اكتب سعر تاني' : ''}</label><input id="alPrice" class="in" type="number" min="1" value="${a.price || (r.offer ? r.offer.budget : '') || ''}">
+      <label class="fl2">المدة</label><select id="alDur" class="in" onchange="$('alEnd').style.display=this.value==='custom'?'':'none'"><option value="1w">أسبوع</option><option value="2w">أسبوعين</option><option value="1m">شهر</option><option value="3m">3 شهور</option><option value="season">الموسم</option><option value="custom">لحد تاريخ</option></select>
       <input id="alEnd" type="date" class="in" style="display:none" value="${a.ends_at ? String(a.ends_at).slice(0, 10) : ''}">
       <label class="fl2">الأماكن</label><div id="alPl">${[...new Set([...(r.pkg_places || []), ...pl])].map(k => `<label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="${k}" ${pl.includes(k) ? 'checked' : ''}> ${adPlName(k)}</label>`).join('')}</div>
       <label class="fl2">نوع الإعلان بالشاشة كلها</label><div style="display:flex;gap:6px"><select id="alVm" class="in" style="flex:2"><option value="">الراعي يختار</option><option value="x">✕ يقفل على طول</option><option value="x_after">✕ بعد ثواني</option></select><input id="alVs" class="in" type="number" min="1" max="10" value="${a.x_after_s || 3}" style="flex:1"></div>
@@ -6292,7 +6311,7 @@ async function adLdOpen(id) {
   if (['submitted', 'approved'].includes(st) || !['live', 'rejected'].includes(st)) A.push(`<label class="fl2">ملاحظة للراعي (بيشوفها على اللينك)</label><textarea id="alONote" class="in" maxlength="500" rows="2">${esc(r.owner_note || '')}</textarea>
     <div style="display:flex;gap:8px">${['submitted', 'approved'].includes(st) ? `<button class="btn" style="flex:1" onclick="adLdSt('changes')">↩️ رجّع للتعديل</button>` : ''}<button class="btn" style="flex:1" onclick="adLdSt('rejected')">✖ اقفل الطلب</button></div>`);
   $('alActs').innerHTML = A.join('');
-  if ($('alDur')) $('alDur').value = a.duration || '1m', $('alEnd').style.display = a.duration === 'custom' ? '' : 'none', $('alVm').value = a.video_mode || '';
+  if ($('alDur')) $('alDur').value = a.duration || r.duration || '1m', $('alEnd').style.display = a.duration === 'custom' ? '' : 'none', $('alVm').value = a.video_mode || '';
   if ($('alStart')) { const t = new Date(Date.now() + 864e5); t.setHours(0, 0, 0, 0); $('alStart').value = new Date(t.getTime() - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
   if (Object.keys(r.files || {}).length) try {
     const { urls } = await adRqEdge({ action: 'lead_read_admin', request_id: id }), f = r.files;
