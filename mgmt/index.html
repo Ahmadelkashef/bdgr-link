@@ -1422,6 +1422,9 @@
       <div class="aw-head" style="align-items:center"><span style="flex:1">التغيير لمحافظة تانية</span>
         <select id="egSw_places_gov_gps" class="aw-sel" style="min-width:0;flex:1" onchange="egSetting('places_gov_gps',this.value)">
           <option value="required">لازم «📍 حدد موقعي» فيها</option><option value="off">من غير GPS</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">أول اختيار للمنطقة</span>
+        <select id="egSw_places_first_pick" class="aw-sel" style="min-width:0;flex:1" onchange="egSetting('places_first_pick',this.value)">
+          <option value="gps">بالـ GPS (المحافظة والمدينة مقفولين، الحي باليد)</option><option value="manual">باليد كله</option></select></div>
     </details>
     <div class="ph-card">
       <div class="aw-head" style="align-items:center">
@@ -1432,7 +1435,8 @@
     </div>
     <div id="egList"></div>
     <p class="hint">مفيش مسح: "إخفاء" بيشيلها من التطبيق، واليوزرز اللي اختاروها بيفضلوا زي ما هم. تغيير الاسم بيحتفظ بالاسم القديم علشان اللي اختاروه قبل كده. أي تعديل بيوصل للموبايلات من غير build.
-      «مسودة» = كتبها Claude ومحتاجة مراجعة · «المالك» = اتعدلت من هنا.</p>
+      «مسودة» = كتبها Claude ومحتاجة مراجعة · «المالك» = اتعدلت من هنا.
+      الأعداد = يوزرز حقيقيين بس (من غير الوهميين). «متأكد بالـ GPS» = المكان اتأكد من موقعه، دول بس اللي في ترتيب المنطقة وجوايزها والبطولات.</p>
   </section>
   <section id="t-admins" class="hidden">
     <div class="card form" style="margin-bottom:14px">
@@ -7774,15 +7778,19 @@ async function egSetting(key, value) {
   setMsg($('egMsg'), 'السويتش اتحفظ ✓ (بيوصل للموبايلات في دقايق)', 'ok');
 }
 function egUsers(p) {
-  if (!EG) return '';
-  const names = [p.name_ar, p.name_en, ...(p.aliases || [])];
-  let n = 0;
-  if (p.level === 'gov') names.forEach(x => n += EG.gov_users?.[x] || 0);
-  else if (p.level === 'city') {
-    const g = EG.items.find(i => i.id === p.parent_id), gn = g ? [g.name_ar, g.name_en, ...(g.aliases || [])] : [];
-    gn.forEach(a => names.forEach(b => n += EG.city_users?.[a + '|' + b] || 0));
-  } else return '';
-  return n ? `${n.toLocaleString('en')} يوزر` : '0 يوزر';
+  // يوزرز حقيقيين بس (من غير الوهميين): «متأكد بالـ GPS» و«اختاره بنفسه» — الأرقام دي اللي بتتباع للرعاة
+  if (!EG || p.level === 'district') return '';
+  const low = x => String(x ?? '').trim().toLowerCase();
+  const nm = q => [q.name_ar, q.name_en, ...(q.aliases || [])].map(low);
+  let gps = 0, man = 0;
+  const gNames = p.level === 'gov' ? nm(p) : nm(EG.items.find(i => i.id === p.parent_id) || {});
+  const cNames = p.level === 'city' ? nm(p) : null;
+  for (const r of EG.counts || []) {
+    if (!gNames.includes(low(r.g))) continue;
+    if (cNames && !cNames.includes(low(r.c))) continue;
+    gps += r.gps || 0; man += r.manual || 0;
+  }
+  return `📍 ${gps.toLocaleString('en')} متأكد بالـ GPS · ✋ ${man.toLocaleString('en')} اختاره بنفسه`;
 }
 function egRow(p, depth) {
   const tags = (p.source === 'claude_draft' ? '<span class="tag">مسودة</span>' : '<span class="tag">المالك</span>')
