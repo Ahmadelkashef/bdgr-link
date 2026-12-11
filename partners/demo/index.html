@@ -72,6 +72,39 @@ html:not(.rqm) .rq{display:none!important}html.rqm .pub{display:none!important}
 .pol{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mut)}.pol li::before{content:"• ";color:var(--ink)}
 .rqmsg{font-size:14.5px;margin-top:8px;min-height:1.4em}.rqmsg.err{color:#ff8080}.rqmsg.ok{color:#7ee2a1}
 html.rqlock .chat input,html.rqlock .chat select,html.rqlock .chat textarea,html.rqlock .chat .seg button,html.rqlock .chat label.btn,html.rqlock .chat .sw,html.rqlock #rqSave,html.rqlock #rqSend{pointer-events:none;opacity:.55}
+/* hub: package + tour + interest (owner 11 Dec) */
+.hub{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 16px;display:grid;gap:8px;max-width:640px}
+.hub .fl{margin:0}
+.hubB{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.hubB .btn{flex:1 1 auto;white-space:nowrap}
+.myReq{border:1px solid #22c55e55;background:#22c55e14;border-radius:14px;padding:10px 12px;font-size:14.5px}
+/* tour (inside the preview overlay) */
+.tblk,.tring,.tarw,.tcap,.tend,.tctl{display:none}
+.pv.tour .tblk{display:block;position:absolute;inset:0;z-index:8;cursor:pointer}
+.pv.tour .tctl{display:flex;gap:6px;align-items:center}.pv.tour .tring:not(.hidden),.pv.tour .tarw:not(.hidden){display:block}
+.tctl .pvChip{min-width:40px;padding:0 10px}.tcnt{color:#a1a1aa;font:600 13px Inter;min-width:3em;text-align:center}
+.tring{position:absolute;z-index:9;border:2px solid #fff;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.5);pointer-events:none;transition:left .35s,top .35s,width .35s,height .35s}
+.tarw{position:absolute;z-index:10;width:36px;height:36px;margin-left:-18px;pointer-events:none;color:#00ff88;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));animation:tb .9s ease-in-out infinite}
+.tarw.up svg{transform:rotate(180deg)}
+@keyframes tb{50%{translate:0 7px}}
+.tarw.tap{animation:none}.tarw.tap::after{content:"";position:absolute;left:50%;top:100%;width:46px;height:46px;margin:6px 0 0 -23px;border-radius:50%;border:2px solid #00ff88;animation:tp .7s ease-out forwards}
+@keyframes tp{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.tcap{position:absolute;z-index:10;left:12px;right:12px;background:rgba(18,18,22,.95);border:1px solid #3a3a40;border-radius:14px;padding:10px 12px;font:500 14px/1.5 "IBM Plex Sans Arabic",Inter,sans-serif;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.tcap b{display:block;font-size:12px;color:#00ff88;font-weight:700;margin-bottom:2px}
+.pv.tour .tcap.on{display:block}
+.tend.on{display:flex;position:absolute;inset:0;z-index:11;background:rgba(0,0,0,.84);flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.tend h3{margin:0 0 6px;font-size:21px}.tend .btn{width:min(260px,100%)}
+@media(prefers-reduced-motion:reduce){.tarw,.tarw.tap::after{animation:none}.tring{transition:none}}
+/* interest dialog */
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.8);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.dlg{align-items:center}}
+.sheet{width:min(520px,100%);max-height:100dvh;overflow:auto;background:#121215;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){.sheet{border-radius:22px}}
+.shHd{display:flex;align-items:center;justify-content:space-between;gap:10px}.shHd b{font-size:19px}
+.sheet .inp,.sheet .sel{width:100%}
+.ck{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ck label{display:flex;gap:8px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;min-height:44px;cursor:pointer;font-size:15px}
+.ck label:has(input:checked){border-color:#00ff88;background:#00ff8814}.ck input{accent-color:#00ff88}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.refN{font:900 30px Inter;letter-spacing:1px;direction:ltr;text-align:center;margin:8px 0}
 /* stage */
 .tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
@@ -291,7 +324,19 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
   <p class="lead rq" id="rqLead"></p>
   <p class="lead pub"><span class="ar">ارفع اللوجو واختار اللون، وشوف البراند بتاعك على شاشات التطبيق زي ما هي النهارده. الملفات بتفضل في المتصفح بتاعك بس، مش بتترفع ومش بتتحفظ.</span><span class="en">Add your logo and colour, and see your brand on the app's screens as they are today. Your files stay in your browser only: nothing is uploaded or saved.</span></p>
 
-  <div class="grid">
+  <div class="hub pub">
+    <div class="myReq hidden" id="myReq"></div>
+    <label class="fl" for="pkgSel"><span class="ar">الباقة</span><span class="en">Package</span></label>
+    <select class="sel" id="pkgSel"></select>
+    <p class="small" id="pkgDesc" style="margin:0"></p>
+    <div class="hubB">
+      <button type="button" class="btn" id="tourBtn">▶ <span class="ar">شوف الجولة</span><span class="en">Watch the tour</span></button>
+      <a class="btn o" href="#try" id="tryBtn"><span class="ar">جرّب بنفسك</span><span class="en">Try it yourself</span></a>
+      <button type="button" class="btn o" id="intBtn"><span class="ar">أنا مهتم</span><span class="en">I'm interested</span></button>
+    </div>
+  </div>
+
+  <div class="grid" id="try">
     <div class="chat">
       <div class="msg rq"><span class="av">★</span><div class="bub">
         <b><span class="ar">طلبك</span><span class="en">Your request</span> <span class="chip" id="rqChip"></span></b>
@@ -409,8 +454,42 @@ html[lang=ar] .tpl .tg{font:700 12px "IBM Plex Sans Arabic",Inter,sans-serif;let
 </div></div>
 
 <div id="pv" class="pv hidden" role="dialog" aria-modal="true" aria-label="App preview">
-  <div class="pvBar"><button type="button" class="pvChip" id="pvRestart"><span class="ar">↺ إعادة</span><span class="en">↺ Restart</span></button><button type="button" class="pvX" id="pvClose" aria-label="Close">✕</button></div>
-  <div class="pvPhone"><div class="pvVp" id="pvVp"><div class="scr" id="pvScr"></div><div class="scr tko hidden" id="pvTko"></div><div class="pvToast hidden" id="pvToast"></div></div></div>
+  <div class="pvBar"><button type="button" class="pvChip" id="pvRestart"><span class="ar">↺ إعادة</span><span class="en">↺ Restart</span></button><span class="tctl"><button type="button" class="pvChip" id="tPrev" aria-label="Back">‹</button><button type="button" class="pvChip" id="tPlay" aria-label="Pause">⏸</button><button type="button" class="pvChip" id="tNext" aria-label="Next">›</button><span class="tcnt" id="tCnt"></span></span><button type="button" class="pvX" id="pvClose" aria-label="Close">✕</button></div>
+  <div class="pvPhone"><div class="pvVp" id="pvVp"><div class="scr" id="pvScr"></div><div class="scr tko hidden" id="pvTko"></div><div class="pvToast hidden" id="pvToast"></div>
+    <div class="tblk" id="tBlk"></div><div class="tring hidden" id="tRing"></div><div class="tarw hidden" id="tArw"><svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M12 22 4 12h5V2h6v10h5z"/></svg></div>
+    <div class="tcap" id="tCap" role="status" aria-live="polite"></div>
+    <div class="tend" id="tEnd"><h3><span class="ar">عجبتك؟</span><span class="en">Like it?</span></h3>
+      <button type="button" class="btn" id="tInt"><span class="ar">أنا مهتم</span><span class="en">I'm interested</span></button>
+      <button type="button" class="btn o" id="tTry"><span class="ar">جرّب بنفسك</span><span class="en">Try it yourself</span></button>
+      <button type="button" class="btn o" id="tAgain"><span class="ar">↺ شوف تاني</span><span class="en">↺ Watch again</span></button></div></div></div>
+</div>
+
+<div id="intDlg" class="dlg hidden" role="dialog" aria-modal="true" aria-labelledby="intH">
+  <form class="sheet" id="intForm" novalidate autocomplete="on">
+    <div class="shHd"><b id="intH"><span class="ar">أنا مهتم</span><span class="en">I'm interested</span></b><button type="button" class="pvX intX" aria-label="Close">✕</button></div>
+    <p class="small" style="margin:4px 0 0"><span class="ar">سيب بياناتك ونكلمك نتفق على التفاصيل والسعر. مش محتاج ترفع أي ملف دلوقتي.</span><span class="en">Leave your details and we will contact you to agree on the details and price. No files needed now.</span></p>
+    <label class="fl" for="iCo"><span class="ar">الشركة / البراند</span><span class="en">Company / brand</span> <span class="req">✱</span></label>
+    <input class="inp" id="iCo" maxlength="60" autocomplete="organization" required>
+    <label class="fl" for="iNm"><span class="ar">اسمك</span><span class="en">Your name</span> <span class="req">✱</span></label>
+    <input class="inp" id="iNm" maxlength="60" autocomplete="name" required>
+    <label class="fl" for="iPkg"><span class="ar">الباقة</span><span class="en">Package</span></label>
+    <select class="sel" id="iPkg"></select>
+    <span class="fl"><span class="ar">نكلمك إزاي؟</span><span class="en">How should we contact you?</span> <span class="req">✱</span></span>
+    <div class="ck" role="radiogroup"><label><input type="radio" name="iBy" value="email" checked> <span class="ar">إيميل</span><span class="en">Email</span></label><label><input type="radio" name="iBy" value="whatsapp"> WhatsApp</label></div>
+    <input class="inp" id="iCt" maxlength="120" dir="ltr" style="margin-top:8px" required aria-label="Contact">
+    <label class="fl" for="iNote"><span class="ar">ملاحظة (اختياري)</span><span class="en">Note (optional)</span></label>
+    <textarea class="inp" id="iNote" maxlength="500" rows="3"></textarea>
+    <input class="hp" id="iWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="row" style="margin-top:12px"><button type="submit" class="btn" id="iSend" style="flex:1"><span class="ar">ابعت</span><span class="en">Send</span></button></div>
+    <p class="rqmsg" id="iMsg" role="status"></p>
+  </form>
+  <div class="sheet hidden" id="intDone">
+    <div class="shHd"><b><span class="ar">وصلنا طلبك ✓</span><span class="en">We got your request ✓</span></b><button type="button" class="pvX intX" aria-label="Close">✕</button></div>
+    <p style="margin:10px 0 0"><span class="ar">رقم طلبك:</span><span class="en">Your request number:</span></p>
+    <div class="refN" id="iRef"></div>
+    <p class="small" id="iDoneTxt"></p>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn intX" style="flex:1"><span class="ar">تمام</span><span class="en">OK</span></button></div>
+  </div>
 </div>
 
 <script>
@@ -422,9 +501,16 @@ const HF = 'https://huggingface.co/datasets/Meekkii/IPLAY/resolve/main/Assets/',
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ALL = { login_partner: true, hero_line: true, hero_corner: true, hero_strip: true, home_sports: true, fantasy_title: true, fantasy_leaderboard: true, fantasy_pitch_board: true, fantasy_recap_card: true };
+// packages (owner 11 Dec): the chosen package decides the places in the demo and the tour
+const PKG_N = { official: ['الشريك الرسمي (حصري)', 'Official partner (exclusive)'], fantasy: ['راعي الفانتازي', 'Fantasy sponsor'], competition: ['راعي مسابقة', 'Competition sponsor'] };
+const PKG_D = { official: ['التطبيق كله: إعلان فتح التطبيق، كارت الهيرو، كروت الرياضات، والفانتازي (العنوان، الترتيب، لوحة الملعب، كارت ملخص الجولة). راعي واحد بس.', 'The whole app: app-open ad, hero card, sport cards and fantasy (title, ranking, pitch board, round card). One sponsor only.'],
+  fantasy: ['إعلان شراكة أول ما المشترك يدخل الفانتازي + "برعاية" في صفحة الفانتازي والترتيب.', 'A partnership card when a player first opens fantasy + "Presented by" on the fantasy page and the ranking.'],
+  competition: ['إعلان شراكة لمسابقة واحدة. صفحة المسابقات لسه بتتبني، ولوجوك هيظهر عليها أول ما تفتح.', 'A partnership card for one competition. The competitions page is still being built; your logo shows on it when it opens.'] };
+const PKG_PL = { official: ['hero_line', 'hero_corner', 'hero_strip', 'home_sports', 'fantasy_title', 'fantasy_leaderboard', 'fantasy_pitch_board', 'fantasy_recap_card'], fantasy: ['fantasy_title', 'fantasy_leaderboard'], competition: [] };
+const ON = { ...ALL };
 // الفانتازي (الباقة الحصرية): مكان → تاب + سويتش الراعي
 const FANT = [['fantasy_title', 'arena', 'سطر برعاية في صفحة الفانتازي', 'Presented-by line on the fantasy page', 'صفحة الفانتازي', 'Fantasy page'], ['fantasy_leaderboard', 'rank', 'سطر برعاية في الترتيب', 'Presented-by line on the ranking', 'الترتيب', 'Ranking'], ['fantasy_pitch_board', 'pitch', 'لوحة LED حوالين الملعب', 'LED board around the pitch', 'لوحة الملعب', 'Pitch LED board'], ['fantasy_recap_card', 'recap', 'برعاية على كارت ملخص الجولة (اللي بيتشير)', 'Presented-by on the shareable round card', 'كارت ملخص الجولة', 'Round card']];
-const S = { places: { ...ALL }, logo: null, name: '', color: '#2563eb', line: '', look: 'hero_line', login: true, sports: true, screen: 'home', fx: { fantasy_title: true, fantasy_leaderboard: true, fantasy_pitch_board: true, fantasy_recap_card: true }, media: null, mediaType: '', mediaName: '' };
+const S = { places: { ...ALL }, logo: null, name: '', color: '#2563eb', line: '', look: 'hero_line', login: true, sports: true, pkg: 'official', screen: 'home', fx: { fantasy_title: true, fantasy_leaderboard: true, fantasy_pitch_board: true, fantasy_recap_card: true }, media: null, mediaType: '', mediaName: '' };
 const SW = ['#2563eb', '#e4002b', '#00a651', '#ff7a00', '#7c3aed', '#facc15', '#0ea5e9', '#ffffff'];
 const ar = () => document.documentElement.lang === 'ar';
 const T = (a, e) => ar() ? a : e;
@@ -455,7 +541,7 @@ function loginScreen() {
       <p>${T('اعرض مهارتك، ادخل التحديات، وابدأ رحلتك من مجهول لبطل. ساحتك بتبدأ من هنا.', 'Show your skills, take on challenges, and go from unknown to unstoppable. Your arena starts here.')}</p>
       ${S.places.login_partner && S.login ? sline(T('الشريك الرسمي', 'Official partner'), true) : ''}
     </div>
-    <span class="btnL">${T('تسجيل الدخول', 'Login')} ${ARROW}</span>
+    <span class="btnL">${T('دخول', 'Enter')} ${ARROW}</span>
   </div>`;
 }
 
@@ -593,16 +679,16 @@ function controls() {
   $('otherPl').innerHTML = other.join('');
   $('tabLogin').classList.toggle('hidden', !P.login_partner);
   for (const [k, tab] of FANT) $('tab_' + tab).classList.toggle('hidden', !P[k]);
-  if (!looks.length && !P.login_partner && !P.home_sports && !FANT.some(([k]) => P[k])) $('stPlaces').classList.add('hidden');
+  $('stPlaces').classList.toggle('hidden', !looks.length && !P.login_partner && !P.home_sports && !FANT.some(([k]) => P[k]));
   // summary + mailto
   const look = looks.find(([k]) => k === S.look);
   const chosen = [look ? T('كارت الهيرو', 'Hero card') + ' (' + T(look[1], look[2]) + ')' : null,
     P.login_partner && S.login ? T('شاشة الدخول', 'Login screen') : null,
     P.home_sports && S.sports ? T('كروت الرياضات', 'Sport cards') : null,
     ...FANT.filter(([k]) => P[k] && S.fx[k]).map(([, , , , a, e]) => T(a, e))].filter(Boolean);
-  const rows = [[T('الباقة', 'Package'), T('حصري (راعي واحد)', 'Exclusive (one sponsor)')], [T('البراند', 'Brand'), name()], [T('اللون', 'Colour'), S.color], [T('الجملة', 'Line'), S.line.trim() || '—'], [T('الأماكن', 'Places'), chosen.join(' · ') || '—'], [T('فيديو إعلان الفتح', 'App-open video'), S.media ? T('آه', 'Yes') + (S.mediaType === 'image' ? T(' (صورة)', ' (image)') : '') : T('لأ', 'No')]];
+  const rows = [[T('الباقة', 'Package'), T(...PKG_N[S.pkg])], [T('البراند', 'Brand'), name()], [T('اللون', 'Colour'), S.color], [T('الجملة', 'Line'), S.line.trim() || '—'], [T('الأماكن', 'Places'), chosen.join(' · ') || '—'], [T('فيديو إعلان الفتح', 'App-open video'), S.media ? T('آه', 'Yes') + (S.mediaType === 'image' ? T(' (صورة)', ' (image)') : '') : T('لأ', 'No')]];
   $('sum').innerHTML = rows.map(([k, v]) => `<li><span>${esc(k)}:</span> <span>${esc(v)}</span></li>`).join('');
-  const subj = T('طلب باقة حصرية · ', 'Exclusive package request · ') + name();
+  const subj = T('طلب باقة ', 'Package request · ') + T(...PKG_N[S.pkg]) + ' · ' + name();
   const body = rows.map(([k, v]) => k + ': ' + v).join('\n') + '\n\n' + (S.media ? T('(اللوجو والفيديو مرفقين)', '(logo and video attached)') : T('(اللوجو مرفق)', '(logo attached)'));
   $('send').href = 'mailto:bdgr2027@gmail.com?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
 }
@@ -665,7 +751,7 @@ $('otherPl').addEventListener('change', e => { const f = e.target.dataset.fx; if
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { closeTk(); S.screen = b.dataset.s; render(); } });
 
 const L = document.documentElement;
-const setLang = l => { L.lang = l; L.dir = l === 'ar' ? 'rtl' : 'ltr'; document.title = l === 'ar' ? 'BDGR · جرّب باقتك' : 'BDGR · Try your package'; try { localStorage.setItem('kit_lang', l); } catch (_) {} render(); };
+const setLang = l => { L.lang = l; L.dir = l === 'ar' ? 'rtl' : 'ltr'; document.title = l === 'ar' ? 'BDGR · جرّب باقتك' : 'BDGR · Try your package'; try { localStorage.setItem('kit_lang', l); } catch (_) {} if (typeof pkgSelects === 'function') { pkgSelects(); myReqShow(); intBy(); } render(); };
 $('lang').onclick = () => setLang(L.lang === 'ar' ? 'en' : 'ar');
 let saved = null; try { saved = localStorage.getItem('kit_lang'); } catch (_) {}
 const want = new URLSearchParams(location.search).get('lang') || saved;
@@ -676,9 +762,27 @@ render();
 // dashboard switches: places that are OFF don't show at all (default: all on if the call fails)
 fetch(SB + '/rest/v1/rpc/ads_demo_places', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' })
   .then(r => r.ok ? r.json() : null)
-  .then(j => { if (document.documentElement.classList.contains('rqm')) return;   // request mode: places come from the package
-    if (j && typeof j === 'object') { for (const k in ALL) S.places[k] = j[k] !== false; if (!S.places.login_partner && S.screen === 'login') S.screen = 'home'; for (const [k, tab] of FANT) if (!S.places[k] && S.screen === tab) S.screen = 'home'; render(); } })
+  .then(j => { if (j && typeof j === 'object') { for (const k in ALL) ON[k] = j[k] !== false; if (!document.documentElement.classList.contains('rqm')) applyPkg(); } })
   .catch(() => {});
+
+// ══ packages (owner 11 Dec): the chosen package decides the places in the demo and the tour ══
+function pkgSelects() {
+  const o = Object.keys(PKG_N).map(k => `<option value="${k}">${T(...PKG_N[k])}</option>`).join('');
+  for (const id of ['pkgSel', 'iPkg']) { const el = $(id), v = el.value || S.pkg; el.innerHTML = o; el.value = v; }
+  $('pkgDesc').textContent = T(...PKG_D[S.pkg]);
+  document.querySelector('.pill').classList.toggle('hidden', S.pkg !== 'official');
+}
+function applyPkg() {
+  for (const k in ALL) S.places[k] = ON[k] && PKG_PL[S.pkg].includes(k);
+  if (S.screen === 'login' && !S.places.login_partner) S.screen = 'home';
+  for (const [k, tab] of FANT) if (!S.places[k] && S.screen === tab) S.screen = S.pkg === 'fantasy' ? 'arena' : 'home';
+  if (S.pkg === 'fantasy' && S.screen === 'home') S.screen = 'arena';
+  pkgSelects(); render();
+}
+$('pkgSel').addEventListener('change', e => { S.pkg = e.target.value; $('iPkg').value = S.pkg; try { history.replaceState(null, '', '?pkg=' + S.pkg + location.hash); } catch (_) {} applyPkg(); });
+{ const q = new URLSearchParams(location.search).get('pkg'); if (PKG_N[q]) S.pkg = q; }
+$('pkgSel').value = S.pkg;
+applyPkg();
 
 // ══ interactive preview: start → (new = home | login = app-open ad → home) → fantasy screens ══
 const PV = { screen: 'start', timer: null, kill: null };
@@ -691,7 +795,7 @@ function startScreen() {
     <div class="sbar"><span>10:12</span><span>5G ▮</span></div>
     <img class="bdg" src="../../badger.png" alt="">
     <div class="panel"><h2>BDGR</h2><p>${T('اعرض مهارتك، ادخل التحديات، وابدأ رحلتك من مجهول لبطل. ساحتك بتبدأ من هنا.', 'Show your skills, take on challenges, and go from unknown to unstoppable. Your arena starts here.')}</p></div>
-    <div class="b2"><span class="new hot" data-go="new">${T('حساب جديد', 'New account')}</span><span class="in hot" data-go="login">${T('تسجيل دخول', 'Log in')}</span></div></div>`;
+    <div class="b2"><span class="new hot" data-go="login">${T('دخول', 'Enter')}</span></div></div>`;
 }
 const FSUB = [['pitch', 'الملعب', 'Pitch'], ['rank', 'الترتيب', 'Ranking'], ['recap', 'الجولة اللي فاتت', 'Last round']];
 function pvRender() {
@@ -708,7 +812,7 @@ function pvRender() {
   const hot = (sel, fn) => scr.querySelectorAll(sel).forEach(el => { el.classList.add('hot'); el.onclick = fn; });
   // bottom nav: Home / Fantasy work, the rest = "soon"
   scr.querySelectorAll('.nav > div').forEach((el, i) => { el.classList.add('hot'); el.onclick = i === 0 ? () => pvGo('home') : i === 1 ? () => pvGo('arena') : soon; });
-  if (PV.screen === 'start') { hot('[data-go="new"]', () => pvGo('home')); hot('[data-go="login"]', pvLoginAd); }
+  if (PV.screen === 'start') hot('[data-go="login"]', pvLoginAd);
   if (PV.screen === 'home') { hot('.hero .play', () => pvGo('arena')); hot('.sc', soon); }
   if (PV.screen === 'arena') { hot('.arn .eg .bt', () => pvGo('pitch')); hot('.arn .wd .bt', soon); }
   if (['pitch', 'rank', 'recap'].includes(PV.screen)) hot('.rk .top .cir, .pt .rw2 .cir', () => pvGo('arena'));
@@ -721,16 +825,23 @@ function pvRender() {
   if (PV.screen === 'recap') hot('.rc .bt3 span:last-child', () => pvGo('rank'));
   pvFit();
 }
-function pvGo(s2) { PV.screen = s2; pvRender(); }
+function pvGo(s2) {
+  PV.screen = s2; pvRender();
+  if (s2 === 'arena' && S.pkg === 'fantasy' && !PV.card && !TR.on) { PV.card = true; pvAd(true); }   // fantasy package: partnership card once, when fantasy opens
+}
 function pvCloseAd(silent) {
   clearTimeout(PV.timer); clearTimeout(PV.kill);
   const v = $('pvTko').querySelector('video'); if (v) v.pause();
   $('pvTko').classList.add('hidden'); $('pvTko').innerHTML = '';
 }
-// login = app-open ad (no ad for a new account: first session quiet)
+// "دخول" → home (+ the app-open ad for the official package, the partnership card for a competition)
 function pvLoginAd() {
-  PV.screen = 'home'; pvRender();
-  const isV = S.media && S.mediaType === 'video', isI = S.media && S.mediaType === 'image';
+  pvGo('home');
+  if (S.pkg !== 'fantasy') pvAd(S.pkg === 'competition');
+}
+function pvAd(card) {
+  pvCloseAd(true);
+  const isV = !card && S.media && S.mediaType === 'video', isI = !card && S.media && S.mediaType === 'image';
   const media = isV ? `<video class="m" src="${S.media}" muted autoplay playsinline></video>` : isI ? `<img class="m" src="${S.media}" alt="">` :
     `<div class="tpl"><div class="c1"></div><div class="c2"></div><div class="in"><div class="lo"><img src="../../logo.png" alt="BDGR"><span class="dv"></span>${logo(66)}</div>` +
     `<div class="tg">${T('العب', 'PLAY')}<i>·</i>${T('نافس', 'COMPETE')}<i>·</i>${T('اكسب', 'WIN')}</div>` +
@@ -760,25 +871,151 @@ function pvOpen() {
   pvLast = document.activeElement;
   $('pv').classList.remove('hidden'); document.body.style.overflow = 'hidden';
   try { history.pushState({ pv: 1 }, ''); } catch (_) {}
-  PV.screen = 'start'; pvRender(); $('pvClose').focus();
+  PV.screen = 'start'; PV.card = false; pvRender(); $('pvClose').focus();
 }
 function pvHide(fromPop) {
   if ($('pv').classList.contains('hidden')) return;
-  pvCloseAd(); $('pv').classList.add('hidden'); document.body.style.overflow = '';
+  tourStop(); pvCloseAd(); $('pv').classList.add('hidden'); document.body.style.overflow = '';
   $('pvScr').innerHTML = '';
   if (!fromPop) { try { if (history.state && history.state.pv) history.back(); } catch (_) {} }
   if (pvLast) pvLast.focus();
 }
 document.querySelectorAll('.pvOpen').forEach(b => b.onclick = pvOpen);
 $('pvClose').onclick = () => pvHide();
-$('pvRestart').onclick = () => pvGo('start');
-addEventListener('keydown', e => { if (e.key === 'Escape') pvHide(); });
+$('pvRestart').onclick = () => { if (TR.on) tourShow(0); else { PV.card = false; pvGo('start'); } };
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('intDlg').classList.contains('hidden')) intClose(); else pvHide(); });
 addEventListener('popstate', () => pvHide(true));
+
+// ══ tour (owner 11 Dec): "▶ شوف الجولة" = the same phone, playing by itself, pointing at every place of the package ══
+const TR = { on: false, i: 0, steps: [], t: null, paused: false };
+const HERO_T = { hero_corner: '.hero .corner', hero_strip: '.hero .strip', hero_line: '.hero .sline' };
+function tourSteps() {
+  const P = S.places, st = [], off = S.pkg === 'official';
+  st.push({ scr: 'start', tgt: '[data-go="login"]', tap: true, ms: 3200, cap: ['المشترك بيفتح التطبيق ويدوس "دخول".', 'The player opens the app and taps "Enter".'] });
+  if (off) st.push({ scr: 'home', ad: 'open', ms: 6500, h: ['إعلان فتح التطبيق', 'App-open ad'], cap: ['شاشة كاملة، مرة واحدة في اليوم بالكتير. بيبدأ صامت (اليوزر يشغّل الصوت)، ✕ بعد 3 ثواني، ولحد 15 ثانية. من غير فيديو: شاشة "BDGR × البراند".', 'Full screen, at most once a day. Starts muted (the user can turn sound on), ✕ after 3 s, up to 15 s. No video: a "BDGR × your brand" screen.'] });
+  if (S.pkg === 'competition') st.push({ scr: 'home', ad: 'card', ms: 6500, h: ['إعلان الشراكة', 'Partnership card'], cap: ['إعلان شراكة لمسابقة واحدة. صفحة المسابقات لسه بتتبني، ولوجوك هيظهر عليها أول ما تفتح.', 'A partnership card for one competition. The competitions page is still being built; your logo shows on it when it opens.'] });
+  const look = HERO_T[S.look] && P[S.look] ? S.look : Object.keys(HERO_T).find(k => P[k]);
+  if (look) st.push({ scr: 'home', look, tgt: HERO_T[look], ms: 4200, h: ['كارت الهيرو في الرئيسية', 'Home hero card'], cap: ['أول حاجة المشترك بيشوفها كل مرة يفتح التطبيق. تختار شكل من 3: سطر صغير، ركن "برعاية"، أو شريط "الشريك الرسمي".', 'The first thing a player sees every time. Pick one of 3 looks: small line, "Presented by" corner, or "Official partner" strip.'] });
+  if (P.home_sports) st.push({ scr: 'home', tgt: '.cards', swipe: true, ms: 4200, h: ['كروت الرياضات', 'Sport cards'], cap: ['"by" + لوجوك على كل كروت الرياضات في الرئيسية، وهي بتتحرك يمين وشمال.', '"by" + your logo on every sport card on Home, as they scroll left and right.'] });
+  if (S.pkg === 'fantasy') st.push({ scr: 'arena', ad: 'card', ms: 6000, h: ['إعلان الشراكة', 'Partnership card'], cap: ['مرة واحدة لكل مشترك، أول ما يدخل الفانتازي.', 'Once per player, the first time they open fantasy.'] });
+  const FC = { fantasy_title: ['تحت عنوان صفحة الفانتازي: "برعاية" + لوجوك.', 'Under the fantasy page title: "Presented by" + your logo.'], fantasy_leaderboard: ['في الترتيب، اللي المشتركين بيفتحوه كل جولة.', 'On the ranking players check every round.'], fantasy_pitch_board: ['لوحة LED حوالين الملعب، زي الاستاد بالظبط.', 'An LED board around the pitch, like a real stadium.'], fantasy_recap_card: ['على كارت ملخص الجولة اللي المشتركين بيشيروه على السوشيال.', 'On the round card players share on social media.'] };
+  for (const [k, tab, , , a, e] of FANT) if (P[k]) st.push({ scr: tab, tgt: k === 'fantasy_pitch_board' ? '.led' : '.flk', ms: 4000, h: [a, e], cap: FC[k] });
+  st.push({ end: true });
+  return st;
+}
+function tourStart() {
+  pvOpen(); $('pv').classList.add('tour');
+  TR.on = true; TR.paused = false; TR.steps = tourSteps(); tourShow(0);
+}
+function tourStop() { clearTimeout(TR.t); clearTimeout(TR.t2); TR.on = false; $('pv').classList.remove('tour'); $('tEnd').classList.remove('on'); tourMarks(null); }
+function tourMarks(r, up) {
+  const ring = $('tRing'), arw = $('tArw');
+  ring.classList.toggle('hidden', !r); arw.classList.toggle('hidden', !r);
+  if (!r) return;
+  Object.assign(ring.style, { left: r.x - 5 + 'px', top: r.y - 5 + 'px', width: r.w + 10 + 'px', height: r.h + 10 + 'px' });
+  arw.classList.toggle('up', up); arw.classList.remove('tap');
+  arw.style.left = r.x + r.w / 2 + 'px'; arw.style.top = (up ? r.y + r.h + 10 : r.y - 48) + 'px';
+}
+function tourPlace(s) {
+  const vp = $('pvVp'), el = s.tgt && $('pvScr').querySelector(s.tgt);
+  if (!el) { tourMarks(null); placeCap(false); return; }
+  const b = vp.getBoundingClientRect(), q = el.getBoundingClientRect();
+  const r = { x: q.left - b.left, y: q.top - b.top, w: q.width, h: q.height };
+  const low = r.y + r.h / 2 > b.height * 0.5;
+  tourMarks(r, !low && r.y < 60);
+  placeCap(low);
+}
+function placeCap(low) { const c = $('tCap'); c.style.top = low ? '64px' : 'auto'; c.style.bottom = low ? 'auto' : '92px'; }
+function tourShow(i) {
+  clearTimeout(TR.t); clearTimeout(TR.t2);
+  TR.i = Math.max(0, Math.min(i, TR.steps.length - 1));
+  const s = TR.steps[TR.i], n = TR.steps.length - 1;
+  $('tCnt').textContent = s.end ? '' : `${TR.i + 1}/${n}`;
+  $('tEnd').classList.toggle('on', !!s.end);
+  $('tCap').classList.toggle('on', !s.end);
+  if (s.end) { tourMarks(null); $('pvTko').classList.add('hidden'); $('tInt').focus(); return; }
+  if (s.look) S.look = s.look;
+  PV.screen = s.scr; pvRender();
+  if (s.ad) pvAd(s.ad === 'card');
+  $('tCap').innerHTML = (s.h ? `<b>${esc(T(...s.h))}</b>` : '') + esc(T(...s.cap));
+  placeCap(false);
+  requestAnimationFrame(() => tourPlace(s));
+  TR.t2 = setTimeout(() => {
+    tourPlace(s);
+    if (s.tap) { $('tArw').classList.add('tap'); TR.t2 = setTimeout(() => { if (TR.on && TR.steps[TR.i] === s) tourShow(TR.i + 1); }, 700); }
+    if (s.swipe && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const c = $('pvScr').querySelector('.cards'); if (c && c.animate) c.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-46px)' }, { transform: 'translateX(46px)' }, { transform: 'translateX(0)' }], { duration: 3000, easing: 'ease-in-out' }); }
+  }, 450);
+  if (!TR.paused && !s.tap) TR.t = setTimeout(() => tourShow(TR.i + 1), s.ms);
+  if (TR.paused && s.tap) clearTimeout(TR.t2);
+}
+const tourPause = p => { TR.paused = p; $('tPlay').textContent = p ? '▶' : '⏸'; $('tPlay').setAttribute('aria-label', p ? 'Play' : 'Pause'); if (p) clearTimeout(TR.t); else tourShow(TR.i); };
+$('tourBtn').onclick = tourStart;
+$('tNext').onclick = () => tourShow(TR.i + 1);
+$('tPrev').onclick = () => tourShow(TR.i - 1);
+$('tPlay').onclick = () => tourPause(!TR.paused);
+$('tBlk').onclick = () => tourShow(TR.i + 1);
+$('tAgain').onclick = () => { tourPause(false); tourShow(0); };
+$('tTry').onclick = () => { pvHide(); $('try').scrollIntoView({ behavior: 'smooth' }); };
+$('tInt').onclick = () => { pvHide(); intOpen(); };
+addEventListener('resize', () => { if (TR.on && !TR.steps[TR.i].end) tourPlace(TR.steps[TR.i]); });
+
+// ══ "أنا مهتم" (owner 11 Dec): company + name + package + email OR WhatsApp + note. No files. ══
+const MYREQ = 'bdgr_ad_req';
+let intLast = null;
+function intOpen() {
+  intLast = document.activeElement;
+  $('iPkg').value = S.pkg;
+  if (!$('iCo').value && S.name.trim()) $('iCo').value = S.name.trim();
+  $('intForm').classList.remove('hidden'); $('intDone').classList.add('hidden');
+  $('intDlg').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  intBy(); setTimeout(() => $('iCo').focus(), 30);
+}
+function intClose() { $('intDlg').classList.add('hidden'); document.body.style.overflow = ''; if (intLast) intLast.focus(); }
+function intBy() {
+  const wa = (document.querySelector('input[name=iBy]:checked') || {}).value === 'whatsapp', c = $('iCt');
+  c.type = wa ? 'tel' : 'email'; c.autocomplete = wa ? 'tel' : 'email';
+  c.placeholder = wa ? '+20 1x xxxx xxxx' : 'name@company.com';
+  c.setAttribute('aria-label', wa ? T('رقم واتساب', 'WhatsApp number') : T('الإيميل', 'Email'));
+}
+const normWa = v => { let d = v.replace(/[\s\-().]/g, ''); if (/^00\d/.test(d)) d = '+' + d.slice(2); if (/^01\d{9}$/.test(d)) d = '+20' + d.slice(1); return /^\+\d{8,15}$/.test(d) ? d : ''; };
+const iMsg = (t, cls) => { const el = $('iMsg'); el.textContent = t || ''; el.className = 'rqmsg' + (cls ? ' ' + cls : ''); };
+document.querySelectorAll('input[name=iBy]').forEach(r => r.addEventListener('change', intBy));
+document.querySelectorAll('.intX').forEach(b => b.onclick = intClose);
+$('intDlg').addEventListener('click', e => { if (e.target === $('intDlg')) intClose(); });
+$('intBtn').onclick = intOpen;
+$('intForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const by = document.querySelector('input[name=iBy]:checked').value, raw = $('iCt').value.trim();
+  const co = $('iCo').value.trim(), nm = $('iNm').value.trim();
+  if (!co || !nm) { iMsg(T('اكتب اسم الشركة واسمك.', 'Write the company and your name.'), 'err'); (co ? $('iNm') : $('iCo')).focus(); return; }
+  const ct = by === 'whatsapp' ? normWa(raw) : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw) ? raw.toLowerCase() : '');
+  if (!ct) { iMsg(by === 'whatsapp' ? T('رقم الواتساب مش صح. اكتبه بكود الدولة، زي +20…', 'The WhatsApp number is not valid. Include the country code, e.g. +20…') : T('الإيميل مش صح.', 'The email is not valid.'), 'err'); $('iCt').focus(); return; }
+  $('iSend').disabled = true; iMsg(T('بنبعت…', 'Sending…'));
+  const demo = { name: S.name.trim(), color: S.color, line: S.line.trim(), look: S.look, places: Object.keys(S.places).filter(k => S.places[k]) };
+  try {
+    const j = await edge({ action: 'lead', company: co, contact_name: nm, package: $('iPkg').value, contact_kind: by, contact: ct, note: $('iNote').value.trim(), lang: ar() ? 'ar' : 'en', demo, hp: $('iWeb').value });
+    try { localStorage.setItem(MYREQ, JSON.stringify({ ref: j.ref, key: j.key })); } catch (_) {}
+    $('iRef').textContent = j.ref;
+    $('iDoneTxt').textContent = T(`هنكلمك على ${ct} عشان نتفق على التفاصيل. احفظ الرقم ده: بيه تتابع طلبك من نفس الصفحة.`, `We will contact you on ${ct} to agree on the details. Keep this number: use it to follow your request on this page.`);
+    $('intForm').classList.add('hidden'); $('intDone').classList.remove('hidden'); iMsg('');
+    myReqShow();
+  } catch (err) {
+    const k = String(err.message || '');
+    if (k === 'rate_limited') iMsg(T('بعت طلبات كتير. استنى شوية وجرّب تاني.', 'Too many requests. Wait a bit and try again.'), 'err');
+    else { const body = [co, nm, T(...PKG_N[$('iPkg').value]), by + ': ' + ct, $('iNote').value.trim()].filter(Boolean).join('\n');
+      iMsg('', 'err'); $('iMsg').innerHTML = esc(T('حصلت مشكلة. ابعتلنا إيميل بدل كده: ', 'Something went wrong. Email us instead: ')) + `<a style="color:#fff" href="mailto:bdgr2027@gmail.com?subject=${encodeURIComponent(T('أنا مهتم · ', 'Interested · ') + co)}&body=${encodeURIComponent(body)}">bdgr2027@gmail.com</a>`; }
+  } finally { $('iSend').disabled = false; }
+});
+function myReqShow() {
+  let m = null; try { m = JSON.parse(localStorage.getItem(MYREQ) || 'null'); } catch (_) {}
+  $('myReq').classList.toggle('hidden', !(m && m.ref));
+  if (m && m.ref) $('myReq').innerHTML = esc(T('طلبك ', 'Your request ')) + `<b dir="ltr">${esc(m.ref)}</b>` + esc(T(' وصلنا ✓ هنكلمك قريب.', ' reached us ✓ We will contact you soon.'));
+}
+myReqShow(); pkgSelects();
 
 // ══ request mode: private link ?t=<token> (sponsor self-serve, 9 Dec). The public demo above is unchanged without a token ══
 const TOKEN = (new URLSearchParams(location.search).get('t') || '').toLowerCase();
 const CATS = [['drinks', 'مشروبات', 'Drinks'], ['telecom', 'اتصالات', 'Telecom'], ['banks', 'بنوك وفلوس', 'Banks & finance'], ['food', 'أكل', 'Food'], ['sportswear', 'ملابس رياضية', 'Sportswear'], ['sports_venue', 'ملاعب وأكاديميات', 'Sports venues'], ['tech', 'موبايلات وتكنولوجيا', 'Phones & tech'], ['cars', 'عربيات', 'Cars'], ['other', 'تانية', 'Other']];
-const PKG_N = { official: ['الشريك الرسمي (حصري)', 'Official partner (exclusive)'], fantasy: ['راعي الفانتازي', 'Fantasy sponsor'], competition: ['راعي مسابقة', 'Competition sponsor'] };
 const PLACE_N = { feed_inline: ['كارت في الفيد', 'Feed card'], feed_story: ['دايرة ستوري في الفيد', 'Feed story circle'], feed_partner: ['شراكة في الفيد', 'Feed partnership'] };
 const ERR = { closed: ['الطلبات مقفولة دلوقتي.', 'Requests are closed right now.'], bad_link: ['اللينك ده مش شغال. اطلب لينك جديد.', 'This link does not work. Ask for a new one.'], expired: ['اللينك خلص. اطلب لينك جديد.', 'This link has expired. Ask for a new one.'], rate_limited: ['محاولات كتير. استنى شوية وجرّب تاني.', 'Too many tries. Wait a bit and try again.'], locked: ['الطلب اتبعت ومستني ردنا.', 'The request was sent and is waiting for our reply.'], too_big: ['الملف كبير.', 'The file is too big.'], bad_type: ['نوع الملف مش مقبول.', 'This file type is not accepted.'], bad_email: ['الإيميل مش صح.', 'The email is not valid.'], bad_phone: ['رقم الموبايل مش صح.', 'The phone number is not valid.'], bad_link_url: ['اللينك لازم يبدأ بـ https://', 'The link must start with https://'], failed: ['حصلت مشكلة. جرّب تاني.', 'Something went wrong. Try again.'] };
 const MISS = { package: ['الباقة', 'package'], duration: ['المدة', 'length'], name: ['اسم البراند', 'brand name'], category: ['مجال البراند', 'brand category'], look: ['شكل الهيرو', 'hero look'], contact: ['بياناتك (الاسم + إيميل أو موبايل)', 'your details (name + email or phone)'], logo: ['اللوجو', 'logo'] };
