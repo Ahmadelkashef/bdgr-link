@@ -1438,6 +1438,35 @@
       «مسودة» = كتبها Claude ومحتاجة مراجعة · «المالك» = اتعدلت من هنا.
       الأعداد = يوزرز حقيقيين بس (من غير الوهميين). «متأكد بالـ GPS» = المكان اتأكد من موقعه، دول بس اللي في ترتيب المنطقة وجوايزها والبطولات.</p>
   </section>
+  <section id="t-tourn" class="hidden">
+    <p class="aw-sum" id="trSum"></p>
+    <div id="trMsg"></div>
+    <details class="ph-card" id="trSwBox"><summary><b>⚙️ السويتشات</b></summary>
+      <div style="margin-top:8px"></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">تاب «🏆 البطولة» في صفحة المسابقات</span>
+        <select id="trSw_tournament_tab" class="aw-sel" style="min-width:0;flex:1" onchange="trSetting('tournament_tab',this.value)">
+          <option value="show">ظاهر</option><option value="hide">مخفي</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">عدّاد المسجلين</span>
+        <select id="trSw_tournament_counter" class="aw-sel" style="min-width:0;flex:1" onchange="trSetting('tournament_counter',this.value)">
+          <option value="show">ظاهر</option><option value="hide">مخفي</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">ترتيب المحافظات</span>
+        <select id="trSw_tournament_gov_ranking" class="aw-sel" style="min-width:0;flex:1" onchange="trSetting('tournament_gov_ranking',this.value)">
+          <option value="show">ظاهر</option><option value="hide">مخفي</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">زرار «ادعي صحابك»</span>
+        <select id="trSw_tournament_invite" class="aw-sel" style="min-width:0;flex:1" onchange="trSetting('tournament_invite',this.value)">
+          <option value="show">ظاهر</option><option value="hide">مخفي</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">جملة «جرّب الفانتزي» بعد التسجيل (مرحلة التسجيل بس)</span>
+        <select id="trSw_tournament_soft_fantasy_line" class="aw-sel" style="min-width:0;flex:1" onchange="trSetting('tournament_soft_fantasy_line',this.value)">
+          <option value="show">ظاهر</option><option value="hide">مخفي</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">التسجيل بمكان بالإيد</span>
+        <select id="trSw_tournament_manual_place" class="aw-sel" style="min-width:0;flex:1" onchange="trSetting('tournament_manual_place',this.value)">
+          <option value="allow">مسموح (يأكّد بالـ GPS قبل القرعة)</option><option value="gps_only">بالـ GPS بس</option></select></div>
+    </details>
+    <div id="trList"></div>
+    <div style="margin-top:10px"><button class="btn" onclick="trEdit='new';trRender()">➕ بطولة جديدة</button></div>
+    <p class="hint">المراحل: مخفية ← التسجيل ← إعلان التأهل ← القرعة ← يوم البطولة ← خلصت. بطولة واحدة بس تبقى شغالة في نفس الوقت. التاب بيظهر في التطبيق من «التسجيل» لحد «يوم البطولة» من غير build.
+      الأعداد = يوزرز حقيقيين بس (من غير الوهميين). 📍 = حدد موقعه بالـ GPS · ✍️ = حط مكانه بإيده. الصورة = مسار في Assets (زي <span dir="ltr">app/tournament/ps.webp</span>) ولازم تترفع على Supabase و HF بنفس المسار.</p>
+  </section>
   <section id="t-admins" class="hidden">
     <div class="card form" style="margin-bottom:14px">
       <b>🔑 طريقة الدخول في التطبيق</b>
@@ -2313,10 +2342,11 @@ const NAV = {
     { k: 'official', ar: '🦡 حساب BDGR', ok: () => has('official'), subs: [['official', 'البروفايل']] },
     { k: 'texts', ar: '🌐 اللغات', ok: () => has('texts'), subs: [['texts', 'النصوص'], ['langs', 'اللغات والسويتشات']] },
     { k: 'places', ar: '📍 المناطق', ok: () => has('places'), subs: [['places', 'المحافظات والمدن']] },
+    { k: 'tourn', ar: '🏆 البطولة', ok: () => has('tournament'), subs: [['tourn', 'المراحل والتسجيل']] },
     { k: 'backend', ar: '🖥️ الباك اند', ok: () => me.role === 'SUPER_ADMIN', subs: [['backend', 'الاستهلاك والحدود']] },
     { k: 'storage', ar: '🗄️ الاستورج', ok: () => me.role === 'SUPER_ADMIN', subs: [['storage', 'الملفات']] },
     { k: 'admins', ar: '👥 الأدمنز', ok: () => me.role === 'SUPER_ADMIN', subs: [['admins', 'الأدمنز والصلاحيات']] } ] };
-const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','places','backend','storage','awards','push','support','reports','feedv2','ads','adslots','addemo2','provreq','provlist','provup','official','admins'];
+const SECTIONS = ['home','activity','analysis','pstats','fstats','funnel','adstats','teams','overview','summary','details','fnum','results','close','open','rounds','prices','ppicks','bcup','bleague','chtexts','dpts','pphotos','tlogos','managers','texts','langs','places','tourn','backend','storage','awards','push','support','reports','feedv2','ads','adslots','addemo2','provreq','provlist','provup','official','admins'];
 let space = store.get('mgmt_space', 'num'), prod = null, riskCount = 0, awMissing = 0;
 const has = p => (me?.permissions || []).includes(p) || me?.role === 'SUPER_ADMIN';
 const canCtl = () => navItems('ctl').length > 0;
@@ -2813,6 +2843,7 @@ function go(t) {
   if (t === 'texts') txLoad();
   if (t === 'langs') txLoad(false, lgRender);
   if (t === 'places') egLoad();
+  if (t === 'tourn') trLoad();
   if (t === 'official') loadOfficial();
   if (t === 'provreq') loadProvReq();
   if (t === 'provlist') loadProvList();
@@ -7864,6 +7895,99 @@ async function egHide(id, enable) {
     p_sort: p.sort, p_enabled: enable, p_aliases: p.aliases });
   if (error) return alert(errText(error));
   await egLoad();
+}
+
+/* ─── 🏆 البطولة (TOURNAMENT.md): المراحل + السويتشات + المسجلين (📍 GPS / ✍️ بالإيد) ─── */
+let TR = null, trEdit = null;
+const TR_PHASES = [['hidden', 'مخفية'], ['register', 'التسجيل'], ['qualify_reveal', 'إعلان التأهل'], ['draw', 'القرعة'], ['event', 'يوم البطولة'], ['done', 'خلصت']];
+const trPh = k => (TR_PHASES.find(x => x[0] === k) || [k, k])[1];
+const trN = x => Number(x || 0).toLocaleString('en');
+async function trLoad() {
+  $('trMsg').className = ''; $('trMsg').innerHTML = '';
+  const { data, error } = await sb.rpc('mgmt_tournament_list');
+  if (error) { $('trMsg').innerHTML = `<div class="msg err">${esc(errText(error))}${/does not exist|Could not find/i.test(error.message || '') ? ' — لسه الـ SQL بتاع البطولة (tournament_1_schema.sql) ما اتشغلش' : ''}</div>`; return; }
+  TR = data || {};
+  for (const [k, v] of Object.entries(TR.config || {})) if ($('trSw_' + k)) $('trSw_' + k).value = v;
+  const live = (TR.items || []).find(t => ['register', 'qualify_reveal', 'draw', 'event'].includes(t.phase));
+  $('trSum').textContent = live ? `شغالة: ${live.name_ar} · ${trPh(live.phase)} · ${trN(live.total)} مسجّل (📍 ${trN(live.gps)} · ✍️ ${trN(live.manual)})` : 'مفيش بطولة شغالة دلوقتي (التاب مخفي في التطبيق)';
+  trRender();
+}
+async function trSetting(key, value) {
+  const { error } = await sb.rpc('mgmt_tournament_setting', { p_key: key, p_value: value });
+  if (error) { alert(errText(error)); return trLoad(); }
+  setMsg($('trMsg'), 'السويتش اتحفظ ✓ (بيوصل للتطبيق أول ما الصفحة تتفتح)', 'ok');
+}
+function trGovs(t) {
+  const m = {};
+  for (const r of t.govs || []) { const x = m[r.gov_id] ||= { name: r.name_ar || r.gov_id, gps: 0, manual: 0 }; x[r.method] = (x[r.method] || 0) + r.n; }
+  const rows = Object.values(m).sort((a, b) => (b.gps + b.manual) - (a.gps + a.manual));
+  if (!rows.length) return '<p class="hint">لسه مفيش مسجلين.</p>';
+  return `<table class="ac-tbl" style="margin-top:8px"><tr><th>#</th><th>المحافظة</th><th>الكل</th><th>📍 GPS</th><th>✍️ بالإيد</th></tr>`
+    + rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td><b>${trN(r.gps + r.manual)}</b></td><td>${trN(r.gps)}</td><td>${trN(r.manual)}</td></tr>`).join('') + '</table>';
+}
+function trForm(t) {
+  const v = k => esc(t?.[k] ?? '');
+  return `<div class="ph-card" style="border-color:var(--accent, #00FF87)">
+    <div class="aw-head" style="flex-wrap:wrap;gap:6px">
+      <input id="trAr" class="in" placeholder="الاسم بالعربي" value="${v('name_ar')}" maxlength="60" style="flex:1;min-width:140px">
+      <input id="trEn" class="in" placeholder="Name in English" dir="ltr" value="${v('name_en')}" maxlength="60" style="flex:1;min-width:140px">
+    </div>
+    <div class="aw-head" style="flex-wrap:wrap;gap:6px;margin-top:6px">
+      <input id="trImg" class="in" placeholder="الصورة: app/tournament/....webp" dir="ltr" value="${v('image_path')}" style="flex:2;min-width:180px">
+      <input id="trGame" class="in" placeholder="النوع" dir="ltr" value="${v('game_type') || 'playstation'}" style="flex:1;min-width:110px">
+    </div>
+    <textarea id="trNoteAr" class="in" rows="2" placeholder="سطر تحت العنوان بالعربي (اختياري)" style="width:100%;margin-top:6px">${v('note_ar')}</textarea>
+    <textarea id="trNoteEn" class="in" rows="2" dir="ltr" placeholder="Line under the title in English (optional)" style="width:100%;margin-top:6px">${v('note_en')}</textarea>
+    <div class="aw-head" style="flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">
+      <span class="hint">أماكن القرعة</span><input id="trDraw" class="in" type="number" min="0" max="8" value="${t?.draw_spots ?? 4}" style="width:70px;flex:none">
+      <span class="hint">أماكن بنقط الفانتزي</span><input id="trPts" class="in" type="number" min="0" max="8" value="${t?.points_spots ?? 4}" style="width:70px;flex:none">
+    </div>
+    <div class="aw-head" style="margin-top:8px;gap:6px">
+      <button class="btn" onclick="trSave(${t?.id ?? 'null'})">احفظ</button>
+      <button class="btn" onclick="trEdit=null;trRender()">إلغاء</button>
+    </div></div>`;
+}
+function trRender() {
+  if (!TR) return;
+  let h = '';
+  for (const t of TR.items || []) {
+    if (trEdit === t.id) { h += trForm(t); continue; }
+    const live = ['register', 'qualify_reveal', 'draw', 'event'].includes(t.phase);
+    h += `<div class="ph-card" style="${t.phase === 'done' || t.phase === 'hidden' ? 'opacity:.8' : ''}">
+      <div class="aw-head" style="align-items:center;flex-wrap:wrap;gap:6px">
+        <span style="flex:1;min-width:160px"><b>🏆 ${esc(t.name_ar)}</b> <small dir="ltr" style="color:var(--muted)">${esc(t.name_en)}</small><br>
+          <span class="tag${live ? '' : ' off'}">${esc(trPh(t.phase))}</span>
+          <small style="color:var(--muted)"> · ${trN(t.total)} مسجّل · 📍 ${trN(t.gps)} GPS · ✍️ ${trN(t.manual)} بالإيد · ${esc(t.game_type)} · قرعة ${t.draw_spots} + نقط ${t.points_spots}</small></span>
+        <select id="trPh_${t.id}" class="aw-sel" style="min-width:130px;flex:none">${TR_PHASES.map(([k, n]) => `<option value="${k}"${k === t.phase ? ' selected' : ''}>${n}</option>`).join('')}</select>
+        <button class="btn" onclick="trPhase(${t.id})">غيّر المرحلة</button>
+        <button class="btn" onclick="trEdit=${t.id};trRender()">تعديل</button>
+      </div>
+      ${t.note_ar ? `<p class="hint" style="margin:6px 0 0">${esc(t.note_ar)}</p>` : ''}
+      <details style="margin-top:6px"><summary class="hint">المحافظات</summary>${trGovs(t)}</details>
+    </div>`;
+  }
+  if (trEdit === 'new') h += trForm(null);
+  if (!h) h = '<p class="hint">لسه مفيش بطولات. دوس «➕ بطولة جديدة».</p>';
+  $('trList').innerHTML = h;
+}
+async function trSave(id) {
+  const p = { name_ar: $('trAr').value, name_en: $('trEn').value, image_path: $('trImg').value, game_type: $('trGame').value,
+    note_ar: $('trNoteAr').value, note_en: $('trNoteEn').value,
+    draw_spots: parseInt($('trDraw').value, 10) || 0, points_spots: parseInt($('trPts').value, 10) || 0 };
+  const { error } = await sb.rpc('mgmt_tournament_save', { p_id: id, p });
+  if (error) return alert(errText(error));
+  trEdit = null;
+  setMsg($('trMsg'), 'اتحفظ ✓', 'ok');
+  await trLoad();
+}
+async function trPhase(id) {
+  const t = (TR.items || []).find(x => x.id === id), ph = $('trPh_' + id).value;
+  if (!t || ph === t.phase) return;
+  if (!confirm(`تغيير «${t.name_ar}» من «${trPh(t.phase)}» لـ «${trPh(ph)}»؟ ده بيبان في التطبيق على طول.`)) { $('trPh_' + id).value = t.phase; return; }
+  const { error } = await sb.rpc('mgmt_tournament_phase', { p_id: id, p_phase: ph });
+  if (error) { alert(({ another_live: 'فيه بطولة تانية شغالة. خلّيها «خلصت» أو «مخفية» الأول.', bad_phase: 'مرحلة غلط' })[error.message] || errText(error)); return trLoad(); }
+  setMsg($('trMsg'), `المرحلة بقت «${trPh(ph)}» ✓`, 'ok');
+  await trLoad();
 }
 </script>
 <div class="drawer-shade hidden" id="drawerShade" onclick="toggleDrawer(false)"></div>
