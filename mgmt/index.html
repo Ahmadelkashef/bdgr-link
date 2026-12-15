@@ -2027,6 +2027,14 @@
       <div style="flex:1"><label class="fl2">لون الخلفية</label><input id="crBg" class="in" dir="ltr" placeholder="#101014"></div>
       <div style="flex:1"><label class="fl2">لون الكلام</label><input id="crFg" class="in" dir="ltr" placeholder="#FFFFFF"></div>
     </div>
+    <div id="crOpenBox" class="card hidden" style="margin-top:10px;padding:10px">
+      <b style="font-size:13px">🎬 إعدادات الفتحة (فيديو الشاشة الكاملة)</b>
+      <label class="fl2">الصوت</label><select id="crOMute" class="in"><option value="btn">بصوت + زرار كتم (بيبدأ صامت)</option><option value="none">بصوت من غير زرار</option><option value="muted">صامت</option></select>
+      <label class="fl2">زرار ✕</label><div style="display:flex;gap:6px"><select id="crOX" class="in" style="flex:2"><option value="">الافتراضي</option><option value="now">على طول</option><option value="after">بعد ثواني</option></select><input id="crOXs" class="in" type="number" min="1" max="10" value="3" style="flex:1"></div>
+      <label class="fl2">في آخر الفيديو</label><select id="crOEnd" class="in"><option value="">الافتراضي</option><option value="stay">يفضل لحد ما يدوس ✕</option><option value="close">يتقفل لوحده</option></select>
+      <label class="fl2">يظهر في (مرة في اليوم لكل مكان)</label><div style="display:flex;gap:10px;flex-wrap:wrap">
+        <label class="hint"><input type="checkbox" id="crOT_home" checked> الرئيسية</label><label class="hint"><input type="checkbox" id="crOT_fantasy"> الفانتازي</label><label class="hint"><input type="checkbox" id="crOT_competitions"> المسابقات</label></div>
+    </div>
     <label id="crSoundBox" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="crSound" checked> 🔊 لو الملف فيديو: يشتغل بصوت <span class="hint" style="margin:0">(مقفول = من غير صوت لكل الناس)</span></label>
     <div id="crLayBox" class="card" style="margin-top:12px">
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="crLayOn"> <b style="font-size:13px">🧩 شكل من قطع (شكل جديد من غير بيلد)</b></label>
@@ -7112,6 +7120,10 @@ function adCrOpen(campId, crId) {
   $('crLinkType').value = r.link_type || 'none'; $('crLink').value = r.link || '';
   $('crBg').value = r.bg_color || ''; $('crFg').value = r.text_color || ''; $('crActive').checked = r.active !== false; $('crSound').checked = r.sound !== false;
   $('crDel').classList.toggle('hidden', !adEditCr);
+  { const o = (r.layout && r.layout.open) || {}, t = Array.isArray(o.tabs) && o.tabs.length ? o.tabs : ['home'];
+    $('crOMute').value = r.sound === false ? 'muted' : (o.mute === 'none' ? 'none' : 'btn');
+    $('crOX').value = o.x || ''; $('crOXs').value = r.close_after_s || 3; $('crOEnd').value = o.end || '';
+    for (const k of ['home', 'fantasy', 'competitions']) $('crOT_' + k).checked = t.includes(k); }
   $('crToPkg').value = (r.close_after_s || 0) > 0 || r.details ? 'prem' : 'std';
   $('crDur').value = r.duration_s || 3; $('crDetails').value = r.details || ''; $('crToMode').value = r.close_mode || 'auto';
   $('crDur').value = Math.min(5, r.duration_s || 3); $('crXAfter').value = r.duration_s || 5;
@@ -7244,6 +7256,7 @@ function adCrToUI() {
   $('crModeHint').textContent = AD_MODE_HINT[m] || '';
   $('crBoardBox').classList.toggle('hidden', !['banner', 'logo'].includes($('crTpl').value));
   $('crSoundBox').classList.toggle('hidden', ['title', 'logo', 'text'].includes($('crTpl').value));
+  $('crOpenBox').classList.toggle('hidden', $('crTpl').value !== 'takeover');
   $('crLayBox').classList.toggle('hidden', !['takeover', 'native', 'video'].includes($('crTpl').value));
   $('crHeroBox').classList.toggle('hidden', $('crTpl').value !== 'title');
   $('crHtmlBox').classList.toggle('hidden', !['takeover', 'native', 'video', 'banner'].includes($('crTpl').value));
@@ -7332,6 +7345,14 @@ $('crSave').onclick = async () => {
       if (JSON.stringify(lay).length > 11000) throw new Error('القطع كتير/طويلة أوي');
     }
     p.layout = lay;
+    if (p.template === 'takeover') {   // 🎬 إعدادات الفتحة → layout.open (والصوت/✕ في أعمدتهم)
+      const tabs = ['home', 'fantasy', 'competitions'].filter(k => $('crOT_' + k).checked);
+      if (!tabs.length) throw new Error('اختار مكان واحد على الأقل للفتحة');
+      const m = $('crOMute').value, x = $('crOX').value, xs = Math.min(10, Math.max(1, Math.round(Number($('crOXs').value) || 3)));
+      if (m === 'muted') p.sound = false;
+      if (x === 'now') { p.close_mode = 'x'; p.close_after_s = '0'; } else if (x === 'after') { p.close_mode = 'x_after'; p.close_after_s = String(xs); }
+      p.layout = { ...(lay || { blocks: [] }), open: { mute: m === 'none' ? 'none' : 'btn', tabs, ...(x ? { x } : {}), ...($('crOEnd').value ? { end: $('crOEnd').value } : {}) } };
+    }
     if (p.template === 'title') {
       const h = adHeroOut();
       if (h.brand && !/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(h.brand)) throw new Error('لون البراند لازم يبقى زي #FF1A1A');
