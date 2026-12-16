@@ -1,6 +1,6 @@
 {
- "version": "v2.2",
- "effective": "2026-11-20",
+ "version": "v2.3",
+ "effective": "2026-12-08",
  "docs": [
   {
    "id": "terms",
@@ -25,13 +25,11 @@
      "h_en": "2. Who can use BDGR",
      "h_ar": "٢. مين يقدر يستخدم BDGR",
      "en": [
-      "You must be at least 13 years old to create an account.",
-      "If you are under 18, you need a parent or legal guardian's permission to use BDGR, and their written approval to receive any prize.",
+      "You must be at least 18 years old to create an account or use BDGR.",
       "One account per person. Your information must be true and the phone number must be yours."
      ],
      "ar": [
-      "لازم يكون سنك 13 سنة أو أكتر علشان تعمل حساب.",
-      "لو سنك أقل من 18 سنة، لازم ولي أمرك يكون موافق إنك تستخدم BDGR، ولازم موافقته المكتوبة علشان تستلم أي جايزة.",
+      "لازم يكون سنك 18 سنة أو أكتر علشان تعمل حساب أو تستخدم BDGR.",
       "حساب واحد لكل شخص. بياناتك لازم تكون حقيقية، ورقم الموبايل لازم يكون بتاعك."
      ]
     },
@@ -70,23 +68,27 @@
      "h_ar": "٥. الجوايز",
      "en": [
       "Prizes are announced with each round, period or competition. They may be cash, sports products (like kits or boots), vouchers or anything else we announce.",
+      "- Entry to every contest is free: there is nothing to buy to play or to raise your chance of winning. Prizes, including cash prizes, are won by skill (your fantasy points and rankings), not by chance.",
       "- One account per person. Winning with more than one account cancels the prize.",
-      "- To receive a prize you must prove your identity (national ID). Winners under 18 need a birth certificate and their guardian's written approval.",
+      "- To receive a prize you must prove your identity (national ID) and be 18 or older.",
       "- You must claim your prize within 30 days of the winners being announced, or it is forfeited.",
       "- We may replace a prize with another of similar value if it becomes unavailable.",
       "- Prizes are personal: they can't be transferred, and non-cash prizes can't be exchanged for money.",
       "- Cheating or manipulation cancels the prize and may close the account.",
-      "- For prizes provided by a sponsor, the sponsor is responsible for the product warranty."
+      "- For prizes provided by a sponsor, the sponsor is responsible for the product warranty.",
+      "- Google, Apple and other app stores are not sponsors of any contest or prize in BDGR and are not involved in them in any way."
      ],
      "ar": [
       "الجوايز بتتعلن مع كل جولة أو فترة أو مسابقة، وممكن تكون فلوس، أو منتجات رياضية (زي تيشرتات أو جزم)، أو فاوتشرات، أو أي حاجة تانية بنعلن عنها.",
+      "- الدخول في كل المسابقات ببلاش: مفيش حاجة تشتريها علشان تلعب أو تزوّد فرصتك تكسب. الجوايز، ومنها الجوايز الفلوس، بتتكسب بالمهارة (نقطك وترتيبك في الفانتازي)، مش بالحظ.",
       "- حساب واحد لكل شخص. اللي يكسب بأكتر من حساب بتتلغي جايزته.",
-      "- علشان تستلم الجايزة لازم تثبت شخصيتك (البطاقة). الفايز اللي أقل من 18 سنة محتاج شهادة ميلاد وموافقة مكتوبة من ولي أمره.",
+      "- علشان تستلم الجايزة لازم تثبت شخصيتك (البطاقة) ويكون سنك 18 سنة أو أكتر.",
       "- لازم تطلب جايزتك في خلال 30 يوم من إعلان الفايزين، وإلا بتسقط.",
       "- من حقنا نبدّل الجايزة بحاجة بنفس القيمة لو مش متاحة.",
       "- الجايزة شخصية: مش بتتنقل لحد تاني، والجوايز العينية مش بتتحول لفلوس.",
       "- الغش أو التلاعب بيلغي الجايزة وممكن يقفل الحساب.",
-      "- الجوايز اللي من راعي (Sponsor): الراعي هو المسؤول عن ضمان المنتج."
+      "- الجوايز اللي من راعي (Sponsor): الراعي هو المسؤول عن ضمان المنتج.",
+      "- جوجل وأبل وأي متجر تطبيقات تاني مش رعاة لأي مسابقة أو جايزة في BDGR، وملهمش أي علاقة بيها."
      ]
     },
     {
@@ -148,7 +150,7 @@
       "BDGR مجاني، وبيعيش من الرعاة والإعلانات. علشان كده هتلاقي إعلانات ورعاية في أماكن في التطبيق، زي \"الجولة برعاية X\"، أو بانر، أو كارت في الفيد، أو إعلان كبير أول ما الهوم تفتح.",
       "- أي إعلان مكتوب عليه \"إعلان\"، وأي رعاية مكتوب عليها \"برعاية\". والبوستات المدفوعة اللي بينزلها حساب BDGR مكتوب عليها \"شراكة مدفوعة\".",
       "- تقدر تقفل الإعلانات اللي عليها ✕، ومش هتظهرلك تاني في نفس اليوم.",
-      "- مش بنقبل إعلانات مراهنات، أو كحول، أو دخان وفيب، أو محتوى للكبار، أو كريبتو، أو منتجات صحية مش مرخّصة. وفيه إعلانات (زي مشروبات الطاقة) مش بتظهر للي سنه أقل من 18 سنة.",
+      "- مش بنقبل إعلانات مراهنات، أو كحول، أو دخان وفيب، أو محتوى للكبار، أو كريبتو، أو منتجات صحية مش مرخّصة.",
       "- لما تدوس على إعلان، ممكن يفتح موقع أو تطبيق تبع الراعي. ده مش تبع BDGR، والراعي هو المسؤول عن منتجه وعرضه وشروطه.",
       "- الرعاة ممكن يقدّموا جوايز، والجوايز دي ماشية على بند الجوايز اللي فوق."
      ],
@@ -156,7 +158,7 @@
       "BDGR is free and is funded by sponsors and ads. You will see ads and sponsorships in some places in the app, such as \"Round presented by X\", banners, cards in the feed, or a large ad when Home opens.",
       "- Every ad is labelled \"Ad\" and every sponsorship is labelled \"Presented by\". Paid posts from the BDGR account are labelled \"Paid partnership\".",
       "- You can close ads that have a ✕, and they will not show again that day.",
-      "- We do not accept ads for gambling or betting, alcohol, tobacco or vapes, adult content, crypto, or unlicensed health products. Some ads (such as energy drinks) are not shown to users under 18.",
+      "- We do not accept ads for gambling or betting, alcohol, tobacco or vapes, adult content, crypto, or unlicensed health products.",
       "- Tapping an ad may open the sponsor's website or app. That is not part of BDGR, and the sponsor is responsible for its product, offer and terms.",
       "- Sponsors may provide prizes. Those prizes follow the Prizes section above."
      ]
@@ -234,7 +236,7 @@
      "en": [
       "- Phone number: to create your account and log you in.",
       "- Profile you add: name, username, photo, cover, bio, birth date, gender, sports and social links.",
-      "- Location: only when you allow it and tap update. We save your GPS coordinates, the address they point to (street, district, city, governorate), and the time. We use OpenStreetMap to turn the coordinates into an address.",
+      "- Location: only when you allow it and tap update. We use your phone's approximate location (not precise GPS), rounded to about 1 km, to find your city and governorate. We save that approximate point, the approximate address it points to (street, district, city, governorate) and the time. We use OpenStreetMap to turn it into an address.",
       "- Device: phone model, operating system, app version, a device ID created by the app, and login times.",
       "- Activity: your posts, stories, moments, reels, Hype, comments, follows, blocks and reports.",
       "- Fantasy and competitions: squads, points, leagues, rankings and the sports you register for.",
@@ -245,7 +247,7 @@
      "ar": [
       "- رقم الموبايل: علشان نعمل حسابك وتدخل بيه.",
       "- البروفايل اللي بتكتبه: الاسم واليوزرنيم والصورة والغلاف والنبذة وتاريخ الميلاد والنوع والرياضات ولينكات السوشيال.",
-      "- المكان: بس لما تسمح وتدوس \"حدّث\". بنحفظ إحداثيات الـ GPS، والعنوان اللي بتشاور عليه (الشارع والحي والمدينة والمحافظة)، والوقت. وبنستخدم OpenStreetMap علشان نحوّل الإحداثيات لعنوان.",
+      "- المكان: بس لما تسمح وتدوس \"حدّث\". بنستخدم الموقع التقريبي لموبايلك (مش الـ GPS الدقيق)، ومقرّب لحوالي 1 كم، علشان نعرف مدينتك ومحافظتك. بنحفظ النقطة التقريبية دي، والعنوان التقريبي اللي بتشاور عليه (الشارع والحي والمدينة والمحافظة)، والوقت. وبنستخدم OpenStreetMap علشان نحوّلها لعنوان.",
       "- الموبايل: نوعه، ونظام التشغيل، ونسخة التطبيق، ورقم جهاز بيعمله التطبيق، وأوقات الدخول.",
       "- النشاط: البوستات والستوريز والمومنتس والريلز والـ Hype والكومنتات والمتابعات والبلوك والبلاغات.",
       "- الفانتازي والمسابقات: التشكيلات والنقط والدوريات والترتيب والرياضات اللي سجلت فيها.",
@@ -296,6 +298,8 @@
      "en": [
       "We don't sell your data. We only share what's needed with services that help us run BDGR:",
       "- Supabase: hosts our database, files and login.",
+      "- Google Firebase: delivers push notifications. It gets a notification ID for your device, not your name or number.",
+      "- Hugging Face: hosts some of the app's public files (like player and club pictures). When the app loads them, Hugging Face sees your device's internet address, like any website.",
       "- An SMS provider: sends your login code.",
       "- OpenStreetMap: turns GPS coordinates into an address.",
       "- Google, Facebook, TikTok or X: only if you link that account to your profile.",
@@ -306,6 +310,8 @@
      "ar": [
       "إحنا مش بنبيع بياناتك. بنشارك بس اللي محتاجينه مع الخدمات اللي بتساعدنا نشغّل BDGR:",
       "- Supabase: بيستضيف الداتابيز والملفات والدخول.",
+      "- Google Firebase: بيوصّل الإشعارات. بياخد رقم إشعارات خاص بجهازك، مش اسمك أو رقمك.",
+      "- Hugging Face: بيستضيف شوية من ملفات التطبيق العامة (زي صور اللعيبة والأندية). لما التطبيق بيحمّلها، Hugging Face بيشوف عنوان الإنترنت بتاع جهازك، زي أي موقع.",
       "- شركة رسايل SMS: بتبعتلك كود الدخول.",
       "- OpenStreetMap: بيحوّل إحداثيات الـ GPS لعنوان.",
       "- Google أو Facebook أو TikTok أو X: بس لو ربطت الحساب ده ببروفايلك.",
@@ -366,10 +372,10 @@
      "h_en": "9. Children",
      "h_ar": "٩. الأطفال",
      "en": [
-      "BDGR is not for children under 13. If we learn that a child under 13 has an account, we will delete it. Users under 18 need a parent or guardian's permission."
+      "BDGR is only for people aged 18 or older. If we learn that someone under 18 has an account, we will delete it."
      ],
      "ar": [
-      "BDGR مش للأطفال اللي أقل من 13 سنة. لو عرفنا إن طفل أقل من 13 سنة عنده حساب، هنمسحه. واليوزرز اللي أقل من 18 سنة محتاجين موافقة ولي الأمر."
+      "BDGR للي سنهم 18 سنة أو أكتر بس. لو عرفنا إن حد أقل من 18 سنة عنده حساب، هنمسحه."
      ]
     },
     {
