@@ -2221,6 +2221,8 @@
   <div class="sheet">
     <div class="sheet-head"><h2 id="opTitle">جولة جديدة</h2><button class="icon-btn" onclick="closeSheet('opSheet')">✕</button></div>
     <label class="fl">الماتشات</label>
+    <button class="btn go" id="opSuggestBtn" style="width:100%;margin-bottom:8px">✨ اقترح الجولة من البنك</button>
+    <div id="opSuggestMsg"></div>
     <button class="btn" id="opBankBtn" style="width:100%;margin-bottom:8px">📅 من بنك الماتشات</button>
     <div id="opBank"></div>
     <div id="opMatches"></div>
@@ -5504,7 +5506,7 @@ async function opOpenForm(id) {
   const r = id ? (opData.rounds || []).find(x => x.event_id === id) : null;
   opEdit = r; opPoolSt = {}; opDlTouched = !!r;
   $('opTitle').textContent = r ? `تعديل الجولة ${r.round_no}` : `الجولة ${opData.next_round_no} الجديدة · ${opType === 'LOCAL' ? 'مصر' : 'العالم'}`;
-  $('opMatches').innerHTML = ''; $('opBank').innerHTML = '';
+  $('opMatches').innerHTML = ''; $('opBank').innerHTML = ''; $('opSuggestMsg').innerHTML = '';
   (r?.matches?.length ? r.matches : [{}]).forEach(m => opRow(m));
   if (r) (r.pool || []).forEach(x => opPoolSt[x] = true);
   $('opDeadline').value = r ? toLocalInput(r.deadline) : '';
@@ -5519,6 +5521,32 @@ async function opOpenForm(id) {
   $('opSheet').classList.remove('hidden');
 }
 $('opNewBtn').onclick = () => opOpenForm(null);
+/* ✨ اقترح (23 Dec): mgmt_round_suggest = الماتش الجاي لكل نادي في الأرينا (arena_local_clubs / arena_world_clubs) + ديدلاين قبل أول ماتش بـ 3 ساعات.
+   بيملا الفورم بس — إنت تراجع وتدوس حفظ. سويتش round_suggest. */
+$('opSuggestBtn').onclick = async () => {
+  const box = $('opSuggestMsg'); box.innerHTML = '<p class="hint">بنجهّز الاقتراح…</p>';
+  const { data, error } = await sb.rpc('mgmt_round_suggest', { p_type: opType });
+  if (error) { box.innerHTML = `<p class="hint">${opErr(error)}</p>`; return; }
+  if (data.off) { box.innerHTML = '<p class="hint">الاقتراح مقفول (سويتش round_suggest).</p>'; return; }
+  if (data.error === 'no_clubs') { box.innerHTML = '<p class="hint">مفيش أندية متحددة للأرينا دي (arena_local_clubs / arena_world_clubs).</p>'; return; }
+  const ms = data.matches || [];
+  const notes = (data.notes || []).map(n => n.k === 'no_match'
+      ? `⚠️ <b>${esc(n.team)}</b> مالوش ماتش جاي في البنك — دخّل ماتشاته الأول (جلسة بيانات الماتشات).`
+      : `❓ <b>${esc(n.team)}</b> عنده ماتش تاني قريب: ${esc(n.match)} · ${fmtDT(n.at)} — الاقتراح خد الأول بس.`);
+  if (ms.length) {
+    $('opMatches').innerHTML = '';
+    ms.forEach(m => opRow(m));
+    opPoolSt = {};
+    const pool = new Set(data.pool || []);
+    ms.forEach(m => [m.home, m.away].forEach(id => { if (id) opPoolSt[id] = pool.has(id); }));
+    $('opPlayers').value = 'pick';
+    opRefresh(true);
+    if (data.deadline) { $('opDeadline').value = toLocalInput(data.deadline); opDlTouched = true; }
+  }
+  box.innerHTML = `<div class="card" style="padding:8px 10px;margin-bottom:8px;font-size:12.5px;line-height:1.7">
+    ${ms.length ? `✅ اتملى ${ms.length} ماتش · الديدلاين ${fmtDT(data.deadline)} · لعيبة الفرق الأساسية متعلّم عليها. راجع ودوس حفظ.` : 'مفيش ماتشات جاية في البنك للأرينا دي.'}
+    ${notes.length ? '<br>' + notes.join('<br>') : ''}</div>`;
+};
 $('opAddMatch').onclick = () => opRow();
 // بنك الماتشات: من ديدلاين الجولة اللي قبلها لـ 10 أيام
 $('opBankBtn').onclick = async () => {
