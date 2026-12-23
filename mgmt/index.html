@@ -1051,7 +1051,7 @@
   <!-- ═══ نقط الدرافت (كنترول, 3 Dec 2026): رقم للكل أو رقم لكل مركز ═══ -->
   <section id="t-dpts" class="hidden">
     <div class="card"><h3>🎯 نقط الدرافت</h3>
-      <p class="hint">كل بند: يا رقم واحد للكل، يا "حسب المركز" (حارس · دفاع · وسط · هجوم). الهجوم = الجناحين + المهاجم. بيتطبق على جولات الدرافت الجديدة (قواعد 2) لما النقط تتحسب، من غير بيلد. الجولات اللي اتقفلت قبل كده ما بتتغيرش إلا لو اتحسبت تاني.</p>
+      <p class="hint">🧠 الماتش بيحفظ اللي اللاعيب عمله بس، والنقط بتتحسب من الأرقام دي: أول ما تحفظ، كل ماتشات البنك والجولات المفتوحة بتتحسب تاني لوحدها. الجولات اللي اتقفلت بتفضل زي ما اتقفلت.<br>كل بند: يا رقم واحد للكل، يا "حسب المركز" (حارس · دفاع · وسط · هجوم). الهجوم = الجناحين + المهاجم. بيتطبق على جولات الدرافت الجديدة (قواعد 2) لما النقط تتحسب، من غير بيلد. الجولات اللي اتقفلت قبل كده ما بتتغيرش إلا لو اتحسبت تاني.</p>
       <div id="dpRows"><p class="hint">بنحمّل…</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
         <button class="btn go" id="dpSave">💾 حفظ</button>
@@ -3708,7 +3708,7 @@ async function puSavePrices() {
   alert('اتحفظ ✓'); loadProvUp();
 }
 // ═══ نقط الدرافت (3 Dec 2026) ═══
-const DP_ITEMS = [['full','لعب الماتش كله (أساسي ومخرجش)'],['part','لعب جزء (اتغيّر أو نزل بديل)'],['goal','جون'],['assist','أسيست'],['cs','كلين شيت'],['pen_saved','صد ضربة جزا'],['yellow','كارت أصفر'],['red','كارت أحمر'],['own_goal','هدف في نفسه'],['pen_miss','ضربة جزا ضايعة'],['captain','الكابتن (× كام) · النائب لو الكابتن ملعبش']];
+const DP_ITEMS = [['full_min','كام دقيقة تتحسب "لعب كتير" (60 زي FPL)'],['full','لعب الدقايق دي أو أكتر'],['part','لعب أقل منها'],['goal','جون'],['assist','أسيست'],['cs','كلين شيت (لعب الدقايق دي، ومفيش جون دخل وهو في الملعب)'],['gc_per','أجوان دخلت: كل كام جون = خصم'],['gc','خصم الأجوان اللي دخلت (وهو في الملعب)'],['pen_saved','صد ضربة جزا'],['yellow','كارت أصفر'],['red','كارت أحمر'],['own_goal','هدف في نفسه'],['pen_miss','ضربة جزا ضايعة'],['captain','الكابتن (× كام) · النائب لو الكابتن ملعبش']];
 const DP_G = [['GK','حارس'],['DEF','دفاع'],['MID','وسط'],['ATT','هجوم']];
 let DP = { items: {}, defaults: {} };
 async function loadDpts() {
@@ -3749,12 +3749,12 @@ function dpDraw() {
   $('dpInfo').textContent = DP.updated_at ? 'آخر تعديل: ' + new Date(DP.updated_at).toLocaleString('ar-EG') : '';
 }
 async function dpSave() {
-  const items = {}, num = id => { const n = Number($(id).value); const cap = id.startsWith('dp_captain'); if (!Number.isInteger(n) || n < (cap ? 1 : -50) || n > (cap ? 5 : 50)) throw id; return n; };
+  const items = {}, num = id => { const n = Number($(id).value); const cap = id.startsWith('dp_captain'), fm = id.startsWith('dp_full_min'), gp = id.startsWith('dp_gc_per'); const lo = cap || fm || gp ? 1 : -50, hi = cap || gp ? 5 : fm ? 90 : 50; if (!Number.isInteger(n) || n < lo || n > hi) throw id; return n; };
   try {
     DP_ITEMS.forEach(([k]) => {
       items[k] = $('dpPer_' + k).checked ? Object.fromEntries(DP_G.map(([g]) => [g, num('dp_' + k + '_' + g)])) : num('dp_' + k);
     });
-  } catch (e) { $(e).focus(); return alert('الأرقام لازم تكون صحيحة من -50 لـ 50 (الكابتن من 1 لـ 5)'); }
+  } catch (e) { $(e).focus(); return alert('الأرقام لازم تكون صحيحة من -50 لـ 50 (الكابتن وكل كام جون من 1 لـ 5، الدقايق من 1 لـ 90)'); }
   const { data, error } = await sb.rpc('mgmt_draft_pts_save', { p: { items } });
   if (error) return alert(errText(error));
   DP = data; dpDraw(); $('dpInfo').textContent = '✓ اتحفظ';
