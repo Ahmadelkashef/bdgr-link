@@ -4163,8 +4163,76 @@ function tlCard(t) {
       <div class="st" id="tlsv-${t.id}">${vst}</div></div>
     <div class="ph-slot" style="margin-top:10px">
       <button onclick="tlEditInfo('${t.id}')">✏️ الاسم والبلد واللون</button>
+      <button onclick="ciOpen('${t.id}')">📋 صفحة النادي</button>
       ${t.players ? `<button onclick="tlPlayers('${t.id}','${esc(t.country || '')}')">👥 صور لعيبته</button>` : ''}</div>
-    <div id="tlinfo-${t.id}"></div>`;
+    <div id="tlinfo-${t.id}"></div><div id="ci-${t.id}"></div>`;
+}
+/* ─── 📋 صفحة النادي في الأبلكيشن (تاب المعلومات): التأسيس، المدرب وصورته وتاريخ تعيينه، المدينة، الملعب، البطولة، الألقاب، لون الإضاءة ─── */
+const CI = {};
+async function ciOpen(id) {
+  const b = $('ci-' + id); if (!b) return;
+  if (b.innerHTML) { b.innerHTML = ''; return; }
+  b.innerHTML = '<p class="hint">بنحمّل…</p>';
+  const { data, error } = await sb.rpc('club_page', { p_team: id, p_season: null });
+  if (error) { b.innerHTML = `<p class="hint">${errText(error)}</p>`; return; }
+  const c = CI[id] = data.club || {};
+  const f = (k, lb, ph, rtl, type) => `<div class="ph-slot"><span class="lb">${lb}</span><input id="ci-${k}-${id}" ${type ? `type="${type}"` : ''} ${rtl ? 'style="direction:rtl"' : ''} value="${esc(c[k] ?? '')}" placeholder="${ph}"></div>`;
+  const photo = c.coach_photo ? sb.storage.from('Assets').getPublicUrl(c.coach_photo).data.publicUrl : '';
+  b.innerHTML = `<div class="ph-card" style="border-color:var(--gold)">
+    <p class="hint" style="margin:0 0 8px">ده اللي بيظهر في تاب "المعلومات" في صفحة النادي في الأبلكيشن. أي خانة فاضية مش بتظهر. بيتحدّث على طول من غير بيلد.</p>
+    ${f('founded', 'التأسيس', '1911', false, 'number')}
+    ${f('coach_ar', 'المدرب عربي', 'معتمد جمال', true)}${f('coach_en', 'المدرب EN', 'Motamed Gamal')}
+    ${f('coach_since', 'اتعيّن في', '', false, 'date')}
+    <div class="ph-slot"><span class="lb">صورة المدرب</span>
+      <span class="pv">${photo ? `<img src="${esc(photo)}" style="width:44px;height:44px;border-radius:10px;object-fit:cover">` : '—'}</span>
+      <button onclick="ciPick('${id}')">📁 رفع</button>${c.coach_photo ? `<button title="شيل الصورة" onclick="ciClearPhoto('${id}')">🗑️</button>` : ''}
+      <div class="st" id="ci-pst-${id}">${c.coach_photo ? '📦 ' + esc(String(c.coach_photo).split('/').pop()) : 'مفيش صورة'}</div></div>
+    ${f('city_ar', 'المدينة عربي', 'القاهرة', true)}${f('city_en', 'المدينة EN', 'Cairo')}
+    ${f('stadium_ar', 'الملعب عربي', 'استاد القاهرة', true)}${f('stadium_en', 'الملعب EN', 'Cairo International Stadium')}
+    ${f('league_ar', 'البطولة عربي', 'الدوري المصري', true)}${f('league_en', 'البطولة EN', 'Egyptian Premier League')}
+    ${f('titles', 'الألقاب', '61', false, 'number')}
+    <div class="ph-slot"><span class="lb">لون الإضاءة</span><input type="color" id="ci-color-${id}" value="${esc(c.color || '#555555')}" style="flex:none;min-width:0;width:46px;height:38px;padding:2px">
+      <small class="hint" style="margin:0">ورا الشعار الكبير</small></div>
+    <div class="ph-slot"><button class="save" onclick="ciSave('${id}')">حفظ</button><button onclick="$('ci-${id}').innerHTML=''">إلغاء</button>
+      <div class="st" id="ci-st-${id}"></div></div></div>
+    <input type="file" id="ci-file-${id}" class="hidden" accept="image/png,image/webp,image/jpeg">`;
+  $('ci-file-' + id).onchange = () => ciUpload(id);
+}
+function ciVals(id) {
+  const v = k => ($(`ci-${k}-${id}`)?.value || '').trim();
+  return { team_id: id, founded: v('founded'), coach_ar: v('coach_ar'), coach_en: v('coach_en'), coach_since: v('coach_since'),
+    city_ar: v('city_ar'), city_en: v('city_en'), stadium_ar: v('stadium_ar'), stadium_en: v('stadium_en'),
+    league_ar: v('league_ar'), league_en: v('league_en'), titles: v('titles'), color: $(`ci-color-${id}`).value.toUpperCase(),
+    coach_photo: CI[id]?.coach_photo || '' };
+}
+async function ciSave(id, quiet) {
+  const st = $('ci-st-' + id), p = ciVals(id);
+  if (p.founded && !/^\d{4}$/.test(p.founded)) { st.textContent = 'سنة التأسيس 4 أرقام.'; st.className = 'st err'; return false; }
+  st.textContent = 'بنحفظ…'; st.className = 'st';
+  const { error } = await sb.rpc('mgmt_club_info_upsert', { p });
+  if (error) { st.textContent = errText(error); st.className = 'st err'; return false; }
+  st.textContent = quiet || '✅ اتحفظ'; st.className = 'st ok'; return true;
+}
+function ciPick(id) { const i = $('ci-file-' + id); i.value = ''; i.click(); }
+async function ciUpload(id) {
+  const f = $('ci-file-' + id).files[0]; if (!f) return;
+  const st = $('ci-pst-' + id);
+  let r; try { st.textContent = 'بنصغّر الصورة…'; r = await phShrink(f, 512); } catch (e) { st.textContent = e.message || 'مقدرناش نقرا الملف'; st.className = 'st err'; return; }
+  const path = `football/teams/${id}/coach_${Date.now()}.${r.ext}`;
+  st.textContent = `بنرفع… (${Math.round(r.blob.size / 1024)} KB)`; st.className = 'st';
+  const up = await sb.storage.from('Assets').upload(path, r.blob, { contentType: r.type, upsert: false, cacheControl: '31536000' });
+  if (up.error) { st.textContent = 'فشل الرفع: ' + up.error.message; st.className = 'st err'; return; }
+  st.textContent = 'بنرفع نسخة على هاجنج فيس…';
+  const hf = await hfSync([path]);
+  if (!hf.ok) { await sb.storage.from('Assets').remove([path]); st.textContent = 'فشل الرفع على هاجنج فيس (' + hf.err + ').'; st.className = 'st err'; return; }
+  const old = CI[id].coach_photo; CI[id].coach_photo = path;
+  if (await ciSave(id, '✅ الصورة اترفعت واتحفظت')) { $('ci-' + id).innerHTML = ''; await ciOpen(id); $('ci-st-' + id).textContent = '✅ الصورة اترفعت واتحفظت'; $('ci-st-' + id).className = 'st ok'; }
+  else { CI[id].coach_photo = old; await sb.storage.from('Assets').remove([path]); hfDel([path]); }
+}
+async function ciClearPhoto(id) {
+  if (!confirm('تشيل صورة المدرب؟')) return;
+  CI[id].coach_photo = '';
+  if (await ciSave(id)) { $('ci-' + id).innerHTML = ''; ciOpen(id); }
 }
 const TL_COLORS = ['#C8102E','#E53935','#FFFFFF','#111111','#1E3A8A','#6CABDD','#0B3D91','#FDB913','#00843D','#7A263A','#EF0107','#A50044','#FCBF0F','#F7A8B8'];
 function tlInfoForm(t, box) {
