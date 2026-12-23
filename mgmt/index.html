@@ -1317,11 +1317,8 @@
     <p class="hint">كل فولدر بيقولك فيه كام ملف و<b>كام منهم مستخدم</b> (مربوط بلاعب / نادي / بوست…). 🧹 = فضّي اللي جوه والفولدر يفضل موجود · 🗑️ = امسح الفولدر كله · ♻️ = امسح اللي مش مستخدم بس. في <b>Assets/football</b> تقدر تمسح نسخة هاجنج فيس كمان. المسح مالوش رجوع من الستورج (هاجنج فيس بيحتفظ بالتاريخ).</p>
   </section>
   <section id="t-managers" class="hidden">
-    <div class="ph-card" style="text-align:center;padding:28px 14px">
-      <div style="font-size:40px">👔</div>
-      <h3 style="margin:8px 0 4px">المدربين</h3>
-      <p class="aw-sum">لسه فاضية. الفولدر جاهز في الستورج وهاجنج فيس: <b dir="ltr">Assets/football/managers/&lt;id&gt;/</b> — نفس نظام اللعيبة والأندية لما نضيف المدربين.</p>
-    </div>
+    <p class="aw-sum">مدرب كل نادي: الاسم، الصورة، واتعيّن امتى. ده اللي الأبلكيشن بيقراه في صفحة النادي، وأي تغيير بيظهر على طول من غير بيلد. المدرب اتغيّر؟ غيّر اسمه وصورته وتاريخه هنا وخلاص. راح نادي تاني من أنديتنا؟ اكتبه في النادي التاني.</p>
+    <div id="mgList"><p class="hint">بنحمّل…</p></div>
   </section>
   <section id="t-tlogos" class="hidden">
     <div class="aw-head"><select id="tlView" class="aw-sel" style="min-width:0;flex:1"></select>
@@ -2857,6 +2854,7 @@ function go(t) {
   if (t === 'chtexts') { loadChTexts(); chLoad(); tzLoad('challenges'); }
   if (t === 'pphotos') loadPPhotos();
   if (t === 'tlogos') loadTLogos();
+  if (t === 'managers') loadManagers();
   if (t === 'backend') beLoad();
   if (t === 'storage') stLoad();
   if (t === 'texts') txLoad();
@@ -4101,6 +4099,7 @@ function tlInitials(n) {
 }
 const tlCrest = t => `<span class="tl-crest">${t.url ? `<img src="${esc(t.url)}" alt="" loading="lazy">` : `<span class="tl-ini">${esc(tlInitials(t.name_en))}</span>`}</span>`;
 async function loadTLogos() {
+  if ($('mgList')) $('mgList').innerHTML = '';   // نفس الـ ids بتاعة فورم صفحة النادي
   if (!TL.f) {
     const { data, error } = await sb.rpc('mgmt_team_logo_filters');
     if (error) { $('tlList').innerHTML = `<p class="hint">${errText(error)}</p>`; return; }
@@ -4169,6 +4168,25 @@ function tlCard(t) {
 }
 /* ─── 📋 صفحة النادي في الأبلكيشن (تاب المعلومات): التأسيس، المدرب وصورته وتاريخ تعيينه، المدينة، الملعب، البطولة، الألقاب، لون الإضاءة ─── */
 const CI = {};
+/* 👔 المدربين: الأندية الأساسية (fantasy_clubs) → كارت لكل نادي فيه مدربه، والفورم نفسه بتاع "📋 صفحة النادي" */
+async function loadManagers() {
+  document.querySelectorAll('#tlList [id^="ci-"]').forEach(e => { e.innerHTML = ''; });
+  const box = $('mgList'); box.innerHTML = '<p class="hint">بنحمّل…</p>';
+  const { data, error } = await sb.rpc('fantasy_clubs');
+  if (error) { box.innerHTML = `<p class="hint">${errText(error)}</p>`; return; }
+  const clubs = data || [];
+  const rows = await Promise.all(clubs.map(c => sb.rpc('club_page', { p_team: c.id, p_season: null }).then(r => r.data?.club || {})));
+  box.innerHTML = clubs.map((c, i) => {
+    const k = rows[i], ph = k.coach_photo ? sb.storage.from('Assets').getPublicUrl(k.coach_photo).data.publicUrl : '';
+    const lg = c.logo ? (/^https?:/.test(c.logo) ? c.logo : sb.storage.from('Assets').getPublicUrl(c.logo).data.publicUrl) : '';
+    return `<div class="ph-card"><div class="ph-top">
+      ${ph ? `<img src="${esc(ph)}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none">` : '<span style="width:52px;height:52px;border-radius:12px;background:#2b2f38;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">👔</span>'}
+      <div style="flex:1"><b>${esc(k.coach_ar || k.coach_en || 'مفيش مدرب متسجّل')}</b>
+        <small>${lg ? `<img src="${esc(lg)}" style="width:14px;height:14px;vertical-align:middle"> ` : ''}${esc(c.name_ar || c.name_en)}${k.coach_since ? ' · اتعيّن ' + esc(k.coach_since) : ''}${ph ? '' : ' · من غير صورة'}</small></div>
+      <button class="btn" style="flex:none" onclick="ciOpen('${c.id}')">✏️ تعديل</button></div>
+      <div id="ci-${c.id}"></div></div>`;
+  }).join('') || '<p class="hint">مفيش أندية أساسية.</p>';
+}
 async function ciOpen(id) {
   const b = $('ci-' + id); if (!b) return;
   if (b.innerHTML) { b.innerHTML = ''; return; }
