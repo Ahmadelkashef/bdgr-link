@@ -1394,6 +1394,12 @@
       <div class="aw-head" style="align-items:center"><span style="flex:1">أعلام جنب اللغات جوه القايمة</span>
         <select id="lgFlags" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('lang_menu_flags',this.value)">
           <option value="show">ظاهرة</option><option value="hide">مخفية</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">لغة أول فتحة (لليوزر اللي ما اختارش لغة)</span>
+        <select id="lgDefault" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('default_lang',this.value)">
+          <option value="ar">عربي</option><option value="en">English</option><option value="phone">لغة الموبايل (القديم)</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">زرار 🌐 في صفحة النادي والماتش</span>
+        <select id="lgClub" class="aw-sel" style="min-width:0;flex:1" onchange="lgSetting('club_lang_button',this.value)">
+          <option value="on">ظاهر</option><option value="off">مخفي</option></select></div>
     </div>
     <p class="hint">اللغة المقفولة مش بتظهر لليوزرز. الإنجليزي دايمًا شغال (هو الاحتياطي). أي لغة غير العربي بتاخد نصوص الـ _en في المحتوى (الجوايز، البوستات…). لما يبقى فيه أكتر من لغتين، زرار اللغة في التطبيق بيبقى قايمة.</p>
   </section>
@@ -7915,7 +7921,7 @@ async function txDel(key) {
 function lgRender() {
   const keys = TX.keys || [], used = keys.filter(k => k.in_code).length || 1;
   $('lgSum').textContent = `${txLangs().length} لغة · النسخة ${TX.version}`;
-  $('lgSource').value = TX.source || 'db'; $('lgHome').value = TX.home_button || 'show'; $('lgFantasy').value = TX.fantasy_button || 'show'; $('lgStyle').value = TX.picker_style || 'menu'; $('lgIcon').value = TX.fantasy_icon || 'show'; $('lgStart').value = TX.start_lang || 'hide'; $('lgFlags').value = TX.menu_flags || 'show';
+  $('lgSource').value = TX.source || 'db'; $('lgHome').value = TX.home_button || 'show'; $('lgFantasy').value = TX.fantasy_button || 'show'; $('lgStyle').value = TX.picker_style || 'menu'; $('lgIcon').value = TX.fantasy_icon || 'show'; $('lgStart').value = TX.start_lang || 'hide'; $('lgFlags').value = TX.menu_flags || 'show'; $('lgDefault').value = TX.default_lang || 'ar'; $('lgClub').value = TX.club_lang_button || 'on';
   $('lgList').innerHTML = txLangs().map(l => {
     const done = keys.filter(k => k.in_code && k.t[l.code]).length;
     return `<div class="ph-card">
@@ -8059,7 +8065,7 @@ function fvRenderStats(st, err) {
 async function lgSetting(key, value) {
   const { error } = await sb.rpc('mgmt_texts_setting', { p_key: key, p_value: value });
   if (error) { alert(errText(error)); return txLoad(true, lgRender); }
-  if (key === 'app_texts_source') TX.source = value; else if (key === 'fantasy_lang_button') TX.fantasy_button = value; else if (key === 'lang_picker_style') TX.picker_style = value; else if (key === 'fantasy_lang_icon') TX.fantasy_icon = value; else if (key === 'fantasy_start_lang') TX.start_lang = value; else if (key === 'lang_menu_flags') TX.menu_flags = value; else TX.home_button = value;
+  if (key === 'app_texts_source') TX.source = value; else if (key === 'fantasy_lang_button') TX.fantasy_button = value; else if (key === 'lang_picker_style') TX.picker_style = value; else if (key === 'fantasy_lang_icon') TX.fantasy_icon = value; else if (key === 'fantasy_start_lang') TX.start_lang = value; else if (key === 'lang_menu_flags') TX.menu_flags = value; else if (key === 'default_lang') TX.default_lang = value; else if (key === 'club_lang_button') TX.club_lang_button = value; else TX.home_button = value;
 }
 
 /* ─── 📍 المناطق (LOCATIONS.md): محافظة → مدينة/منطقة → حي. مفيش مسح، إخفاء بس ─── */
