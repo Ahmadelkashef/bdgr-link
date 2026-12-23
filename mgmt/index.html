@@ -3175,6 +3175,7 @@ function pkRender() {
         <span>التشكيلات المتاحة</span><select id="swModes">${opt('draft', sw.modes, '🎯 الدرافت بس')}${opt('normal', sw.modes, '⚽ النورمال 11 بس')}${opt('both', sw.modes, 'الاتنين')}</select>
         <span>الجوايز على</span><select id="swPrizes">${opt('draft', sw.prizes_mode, '🎯 ترتيب الدرافت')}${opt('normal', sw.prizes_mode, '⚽ ترتيب النورمال')}${opt('both', sw.prizes_mode, 'الاتنين (كل واحد جوايزه)')}</select>
         <span>كاس بادجر</span><select id="swCup">${opt('off', sw.cup_on, 'مقفول (مفيش قرعة ولا إشعارات)')}${opt('on', sw.cup_on, 'شغال')}</select>
+        <span>الجوايز في التطبيق</span><select id="swPrizesShow">${opt('show', sw.prizes_show || 'show', 'ظاهرة')}${opt('hide', sw.prizes_show || 'show', 'مخفية (كل أماكن الجوايز تختفي من التطبيق)')}</select>
       </div>
       <button style="margin-top:8px" onclick="pkSwSave()">حفظ الأوضاع</button></div>`
     + `<div class="pk-mode on"><div style="flex:1">
@@ -3304,7 +3305,7 @@ async function pkSwLoad() {
   if (!error) PK.sw = data;
 }
 async function pkSwSave() {
-  const p = { modes: $('swModes').value, prizes_mode: $('swPrizes').value, cup_on: $('swCup').value };
+  const p = { modes: $('swModes').value, prizes_mode: $('swPrizes').value, cup_on: $('swCup').value, prizes_show: $('swPrizesShow').value };
   if (!confirm('تحفظ الأوضاع دي؟ الأبلكيشن هيقراها أول ما اليوزر يفتحه.')) return;
   const { data, error } = await sb.rpc('mgmt_fantasy_switches_set', { p });
   if (error) return alert(pkErr(error));
