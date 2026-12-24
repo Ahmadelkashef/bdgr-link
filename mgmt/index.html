@@ -1751,6 +1751,34 @@
       <p class="hint">قديم = الفيد زي النهارده بالظبط. جديد = تحت الستوريز: تصويت الجولة + الأكتر اختيارًا + ملخص الجولة + الأخبار. كل حاجة بتتعمل لوحدها: التصويت بيتعمل من أكتر لعيبة اتختاروا في الجولة المفتوحة، والملخص بعد ما الجولة تخلص. سطر "برعاية …" تحت التصويت = مكان الإعلان <bdi dir="ltr">feed_poll</bdi> (📣 الإعلانات → الأماكن، مقفول لحد ما تفتحه).</p>
     </div>
     <div class="ph-card">
+      <b>📊 فيد الإحصائيات + ⚔️ المقارنة</b>
+      <div class="aw-head" style="margin-top:8px;align-items:center"><span style="flex:1">شكل الفيد</span>
+        <select id="fsLayout" class="aw-sel" style="min-width:0;flex:1" onchange="fvSet('feed_layout',this.value)">
+          <option value="posts">البوستات (القديم)</option><option value="stats">الإحصائيات + المقارنة</option></select></div>
+      <div id="fsCards" style="margin-top:6px"></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">علامة الرقم الأعلى في المقارنة</span>
+        <select id="fsHl" class="aw-sel" style="min-width:0;flex:1" onchange="fvSet('compare_highlight',this.value)">
+          <option value="pill">خلفية ملونة هادية (أ)</option><option value="dot">نقطة ملونة (ب)</option><option value="bars">شريط تحت الرقم (ج)</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">المقارنة في نفس المركز بس</span>
+        <select id="fsSame" class="aw-sel" style="min-width:0;flex:1" onchange="fvSet('compare_same_pos',this.value)">
+          <option value="on">أيوه</option><option value="off">لأ، أي اتنين</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">عدد المقارنات الأوتوماتيك</span>
+        <select id="fsAuto" class="aw-sel" style="min-width:0;flex:1" onchange="fvSet('compare_auto_n',this.value)">
+          <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div>
+      <div class="aw-head" style="align-items:center"><span style="flex:1">الموسم بيبدأ من</span>
+        <input id="fsSeason" class="in" type="date" style="flex:1" onchange="fvSet('stats_season_from',this.value)"></div>
+      <p class="hint">الكروت بتظهر بالترتيب ده؛ ⬆️⬇️ تغيّر الترتيب، و"مخفي" يشيل الكارت. كل الأرقام بتتحسب لوحدها من بنك الماتشات. البوستات مش بتتمسح، بس بتستخبى لما الشكل = الإحصائيات.</p>
+      <b style="display:block;margin-top:12px">📌 مقارنات مثبتة (بتظهر فوق الأوتوماتيك)</b>
+      <div class="aw-head" style="align-items:center;margin-top:6px">
+        <input id="fsPA" class="in" placeholder="اللاعب الأول…" style="flex:1" oninput="fsFind('A',this.value)">
+        <input id="fsPB" class="in" placeholder="اللاعب التاني…" style="flex:1" oninput="fsFind('B',this.value)"></div>
+      <div class="aw-head" style="align-items:center">
+        <select id="fsSelA" class="aw-sel" style="min-width:0;flex:1"><option value="">—</option></select>
+        <select id="fsSelB" class="aw-sel" style="min-width:0;flex:1"><option value="">—</option></select></div>
+      <div class="aw-head"><button class="btn" onclick="fsPinAdd()">📌 ثبّت المقارنة</button></div>
+      <div id="fsPins"></div>
+    </div>
+    <div class="ph-card">
       <b id="fvFormTitle">📰 خبر جديد</b>
       <input type="hidden" id="fvId">
       <div id="fvLangs" style="margin-top:8px"></div>
@@ -7985,11 +8013,58 @@ async function loadFeedV2() {
   if (!$('fvLangs').dataset.ready) fvClear();
   fvRenderNews();
   fvRenderStats(e2 ? null : st, e2);
+  fsRender();
+}
+/* ─── 📊 فيد الإحصائيات + المقارنة (24 Dec 2026) ─── */
+const FS_CARDS = [['last_match','⭐ نجم آخر ماتش'],['scorers','⚽ الهدافين'],['top_points','🏆 الأكتر نقط'],['form','🔥 الفورمة (آخر 3)'],['assists','🅰️ الأسيست'],['clean_sheets','🧤 الكلين شيت'],['avg_points','📈 متوسط النقط'],['minutes','⏱️ الدقايق'],['fantasy','🗳️ بلوكات الفانتازي (التصويت / الأكتر اختيارًا)']];
+let fsTimer = null;
+function fsRender() {
+  if (!FV) return;
+  $('fsLayout').value = FV.feed_layout || 'posts'; $('fsHl').value = FV.compare_highlight || 'pill';
+  $('fsSame').value = FV.compare_same_pos || 'on'; $('fsAuto').value = String(FV.compare_auto_n ?? '3');
+  $('fsSeason').value = FV.stats_season_from || '2026-07-01';
+  const on = (FV.feed_stats_cards || '').split(',').filter(Boolean);
+  const order = on.concat(FS_CARDS.map(c => c[0]).filter(k => !on.includes(k)));
+  $('fsCards').innerHTML = order.map((k, i) => { const lab = (FS_CARDS.find(c => c[0] === k) || [k, k])[1]; const vis = on.includes(k);
+    return `<div class="aw-head" style="align-items:center"><span style="flex:1;${vis ? '' : 'opacity:.5'}">${lab}</span>
+      ${vis ? `<button class="btn" style="padding:4px 8px;background:none" onclick="fsMove('${k}',-1)">⬆️</button><button class="btn" style="padding:4px 8px;background:none" onclick="fsMove('${k}',1)">⬇️</button>` : ''}
+      <select class="aw-sel" style="min-width:0;width:90px" onchange="fsToggle('${k}',this.value)"><option value="1" ${vis ? 'selected' : ''}>ظاهر</option><option value="0" ${vis ? '' : 'selected'}>مخفي</option></select></div>`; }).join('');
+  fsLoadPins();
+}
+function fsSaveCards(list) { fvSet('feed_stats_cards', list.join(',')).then(fsRender); }
+function fsToggle(k, v) { let on = (FV.feed_stats_cards || '').split(',').filter(Boolean); on = on.filter(x => x !== k); if (v === '1') on.push(k); fsSaveCards(on); }
+function fsMove(k, d) { const on = (FV.feed_stats_cards || '').split(',').filter(Boolean); const i = on.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= on.length) return; [on[i], on[j]] = [on[j], on[i]]; fsSaveCards(on); }
+function fsFind(side, q) {
+  clearTimeout(fsTimer);
+  fsTimer = setTimeout(async () => {
+    const { data } = await sb.rpc('mgmt_feed_player_find', { p_q: q });
+    $('fsSel' + side).innerHTML = '<option value="">—</option>' + (data || []).map(p => `<option value="${esc(p.id)}">${esc(p.name_ar || p.name_en || '')}${p.team_ar ? ' · ' + esc(p.team_ar) : ''}</option>`).join('');
+    if ((data || []).length) $('fsSel' + side).selectedIndex = 1;
+  }, 300);
+}
+async function fsLoadPins() {
+  const { data, error } = await sb.rpc('mgmt_compare_pins_get');
+  if (error) { $('fsPins').innerHTML = `<p class="hint">${esc(errText(error))}</p>`; return; }
+  const nm = p => esc(p?.name_ar || p?.name_en || '?');
+  $('fsPins').innerHTML = (data || []).length ? (data || []).map(r => `<div class="aw-head" style="align-items:center;${r.active ? '' : 'opacity:.5'}">
+    <span style="flex:1">📌 ${nm(r.a)} ⚔️ ${nm(r.b)}</span>
+    <button class="btn" style="padding:4px 8px;background:none" onclick="fsPinSave({id:${r.id},active:${!r.active}})">${r.active ? 'خبّي' : 'رجّع'}</button>
+    <button class="btn" style="padding:4px 8px;background:none" onclick="if(confirm('تمسح المقارنة دي؟'))fsPinSave({id:${r.id},delete:true})">🗑️</button></div>`).join('')
+    : '<p class="hint">مفيش مقارنات مثبتة. التطبيق بيعرض الأوتوماتيك بس.</p>';
+}
+async function fsPinSave(p) { const { error } = await sb.rpc('mgmt_compare_pin_save', { p }); if (error) alert(errText(error)); fsLoadPins(); }
+async function fsPinAdd() {
+  const a = $('fsSelA').value, b = $('fsSelB').value;
+  if (!a || !b) return alert('اختار اللاعبين الاتنين');
+  if (a === b) return alert('اختار لاعيبين مختلفين');
+  await fsPinSave({ arena: 'LOCAL', a, b, active: true });
+  $('fsPA').value = $('fsPB').value = '';
 }
 async function fvSet(key, value) {
   const { data, error } = await sb.rpc('mgmt_feed_v2_set', { p_key: key, p_value: value });
   if (error) { alert(errText(error)); return loadFeedV2(); }
   FV = data; $('fvSum').textContent = FV.feed_version === 'new' ? '✅ الفيد الجديد شغّال في التطبيق' : 'التطبيق شغّال على الفيد القديم';
+  return data;
 }
 function fvBlock(k, v) { const b = Object.assign({}, FV?.feed_v2_blocks || {}); b[k] = +v; fvSet('feed_v2_blocks', JSON.stringify(b)); }
 function fvClear() {
