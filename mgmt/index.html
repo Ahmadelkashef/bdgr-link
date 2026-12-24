@@ -1767,7 +1767,7 @@
           <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div>
       <div class="aw-head" style="align-items:center"><span style="flex:1">الموسم بيبدأ من</span>
         <input id="fsSeason" class="in" type="date" style="flex:1" onchange="fvSet('stats_season_from',this.value)"></div>
-      <p class="hint">الكروت بتظهر بالترتيب ده؛ ⬆️⬇️ تغيّر الترتيب، و"مخفي" يشيل الكارت. كل الأرقام بتتحسب لوحدها من بنك الماتشات. البوستات مش بتتمسح، بس بتستخبى لما الشكل = الإحصائيات.</p>
+      <p class="hint">الكروت بتظهر بالترتيب ده؛ ⬆️⬇️ تغيّر الترتيب، و"مخفي" يشيل الكارت، والقايمة اللي في النص = شكل الكارت (الميكس). كل الأرقام بتتحسب لوحدها من بنك الماتشات. البوستات مش بتتمسح، بس بتستخبى لما الشكل = الإحصائيات.</p>
       <b style="display:block;margin-top:12px">📌 مقارنات مثبتة (بتظهر فوق الأوتوماتيك)</b>
       <div class="aw-head" style="align-items:center;margin-top:6px">
         <input id="fsPA" class="in" placeholder="اللاعب الأول…" style="flex:1" oninput="fsFind('A',this.value)">
@@ -8017,6 +8017,10 @@ async function loadFeedV2() {
 }
 /* ─── 📊 فيد الإحصائيات + المقارنة (24 Dec 2026) ─── */
 const FS_CARDS = [['last_match','⭐ نجم آخر ماتش'],['scorers','⚽ الهدافين'],['top_points','🏆 الأكتر نقط'],['form','🔥 الفورمة (آخر 3)'],['assists','🅰️ الأسيست'],['clean_sheets','🧤 الكلين شيت'],['avg_points','📈 متوسط النقط'],['minutes','⏱️ الدقايق'],['fantasy','🗳️ بلوكات الفانتازي (التصويت / الأكتر اختيارًا)']];
+const FS_STYLES = { last_match: [['blocks','بلوكات (محمد هاني)'],['classic','صورة كبيرة + 3 أرقام']], scorers: [['alt','يمين وشمال'],['classic','صفوف بصور']],
+  top_points: [['giant3','3 أرقام عملاقة'],['classic','بلوكات']], assists: [['light','كارت فاتح'],['classic','كبسولات بيضا']],
+  avg_points: [['redtable','جدول أحمر'],['classic','كبسولات']], fantasy: [['donut','نسبة + دايرة'],['list','قايمة']] };
+function fsStyle(k, v) { const st = Object.assign({}, FV?.feed_card_styles || {}); st[k] = v; fvSet('feed_card_styles', JSON.stringify(st)).then(fsRender); }
 let fsTimer = null;
 function fsRender() {
   if (!FV) return;
@@ -8028,6 +8032,7 @@ function fsRender() {
   $('fsCards').innerHTML = order.map((k, i) => { const lab = (FS_CARDS.find(c => c[0] === k) || [k, k])[1]; const vis = on.includes(k);
     return `<div class="aw-head" style="align-items:center"><span style="flex:1;${vis ? '' : 'opacity:.5'}">${lab}</span>
       ${vis ? `<button class="btn" style="padding:4px 8px;background:none" onclick="fsMove('${k}',-1)">⬆️</button><button class="btn" style="padding:4px 8px;background:none" onclick="fsMove('${k}',1)">⬇️</button>` : ''}
+      ${FS_STYLES[k] ? `<select class="aw-sel" style="min-width:0;width:130px" onchange="fsStyle('${k}',this.value)">${FS_STYLES[k].map(([v, l]) => `<option value="${v}" ${((FV.feed_card_styles || {})[k] || FS_STYLES[k][0][0]) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
       <select class="aw-sel" style="min-width:0;width:90px" onchange="fsToggle('${k}',this.value)"><option value="1" ${vis ? 'selected' : ''}>ظاهر</option><option value="0" ${vis ? '' : 'selected'}>مخفي</option></select></div>`; }).join('');
   fsLoadPins();
 }
