@@ -2734,7 +2734,25 @@ async function loadFStats() {
       <div class="hm-k"><small>يوزرز في ليجز</small><b class="num">${fmt(L.in_league)}</b></div>
       <div class="hm-k"><small>كل العضويات</small><b class="num">${fmt(L.members)}</b></div></div>
     <h4 style="font-size:13px;margin:12px 0 6px">أكبر 5 ليجز</h4>${acBars((L.biggest || []).map(x => [x.name, x.n]), Math.max(1, ...(L.biggest || []).map(x => x.n)))}
-    <p class="ac-note">الليجز مش مربوطة بالجولة.</p>`;
+    <p class="ac-note">الليجز مش مربوطة بالجولة.</p>
+    <div id="lgMock" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#26262c)"></div>`;
+  loadLgMock();
+}
+
+/* ─── 🧪 الليجز التجريبية: يظهروا أو لا (app_settings.leagues_mock_show, 24 ديسمبر) ─── */
+async function loadLgMock(v) {
+  const box = $('lgMock'); if (!box) return;
+  if (!has('fantasy')) { box.innerHTML = ''; return; }
+  const { data, error } = await sb.rpc('mgmt_leagues_mock_setting', { p_value: v ?? null });
+  if (error) { box.innerHTML = `<p class="hint">مقدرناش نجيب السويتش: ${esc(error.message)}</p>`; return; }
+  const on = data.value !== 'hide';
+  box.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <b style="font-size:13px">🧪 الليجز التجريبية <small style="color:var(--muted);font-weight:600">(${fmt(data.mock_count)} ليج)</small></b>
+      <div class="seg" style="margin-inline-start:auto">
+        <button class="${on ? 'on' : ''}" onclick="loadLgMock('show')">يظهروا</button>
+        <button class="${on ? '' : 'on'}" onclick="loadLgMock('hide')">ما يظهروش</button>
+      </div></div>
+    <p class="hint" style="margin:6px 0 0">${on ? 'ظاهرين في "كل الليجز" في الأبلكيشن.' : 'مخفيين: اليوزرز بيشوفوا الليجز الحقيقية بس (اللي كان عضو في ليج تجريبية بيفضل شايفها).'} بيتغيّر على طول من غير بيلد.</p>`;
 }
 
 /* ─── period picker shared by 🪜 funnel + 📣 ads (2 Dec 2026) ─── */
